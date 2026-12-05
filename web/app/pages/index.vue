@@ -1,93 +1,134 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { WorksResponse } from '#shared/types/work'
+
+const { data } = await useFetch<WorksResponse>('/api/works')
+
+const home = siteConfig.home
+
+const works = computed(() => data.value?.items ?? [])
+const stage = computed(() => works.value.filter((item) => item.catalog === 'work'))
+const featured = computed(() =>
+  [...works.value]
+    .filter((item) => item.featured != null)
+    .sort((a, b) => (a.featured ?? 0) - (b.featured ?? 0)),
+)
+
+const perkIcons: Record<string, string> = {
+  filter:
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="12" cy="16" r="3"/></svg>',
+  doc: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+  play: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg>',
+  shield:
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 5 6v5c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
+  link: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L11 5"/><path d="M14 11a5 5 0 0 0-7.07 0L4.8 13.12a5 5 0 0 0 7.07 7.07L13 19"/></svg>',
+  chat: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H10l-4 3v-3H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>',
+}
+
+const perkFallback = ['filter', 'doc', 'play', 'shield']
+const perkFallbackIcon = perkIcons.filter || ''
+
+function perkIcon(icon: string | undefined, index: number) {
+  const key = icon || perkFallback[index % perkFallback.length] || 'filter'
+  return perkIcons[key] ?? perkFallbackIcon
+}
 
 useHead({
   title: 'Collected Works',
   meta: [
     {
       name: 'description',
-      content: 'Collected works — built with Nuxt, TypeScript and Tailwind CSS',
+      content: '作品目录：产品、设计、写作与实验，数据来自 /api/works。',
     },
   ],
 })
-
-// 服务端渲染时就会取一次数据，HTML 里直接带作品列表
-const { data, status, error, refresh } = await useFetch<WorksResponse>('/api/works')
-
-const works = computed(() => data.value?.items ?? [])
 </script>
 
 <template>
-  <main class="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-10 px-6 py-16">
-    <header class="flex flex-col gap-3">
-      <h1 class="text-4xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-        Collected Works
-      </h1>
-      <p class="max-w-xl text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-        Nuxt 4 + TypeScript + Tailwind CSS。作品列表来自
-        <code class="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-sm dark:bg-white/[.08]">
-          GET /api/works
-        </code>
-        ，首屏由服务端渲染。
-      </p>
-    </header>
-
-    <p v-if="error" class="rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
-      加载作品失败：{{ error.message }}
-      <button class="ml-2 underline" type="button" @click="refresh()">重试</button>
-    </p>
-
-    <ul v-else-if="status === 'pending'" class="grid gap-4 sm:grid-cols-2">
-      <li
-        v-for="n in 4"
-        :key="n"
-        class="h-36 animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-900"
-      />
-    </ul>
-
-    <ul v-else class="grid gap-4 sm:grid-cols-2">
-      <li
-        v-for="work in works"
-        :key="work.id"
-        class="flex flex-col gap-3 rounded-xl border border-zinc-200 p-5 transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600"
-      >
-        <div class="flex items-baseline justify-between gap-3">
-          <h2 class="text-lg font-medium text-zinc-900 dark:text-zinc-50">
-            <a
-              v-if="work.url"
-              :href="work.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="hover:underline"
+  <div>
+    <section class="vw-hero">
+      <div class="vw-container vw-hero-grid">
+        <div>
+          <p class="vw-kicker">{{ home.eyebrow }}</p>
+          <h1>{{ home.title }}</h1>
+          <p class="vw-lede">{{ home.lede }}</p>
+          <div class="vw-hero-actions">
+            <NuxtLink
+              v-if="home.primary"
+              class="vw-btn vw-btn--primary vw-btn--large"
+              :to="home.primary.link"
             >
-              {{ work.title }}
-            </a>
-            <template v-else>{{ work.title }}</template>
-          </h2>
-          <span class="shrink-0 font-mono text-sm text-zinc-500">{{ work.year }}</span>
+              {{ home.primary.text }} →
+            </NuxtLink>
+            <NuxtLink
+              v-if="home.secondary"
+              class="vw-btn vw-btn--large vw-ghost"
+              :to="home.secondary.link"
+            >
+              {{ home.secondary.text }}
+            </NuxtLink>
+          </div>
+          <ul v-if="home.checks?.length" class="vw-trust">
+            <li v-for="item in home.checks" :key="item">
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M3.5 8.2 6.4 11 12.5 4.8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              {{ item }}
+            </li>
+          </ul>
         </div>
+        <HeroMarquee :items="stage" />
+      </div>
+    </section>
 
-        <p class="text-sm leading-6 text-zinc-600 dark:text-zinc-400">{{ work.summary }}</p>
+    <section v-if="home.perks?.length" class="vw-perks-wrap">
+      <div class="vw-container">
+        <ul class="vw-perks">
+          <li v-for="(perk, index) in home.perks" :key="perk.title">
+            <span class="vw-perk-icon" aria-hidden="true" v-html="perkIcon(perk.icon, index)" />
+            <strong>{{ perk.title }}</strong>
+            <p>{{ perk.text }}</p>
+          </li>
+        </ul>
+      </div>
+    </section>
 
-        <div class="mt-auto flex flex-wrap items-center gap-2">
-          <span
-            class="rounded-full bg-zinc-900 px-2.5 py-1 text-xs font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
-          >
-            {{ work.category }}
-          </span>
-          <span
-            v-for="tag in work.tags"
-            :key="tag"
-            class="rounded-full border border-zinc-200 px-2.5 py-1 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400"
-          >
-            {{ tag }}
-          </span>
+    <section class="vw-section">
+      <div class="vw-container">
+        <div class="vw-section-head">
+          <div>
+            <h2>{{ home.featuredTitle || '作品' }}</h2>
+            <p>{{ home.featuredLede }}</p>
+          </div>
+          <NuxtLink class="vw-more" to="/works">全部作品 →</NuxtLink>
         </div>
-      </li>
-    </ul>
+        <div class="vw-grid">
+          <ProductCard v-for="item in featured" :key="item.id" :item="item" />
+        </div>
+      </div>
+    </section>
 
-    <footer class="text-sm text-zinc-500">
-      共 {{ data?.total ?? 0 }} 件作品
-    </footer>
-  </main>
+    <section v-if="home.closingTitle" class="vw-closing">
+      <div class="vw-container vw-closing-inner">
+        <div>
+          <h2>{{ home.closingTitle }}</h2>
+          <p>{{ home.closingLede }}</p>
+        </div>
+        <NuxtLink
+          v-if="home.closingLink"
+          class="vw-btn vw-btn--primary vw-btn--large"
+          :to="home.closingLink.link"
+        >
+          {{ home.closingLink.text }}
+        </NuxtLink>
+      </div>
+    </section>
+  </div>
 </template>

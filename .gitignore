@@ -21,3 +21,6 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+
+# 本地截图/临时文件
+.tmp-shots/

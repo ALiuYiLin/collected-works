@@ -6,16 +6,22 @@ pnpm workspace 单仓库：根目录管依赖与脚本，[`web/`](web) 是 Nuxt 
 collected-works/
 ├─ package.json          # 根：workspace 脚本（转发给 web）
 ├─ pnpm-workspace.yaml   # workspace 定义 + vite 版本 overrides + allowBuilds
-├─ pnpm-lock.yaml        # 统一依赖锁文件
-├─ node_modules/         # 提升到根的依赖
+├─ pnpm-lock.yaml
+├─ node_modules/
 └─ web/                  # 子包 @collected-works/web
-   ├─ app/               # Nuxt 应用源码：app.vue / pages/ / assets/
-   ├─ server/            # Nitro 接口与工具：server/api/works.get.ts → GET /api/works
-   ├─ shared/            # 前后端共用类型：shared/types/work.ts
-   ├─ nuxt.config.ts     # Nuxt 配置（Tailwind via @tailwindcss/vite）
-   ├─ tsconfig.json      # 继承 .nuxt/tsconfig.json
-   ├─ eslint.config.mjs  # @nuxt/eslint 生成
-   └─ .output/           # 构建产物（SSR server + client，git 忽略）
+   ├─ app/
+   │  ├─ app.vue         # NuxtLayout + NuxtPage
+   │  ├─ layouts/        # default.vue：.vw-app + 站点页眉/页脚
+   │  ├─ pages/          # index.vue（首页）、works/index.vue（目录）、works/[id].vue（详情）
+   │  ├─ components/     # 复刻主题的站点组件（SiteHeader/SiteFooter/HeroMarquee/ProductCard…）
+   │  ├─ utils/          # 主题模式、平台/渠道图标解析、站点配置、marquee 排序
+   │  └─ assets/css/     # vibework.css：主题样式（来自上游包）
+   ├─ server/
+   │  ├─ api/works.get.ts        # GET /api/works
+   │  ├─ api/works/[id].get.ts   # GET /api/works/:id
+   │  └─ utils/works-data.ts     # 作品数据源
+   ├─ shared/types/work.ts       # 前后端共用类型
+   └─ public/                    # favicon、platforms/*.svg、channels/*.svg
 ```
 
 ## 技术栈
@@ -24,17 +30,26 @@ collected-works/
 |---|---|
 | Nuxt | 4.5.2（Nitro 2.14 + Vite 8.1.4 + Vue 3.5） |
 | TypeScript | 5.9 |
-| Tailwind CSS | 4.3（`@tailwindcss/vite`） |
+| 样式 | 复刻 `@sugarat/vitepress-theme-vibework` 的 CSS 与布局（原 Naive UI 控件改为等价纯 CSS） |
 | ESLint | 10（`@nuxt/eslint`） |
 | Node | 24.14.1 |
+
+## 页面
+
+| 路径 | 说明 | 数据 |
+|---|---|---|
+| `/` | 首页：hero + 两行滚动作品墙 + 特性条 + 精选 + 收尾 | `GET /api/works` |
+| `/works` | 作品目录：关键词搜索 + 分类 + 标签三重过滤 | `GET /api/works` |
+| `/works/:id` | 详情：图标、平台、版本/上线/语言、标签、右侧操作、正文段落 | `GET /api/works/:id` |
 
 ## 接口
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| GET | `/api/works` | 返回全部作品（`{ total, items }`，按年份倒序） |
+| GET | `/api/works` | 作品列表 `{ total, items }`，按 `order` 升序，不含详情正文 |
+| GET | `/api/works/:id` | 单个作品详情，含 `sections` 与 `actions`；不存在返回 404 |
 
-首页用 `useFetch('/api/works')` 取数，SSR 首屏 HTML 直接带作品列表。详见 [web/README.md](web/README.md)。
+详情字段：`id` `url` `title` `summary` `catalog` `category` `platforms` `accent` `icon` `cover` `tags` `recommend` `featured` `date` `order` `version` `updated` `size` `lang` `actions` `sections`。
 
 ## 常用命令
 
@@ -50,8 +65,6 @@ pnpm generate     # 纯静态预渲染
 pnpm lint         # ESLint
 pnpm typecheck    # nuxt typecheck
 ```
-
-也可以直接进子包执行：`pnpm -C web dev` / `pnpm --filter @collected-works/web dev`。
 
 ## 已知约束
 

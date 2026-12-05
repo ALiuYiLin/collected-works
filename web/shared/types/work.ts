@@ -1,13 +1,70 @@
-export type WorkCategory = 'design' | 'code' | 'writing'
+/** 平台标识：字符串（自动匹配图标）或对象（自定义图标/文案）。 */
+export type PlatformInput =
+  | string
+  | {
+      /** 展示文案 */
+      label?: string
+      text?: string
+      /** 内置图标 key 或别名 */
+      icon?: string
+      /** 内联 SVG 标记，优先于 icon */
+      svg?: string
+      /** 图片地址，优先于 svg / icon */
+      src?: string
+    }
+
+export type WorkCatalog = 'work' | 'service'
+
+export type WorkAccent = 'mint' | 'amber' | 'sea' | 'lilac' | 'clay' | 'ink'
+
+export interface WorkStats {
+  downloads: string
+  views: string
+  rating: string
+  users: string
+}
 
 export interface Work {
+  /** URL 片段，同时用于 /api/works/:id */
   id: string
+  /** 卡片跳转目标：站内 /works/<id> 或外链 */
+  url: string
   title: string
   summary: string
-  year: number
-  category: WorkCategory
+  catalog: WorkCatalog
+  category: string
+  recommend?: boolean
+  platforms: PlatformInput[]
+  accent: WorkAccent
+  icon?: string
+  cover?: string
   tags: string[]
-  url?: string
+  /** 精选权重，数字越小越靠前；不配则不进首页精选 */
+  featured?: number
+  /** 上线日期 YYYY-MM-DD */
+  date?: string
+  order: number
+  stats?: WorkStats
+}
+
+export interface WorkAction {
+  label: string
+  icon?: string
+  href?: string
+}
+
+export interface WorkSection {
+  title: string
+  body: string
+}
+
+export interface WorkDetail extends Work {
+  version?: string
+  updated?: string
+  size?: string
+  lang?: string
+  actions?: WorkAction[]
+  sections?: WorkSection[]
 }
 
 export interface WorksResponse {
