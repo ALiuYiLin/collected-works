@@ -3,11 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "pnpm -C app dev",
-    "build": "pnpm -C app build",
-    "start": "pnpm -C app start",
-    "lint": "pnpm -C app lint",
-    "typecheck": "pnpm -C app typecheck"
+    "dev": "pnpm -C web dev",
+    "build": "pnpm -C web build",
+    "start": "pnpm -C web start",
+    "lint": "pnpm -C web lint",
+    "typecheck": "pnpm -C web typecheck"
   },
   "packageManager": "pnpm@11.22.0"
 }

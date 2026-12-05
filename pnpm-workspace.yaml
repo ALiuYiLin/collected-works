@@ -1,5 +1,5 @@
 packages:
-  - app
+  - web
 
 allowBuilds:
   sharp: false
