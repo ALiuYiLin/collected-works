@@ -2,10 +2,12 @@
 node_modules/
 .pnpm-debug.log*
 
-# Next.js 构建产物（app/ 下）
-.next/
-out/
-next-env.d.ts
+# Nuxt 构建产物（web/ 下）
+.nuxt/
+.output/
+.nitro/
+.data/
+.cache/
 
 # TypeScript
 *.tsbuildinfo

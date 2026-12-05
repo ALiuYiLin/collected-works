@@ -1,24 +1,30 @@
 # collected-works
 
-pnpm workspace 单仓库：根目录管依赖与脚本，[`web/`](web) 是 Next.js 子包（不使用 `src/`）。
+pnpm workspace 单仓库：根目录管依赖与脚本，[`web/`](web) 是 Nuxt 4 子包。
 
 ```
 collected-works/
-├─ package.json          # 根：workspace 脚本（dev/build/lint/typecheck 转发给 web）
-├─ pnpm-workspace.yaml   # workspace 定义：packages: [web]
+├─ package.json          # 根：workspace 脚本（转发给 web）
+├─ pnpm-workspace.yaml   # workspace 定义 + vite 版本 overrides + allowBuilds
 ├─ pnpm-lock.yaml        # 统一依赖锁文件
 ├─ node_modules/         # 提升到根的依赖
 └─ web/                  # 子包 @collected-works/web
-   ├─ app/               # App Router 路由：layout.tsx / page.tsx / globals.css / favicon.ico
-   ├─ public/            # 静态资源（Next 要求它位于子包根）
-   ├─ package.json       # 子包依赖与脚本
-   ├─ next.config.ts     # Next 配置
-   ├─ tsconfig.json      # TypeScript 配置（路径别名 @/* → ./*）
-   ├─ eslint.config.mjs  # ESLint 配置
-   └─ AGENTS.md          # Next.js 生成的编码约定
+   ├─ app/               # Nuxt 应用源码：app.vue / pages/ / assets/
+   ├─ nuxt.config.ts     # Nuxt 配置（Tailwind via @tailwindcss/vite）
+   ├─ tsconfig.json      # 继承 .nuxt/tsconfig.json
+   ├─ eslint.config.mjs  # @nuxt/eslint 生成
+   └─ .output/           # 构建产物（SSR server + client，git 忽略）
 ```
 
-> `web/app/` 里的 `app` 是 Next.js 的固定约定目录（与 `next.config` 无关，另一个合法选择是 `web/src/app`），不能改成别的名字；外层再用 `app/` 命名就会变成 `app/app`，所以子包目录取名 `web`。
+## 技术栈
+
+| | 版本 |
+|---|---|
+| Nuxt | 4.5.2（Nitro 2.14 + Vite 8.1.4 + Vue 3.5） |
+| TypeScript | 5.9 |
+| Tailwind CSS | 4.3（`@tailwindcss/vite`） |
+| ESLint | 10（`@nuxt/eslint`） |
+| Node | 24.14.1 |
 
 ## 常用命令
 
@@ -27,17 +33,19 @@ collected-works/
 ```bash
 pnpm install      # 安装全部 workspace 依赖
 pnpm dev          # 开发服务器 http://localhost:3000
-pnpm build        # 生产构建
-pnpm start        # 运行生产构建
+pnpm build        # 生产构建 → web/.output
+pnpm start        # node .output/server/index.mjs
+pnpm preview      # 构建后本地预览
+pnpm generate     # 纯静态预渲染
 pnpm lint         # ESLint
-pnpm typecheck    # next typegen + tsc --noEmit
+pnpm typecheck    # nuxt typecheck
 ```
 
-也可以直接进子包执行：
+也可以直接进子包执行：`pnpm -C web dev` / `pnpm --filter @collected-works/web dev`。
 
-```bash
-pnpm -C web dev
-pnpm --filter @collected-works/web dev
-```
+## 已知约束
 
-新增子包（如 `studio/`、`docs/`）时，在 `pnpm-workspace.yaml` 的 `packages` 里加一行目录即可，根脚本可按需再加一条转发。
+- `nuxt` 固定在 `~4.5.2`：Nuxt ≥ 4.6 要求 Node `^24.15.0`，当前是 24.14.1；升级 Node 后可放开到 `^4.7`。
+- `vite` 通过 `overrides` 固定在 8.1.4：Vite 8.4 的 rolldown 会把「模块既 external 又被 bundle」升级为硬错误，Nuxt 4.5.2 构建会失败。
+
+新增子包（如 `docs/`、`studio/`）时，在 `pnpm-workspace.yaml` 的 `packages` 里加一行目录即可。
