@@ -42,7 +42,7 @@ export const works: WorkDetail[] = [
         title: '使用',
         body: `在 CSS 里直接按可变字体调用：
 
-\`\`\`css
+\`\`\`css{2-4}
 @font-face {
   font-family: 'Lantern Type';
   src: url('/fonts/lantern.woff2') format('woff2-variations');
@@ -134,7 +134,14 @@ renderWaterline(tides)
 
 1. 表单校验：错误提示从顶部横幅改成字段内联
 2. 批量操作：去掉二次确认，改为可撤销
-3. 加载状态：用骨架屏代替转圈`,
+3. 加载状态：用骨架屏代替转圈
+
+::: tip 判断标准
+用户视线是否已经停在反馈出现的位置——停了就是反馈，没停就只是提示。
+:::
+
+> [!NOTE]
+> 这三个例子都可以直接套到现有产品上，不需要改交互框架。`,
       },
       {
         title: '使用',

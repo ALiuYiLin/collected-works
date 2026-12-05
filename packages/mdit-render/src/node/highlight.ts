@@ -12,6 +12,14 @@ import vue from '@shikijs/langs/vue'
 import yaml from '@shikijs/langs/yaml'
 import githubDark from '@shikijs/themes/github-dark'
 import githubLight from '@shikijs/themes/github-light'
+import {
+  transformerMetaHighlight,
+  transformerNotationDiff,
+  transformerNotationErrorLevel,
+  transformerNotationFocus,
+  transformerNotationHighlight,
+  transformerRenderLineNumber,
+} from '@shikijs/transformers'
 import { createHighlighterCoreSync, type HighlighterCore } from 'shiki/core'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 import type { HighlightCode } from '../core'
@@ -27,8 +35,6 @@ const ALIASES: Record<string, string> = {
   js: 'javascript',
   mjs: 'javascript',
   cjs: 'javascript',
-  jsx: 'jsx',
-  tsx: 'tsx',
   sh: 'bash',
   shell: 'bash',
   zsh: 'bash',
@@ -40,20 +46,15 @@ const ALIASES: Record<string, string> = {
   jsonc: 'json',
   json5: 'json',
   patch: 'diff',
-  vue: 'vue',
 }
 
 export interface ShikiHighlighterOptions {
-  /** 浅色主题名或主题对象，默认 github-light */
+  /** 浅色主题名，默认 github-light */
   light?: string
-  /** 深色主题名或主题对象，默认 github-dark */
+  /** 深色主题名，默认 github-dark */
   dark?: string
 }
 
-/**
- * 同步初始化的 shiki 实例（JavaScript 正则引擎，不依赖 WASM）。
- * 首次调用时创建，之后复用；语言集固定，够作品正文用。
- */
 let highlighter: HighlighterCore | undefined
 
 function getHighlighter(): HighlighterCore {
@@ -71,29 +72,61 @@ function normalizeLang(raw: string | undefined): string {
   return ALIASES[lang] ?? lang
 }
 
+/** `:line-numbers` / `:line-numbers=3` */
+function parseLineNumbers(meta: string): { enabled: boolean; start: number } {
+  const match = /:line-numbers(?:=(\d+))?/.exec(meta)
+  if (!match) return { enabled: false, start: 1 }
+  return { enabled: true, start: match[1] ? Number(match[1]) : 1 }
+}
+
 /**
  * 创建注入给 markdown-it 的高亮函数。
  *
- * 输出使用 shiki 的**双主题 CSS 变量**（`--shiki-light` / `--shiki-dark`），
- * 配合 `defaultColor: false`，主题切换完全由 CSS 决定，不需要重新渲染。
- * 返回空字符串时，markdown-it 会回退到默认的 HTML 转义。
+ * - 双主题 CSS 变量（`--shiki-light` / `--shiki-dark`，`defaultColor: false`），切换主题零重渲染
+ * - `{1,3-5}` 行高亮、`// [!code focus|++|--|error|warning]` 记号、`:line-numbers` 行号
  */
 export function createShikiHighlighter(options: ShikiHighlighterOptions = {}): HighlightCode {
   const light = options.light ?? LIGHT_THEME
   const dark = options.dark ?? DARK_THEME
 
-  return (code, lang) => {
+  return (code, lang, meta = '') => {
     const id = normalizeLang(lang)
     if (!id) return ''
 
     const hl = getHighlighter()
     if (!hl.getLoadedLanguages().includes(id)) return ''
 
+    const lineNumbers = parseLineNumbers(meta)
+    const rawMeta = meta.replace(/:line-numbers(?:=\d+)?/g, '').trim()
+
+    const transformers = [
+      transformerMetaHighlight(),
+      transformerNotationHighlight(),
+      transformerNotationFocus(),
+      transformerNotationDiff(),
+      transformerNotationErrorLevel(),
+    ]
+
+    if (lineNumbers.enabled) {
+      transformers.push(transformerRenderLineNumber({ start: lineNumbers.start }))
+      transformers.push({
+        name: 'vw-line-numbers',
+        pre(node) {
+          const current = Array.isArray(node.properties.class)
+            ? node.properties.class.join(' ')
+            : String(node.properties.class ?? '')
+          node.properties.class = `${current} vw-line-numbers`.trim()
+        },
+      })
+    }
+
     try {
       return hl.codeToHtml(code, {
         lang: id,
         themes: { light, dark },
         defaultColor: false,
+        meta: { __raw: rawMeta },
+        transformers,
       })
     } catch {
       return ''

@@ -2189,3 +2189,201 @@ html.dark .vw-tag {
   line-height: 1.7;
   background: transparent;
 }
+/* ------------------------------------------------------------------
+ * Markdown 扩展（与 VitePress 对齐）：标题锚点 / TOC / 容器 / 警报 / 代码记号
+ * ------------------------------------------------------------------ */
+
+.vw-prose :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: calc(var(--vw-header) + 16px);
+}
+
+.vw-prose .header-anchor {
+  float: left;
+  margin-left: -0.87em;
+  padding-right: 0.23em;
+  color: var(--vw-muted);
+  font-weight: 400;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.vw-prose :is(h1, h2, h3, h4, h5, h6):hover .header-anchor,
+.vw-prose .header-anchor:focus-visible {
+  opacity: 1;
+}
+
+/* [[TOC]] */
+.vw-toc {
+  margin: 16px 0;
+  padding: 4px 0 4px 16px;
+  border-left: 2px solid var(--vw-border);
+}
+
+.vw-toc ul {
+  margin: 4px 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.vw-toc ul ul {
+  padding-left: 16px;
+}
+
+.vw-toc a {
+  display: block;
+  padding: 2px 0;
+  color: var(--vw-muted);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.vw-toc a:hover {
+  color: var(--vw-primary-strong);
+}
+
+/* ::: tip / info / warning / danger / details */
+.vw-prose .custom-block {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--vw-border);
+  border-left-width: 4px;
+  border-radius: 12px;
+  background: var(--vw-card);
+}
+
+.vw-prose .custom-block > p:first-child {
+  margin-top: 0;
+}
+
+.vw-prose .custom-block > p:last-child {
+  margin-bottom: 0;
+}
+
+.vw-prose .custom-block-title {
+  margin: 0 0 6px;
+  color: var(--vw-fg);
+  font-weight: 700;
+}
+
+.vw-prose .custom-block.tip {
+  border-left-color: var(--vw-primary);
+  background: var(--vw-soft);
+}
+
+.vw-prose .custom-block.info {
+  border-left-color: var(--vw-blue);
+  background: color-mix(in hsl, var(--vw-blue) 6%, var(--vw-card));
+}
+
+.vw-prose .custom-block.warning {
+  border-left-color: #e0902d;
+  background: color-mix(in hsl, #e0902d 8%, var(--vw-card));
+}
+
+.vw-prose .custom-block.danger {
+  border-left-color: #d64545;
+  background: color-mix(in hsl, #d64545 8%, var(--vw-card));
+}
+
+.vw-prose .custom-block.details {
+  background: var(--vw-chip-bg);
+}
+
+.vw-prose .custom-block.details summary {
+  color: var(--vw-fg);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* > [!NOTE] 等 GitHub 警报 */
+.vw-prose .markdown-alert {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--vw-border);
+  border-left: 4px solid var(--vw-border);
+  border-radius: 12px;
+  background: var(--vw-card);
+}
+
+.vw-prose .markdown-alert > p:last-child {
+  margin-bottom: 0;
+}
+
+.vw-prose .markdown-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  color: var(--vw-fg);
+  font-weight: 700;
+}
+
+.vw-prose .markdown-alert-title svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.vw-prose .markdown-alert-note { border-left-color: var(--vw-blue); }
+.vw-prose .markdown-alert-tip { border-left-color: var(--vw-primary); }
+.vw-prose .markdown-alert-important { border-left-color: #7a52c7; }
+.vw-prose .markdown-alert-warning { border-left-color: #e0902d; }
+.vw-prose .markdown-alert-caution { border-left-color: #d64545; }
+
+/* 代码记号：行高亮 / diff / focus / error 等 */
+.vw-prose .shiki .line {
+  display: inline-block;
+  width: 100%;
+}
+
+.vw-prose .shiki .line.highlighted {
+  background: color-mix(in hsl, var(--vw-blue) 12%, transparent);
+}
+
+.vw-prose .shiki .line.highlighted.error {
+  background: color-mix(in hsl, #d64545 16%, transparent);
+}
+
+.vw-prose .shiki .line.highlighted.warning {
+  background: color-mix(in hsl, #e0902d 16%, transparent);
+}
+
+.vw-prose .shiki .line.diff.add {
+  background: color-mix(in hsl, var(--vw-primary) 14%, transparent);
+}
+
+.vw-prose .shiki .line.diff.add::before {
+  content: '+';
+  color: var(--vw-primary);
+  margin-right: 6px;
+}
+
+.vw-prose .shiki .line.diff.remove {
+  background: color-mix(in hsl, #d64545 12%, transparent);
+  opacity: 0.75;
+}
+
+.vw-prose .shiki .line.diff.remove::before {
+  content: '-';
+  color: #d64545;
+  margin-right: 6px;
+}
+
+.vw-prose .shiki.has-focused-lines .line:not(.focused) {
+  opacity: 0.6;
+  filter: blur(0.4px);
+}
+
+.vw-prose .shiki .line.focused {
+  background: color-mix(in hsl, var(--vw-blue) 8%, transparent);
+}
+
+.vw-prose .shiki .line-number {
+  display: inline-block;
+  width: 2em;
+  margin-right: 14px;
+  color: var(--vw-muted);
+  text-align: right;
+  opacity: 0.6;
+  user-select: none;
+}

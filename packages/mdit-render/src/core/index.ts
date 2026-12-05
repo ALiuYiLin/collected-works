@@ -1,31 +1,40 @@
 import MarkdownIt from 'markdown-it'
+import { installFenceRenderer } from './fence'
+import { vitepressPlugins } from './plugins'
 import type { MarkdownRenderer, RenderOptions } from './types'
 
-export type { HighlightCode, MarkdownRenderer, RenderOptions } from './types'
+export type { HighlightCode, MarkdownItPlugin, MarkdownRenderer, RenderOptions } from './types'
+export { vitepressPlugins }
 
 const DEFAULTS = {
   html: true,
   linkify: true,
-} as const
+  preset: 'vitepress' as const,
+}
 
 /**
  * 创建一个 markdown 渲染器：`render(markdown) → html`。
  *
- * 只做「字符串进、字符串出」，不认识任何自定义容器（tabs 之类的结构由调用方组织，
- * 需要多个 tab 就分别渲染多段 markdown）。
- *
- * - `html` / `linkify`：透传给 markdown-it
- * - `highlight`：代码高亮钩子，返回 html 则直接用，返回空则回退到默认转义
+ * 默认带 `vitepress` 预设（frontmatter 剥离、标题锚点、`[[TOC]]`、`::: tip` 容器、
+ * GitHub 警报、emoji、外链 target、图片懒加载），可用 `preset: 'basic'` 关掉，
+ * 或用 `plugins` 追加自定义插件。
  */
 export function createMarkdownRenderer(options: RenderOptions = {}): MarkdownRenderer {
   const md = new MarkdownIt({
     html: options.html ?? DEFAULTS.html,
     linkify: options.linkify ?? DEFAULTS.linkify,
-    highlight: (code, lang) => {
-      const output = options.highlight?.(code, lang)
+    highlight: (code, lang, meta) => {
+      const output = options.highlight?.(code, lang, meta)
       return typeof output === 'string' ? output : ''
     },
   })
+
+  if ((options.preset ?? DEFAULTS.preset) === 'vitepress') {
+    for (const plugin of vitepressPlugins()) md.use(plugin)
+  }
+  for (const plugin of options.plugins ?? []) md.use(plugin)
+
+  installFenceRenderer(md)
 
   return {
     render(source) {

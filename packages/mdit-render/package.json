@@ -28,11 +28,18 @@
   "dependencies": {
     "@shikijs/langs": "4.6.0",
     "@shikijs/themes": "4.6.0",
+    "@shikijs/transformers": "^4.6.0",
     "markdown-it": "^14.2.0",
+    "markdown-it-anchor": "^10.1.0",
+    "markdown-it-attrs": "^5.0.1",
+    "markdown-it-container": "^4.0.0",
+    "markdown-it-emoji": "^3.1.0",
+    "markdown-it-github-alerts": "^1.0.1",
     "shiki": "^4.6.0"
   },
   "devDependencies": {
     "@types/markdown-it": "^14.2.0",
+    "@types/markdown-it-container": "^4.0.1",
     "typescript": "^5.9.3"
   }
 }

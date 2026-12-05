@@ -50,7 +50,15 @@ app/pages/works/[id].vue
 - `VWTabs` 只负责交互（`role="tablist"` / `aria-selected` / `hidden`），与 markdown 无关，换内容不用改组件。
 - 详情页也支持一个可选的 `intro`（顶部正文，markdown 源），渲染成 `introHtml`。
 
-markdown 能力：标题、列表、表格、围栏代码块（带语言即高亮）、引用、链接（`linkify: true`，`html: true` 允许内联 HTML）。
+markdown 能力（渲染包默认开启的 VitePress 对齐扩展）：
+
+- 标题自动 `id` + `#` 锚点、`## 标题 {#custom}` 自定义锚点、`[[TOC]]` 目录
+- `::: tip / info / warning / danger / details` 容器，`> [!NOTE]` 等 GitHub 警报
+- emoji 短码、外链自动 `target="_blank"`、图片 `loading="lazy"`
+- 代码块：shiki 高亮、`ts{2,4-6}` 行高亮、`:line-numbers` 行号、`// [!code focus|++|--|error|warning]` 记号
+- 表格、删除线、引用、内联 HTML（`html: true`，`linkify: true`）
+
+样式在 `app/assets/css/vibework.css` 末尾的「Markdown 扩展」段落（容器 / 警报 / TOC / 锚点 / 代码记号）。
 
 ## 数据流
 
