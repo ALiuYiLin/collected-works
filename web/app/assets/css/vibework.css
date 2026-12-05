@@ -2387,3 +2387,9 @@ html.dark .vw-tag {
   opacity: 0.6;
   user-select: none;
 }
+/* 示例：markdown 里 {.vw-demo-img} 控制图片尺寸 */
+.vw-prose img.vw-demo-img {
+  width: 120px;
+  height: auto;
+  border-radius: 10px;
+}

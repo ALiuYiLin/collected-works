@@ -42,7 +42,9 @@ collected-works/
 |---|---|---|
 | `/` | 首页：hero + 两行滚动作品墙 + 特性条 + 精选 + 收尾 | `GET /api/works` |
 | `/works` | 作品目录：关键词搜索 + 分类 + 标签三重过滤 | `GET /api/works` |
-| `/works/:id` | 详情：图标、平台、版本/上线/语言、标签、右侧操作、正文（markdown 渲染 + 概览/使用/场景 tabs） | `GET /api/works/:id` |
+| `/works/:id` | 详情：图标、平台、版本/上线/语言、标签、右侧操作、正文（每个 tab 一段 markdown） | `GET /api/works/:id` |
+
+演示数据只有 1 个作品（`markdown-playground`），它的第 2 个 tab「全部扩展」覆盖了渲染器支持的所有 markdown 语法（锚点、TOC、容器、警报、emoji、行高亮、行号、记号、图片属性…）。
 
 ## 接口
 

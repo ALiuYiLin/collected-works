@@ -29,6 +29,11 @@ export function parseFenceInfo(info: string): FenceInfo {
   }
 }
 
+/** markdown-it 的 fence content 末尾带一个换行，去掉后 shiki 不会多渲染一行空行。 */
+function trimTrailingNewline(content: string): string {
+  return content.replace(/\n$/, '')
+}
+
 /**
  * 接管代码块渲染：
  * 1. 把 lang 与 meta 拆开交给 `highlight(code, lang, meta)`；
@@ -38,14 +43,15 @@ export function installFenceRenderer(md: MarkdownIt) {
   md.renderer.rules.fence = (tokens, idx, options) => {
     const token = tokens[idx] as unknown as FenceToken
     const { lang, meta } = parseFenceInfo(token.meta?.vwInfo ?? token.info)
+    const code = trimTrailingNewline(token.content)
     const escape = md.utils.escapeHtml
 
     if (options.highlight) {
-      const highlighted = options.highlight(token.content, lang, meta)
+      const highlighted = options.highlight(code, lang, meta)
       if (typeof highlighted === 'string' && highlighted.trim()) return `${highlighted}\n`
     }
 
     const className = lang ? ` class="language-${escape(lang)}"` : ''
-    return `<pre><code${className}>${escape(token.content)}</code></pre>\n`
+    return `<pre><code${className}>${escape(code)}</code></pre>\n`
   }
 }

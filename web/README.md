@@ -27,11 +27,10 @@
 它不认识 tabs，也不产出 blocks。结构由调用方组织：
 
 ```
-works-data.ts
+works-data.ts（演示数据只有 1 个作品，第 2 个 tab 覆盖全部扩展语法）
   tabs: [
-    { title: '概览', body: '**Lantern Type** 把字重…' },
-    { title: '使用', body: '```css\n@font-face {…}\n```' },
-    { title: '场景', body: '夜间阅读、深色编辑器…' },
+    { title: '概览', body: '这个作品没有真实内容…' },
+    { title: '全部扩展', body: '[[TOC]]\n\n## 标题与锚点…\n\n::: tip…' },
   ]
         │  GET /api/works/:id
         │  每段 body 单独 renderMarkdown()（shiki 高亮在内）
@@ -81,22 +80,22 @@ app/pages/*  ── useFetch() ──► SSR 首屏直接带数据（HTML 里就
 
 ```json
 {
-  "total": 7,
+  "total": 1,
   "items": [
     {
-      "id": "lantern-type",
-      "url": "/works/lantern-type",
-      "title": "Lantern Type",
-      "summary": "一套为夜间阅读设计的可变字体，字重与光学尺寸联动。",
+      "id": "markdown-playground",
+      "url": "/works/markdown-playground",
+      "title": "Markdown Playground",
+      "summary": "一份用来验证 markdown 渲染链路的示例作品。",
       "catalog": "work",
-      "category": "设计",
+      "category": "实验",
       "recommend": true,
       "platforms": ["Web", "macOS"],
-      "accent": "mint",
-      "icon": "字",
-      "tags": ["字体", "可变字体", "排版"],
+      "accent": "lilac",
+      "icon": "文",
+      "tags": ["markdown", "shiki", "渲染"],
       "featured": 1,
-      "date": "2026-03-18",
+      "date": "2026-12-05",
       "order": 1
     }
   ]
@@ -109,8 +108,8 @@ app/pages/*  ── useFetch() ──► SSR 首屏直接带数据（HTML 里就
 
 ```json
 {
-  "version": "1.4.0",
-  "updated": "2026-02-11",
+  "version": "1.0.0",
+  "updated": "2026-12-05",
   "lang": "中文 / Latin",
   "actions": [{ "label": "访问站点", "icon": "link", "href": "https://example.com" }],
   "introHtml": "<p>…</p>",
