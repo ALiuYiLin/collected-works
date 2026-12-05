@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# collected-works
 
-## Getting Started
+仓库根只作为容器，Next.js 应用整体放在 [`app/`](app) 目录里（不使用 `src/`）。
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+collected-works/
+├─ app/                  # Next.js 工程根目录
+│  ├─ app/               # App Router 路由：layout.tsx / page.tsx / globals.css / favicon.ico
+│  ├─ public/            # 静态资源（Next 要求它位于工程根）
+│  ├─ package.json       # 依赖与脚本
+│  ├─ next.config.ts     # Next 配置
+│  ├─ tsconfig.json      # TypeScript 配置（路径别名 @/* → ./*）
+│  ├─ eslint.config.mjs  # ESLint 配置
+│  └─ AGENTS.md          # Next.js 生成的编码约定
+└─ README.md
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 常用命令
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+所有命令都在 `app/` 目录下执行：
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+cd app
+pnpm install      # 安装依赖
+pnpm dev          # 开发服务器 http://localhost:3000
+pnpm build        # 生产构建
+pnpm start        # 运行生产构建
+pnpm lint         # ESLint
+pnpm typecheck    # tsc --noEmit
+```
