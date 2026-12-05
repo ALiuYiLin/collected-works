@@ -58,6 +58,8 @@ createMarkdownRenderer({ plugins: [myPlugin] })    // 追加自己的 markdown-i
 | 外部链接 | `[x](https://…)` | 自动 `target="_blank"` + `rel="noopener noreferrer"` |
 | 图片懒加载 | `![alt](./a.png)` | 自动 `loading="lazy" decoding="async"` |
 | 代码块语言 | ```` ```ts ```` | 交给 `highlight(code, lang, meta)` |
+| Vue 组件标签 | `<Counter :count="2" />`、`<Callout>`…`</Callout>` | 由 `@mdit-vue/plugin-component` 保留为 HTML（组件内空行分隔的内容会按 markdown 渲染）；不做 Vue 编译 |
+| SFC 块 | `<script setup>` / `<style scoped>` / 自定义块 | 由 `@mdit-vue/plugin-sfc` 提取进 `env.sfcBlocks` 并从 HTML 移除 |
 | 行高亮 | ```` ```ts{2,4-6} ```` | shiki `transformerMetaHighlight` |
 | 行号 | ```` ```ts :line-numbers ``  / `:line-numbers=3` | shiki `transformerRenderLineNumber` |
 | 记号 | `// [!code focus]` / `++` / `--` / `error` / `warning` | 焦点、diff、错误/警告级别 |
@@ -124,6 +126,33 @@ export interface MarkdownRenderer {
 | `highlight`（`./node`） | 只影响 html 输出（行高亮/行号等），无额外元信息 | — |
 
 需要更多信息时，用 `plugins` 注册自己的 core rule 往 `env` 里写，返回值里的 `env` 就是同一个对象。
+
+### 为「在 markdown 里写 Vue」做的准备
+
+目前只是把原料准备好，**没有**接 Vue 编译：
+
+```ts
+const { html, sfcBlocks } = renderMarkdown(`---
+title: 组件示例
+---
+
+<Counter :count="2" />
+
+<script setup>
+const count = 2
+</script>
+`)
+
+// html 里是 <Counter :count="2" />（script 已被移除）
+// sfcBlocks = {
+//   template: { content: '<template>…</template>', contentStripped: '<Counter … />' },
+//   scriptSetup: { content: '<script setup>…</script>', contentStripped: '…' },
+//   scripts: […], styles: [], customBlocks: [],
+// }
+```
+
+后续要编译时，把 `sfcBlocks.template.contentStripped` + scripts + styles 拼成 `.vue` 交给 Vite 的 Vue 插件即可。
+自定义块（如 `<i18n>`）通过 `createServerRenderer({ sfc: { customBlocks: ['i18n'] } })` 开启提取。
 
 ## 已知差异（对比 VitePress）
 

@@ -26,6 +26,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@mdit-vue/plugin-component": "^4.0.0",
+    "@mdit-vue/plugin-sfc": "^4.0.0",
     "@shikijs/langs": "4.6.0",
     "@shikijs/themes": "4.6.0",
     "@shikijs/transformers": "^4.6.0",

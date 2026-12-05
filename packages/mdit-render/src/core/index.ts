@@ -13,6 +13,9 @@ export type {
   MarkdownRenderer,
   RenderOptions,
   RenderResult,
+  SfcBlock,
+  SfcBlocks,
+  SfcPluginOptions,
 } from './types'
 export { vitepressPlugins }
 
@@ -33,14 +36,11 @@ function emptyResult(env: MarkdownEnv = {}): RenderResult {
 }
 
 /**
- * 创建一个 markdown 渲染器：`render(markdown) → { html, frontmatter, headings, links, images }`。
+ * 创建一个 markdown 渲染器：`render(markdown) → { html, frontmatter, headings, links, images, sfcBlocks }`。
  *
- * 默认带 `vitepress` 预设（frontmatter 剥离、标题锚点、`[[TOC]]`、`::: tip` 容器、
- * GitHub 警报、emoji、外链 target、图片懒加载），可用 `preset: 'basic'` 关掉，
+ * 默认带 `vitepress` 预设（frontmatter、锚点、`[[TOC]]`、容器、警报、emoji、外链、
+ * 图片懒加载、SFC 块提取、Vue 组件标签），可用 `preset: 'basic'` 关掉，
  * 或用 `plugins` 追加自定义插件。
- *
- * frontmatter / 标题 / 链接 / 图片这些从 markdown 里提取的信息会随结果一起返回，
- * 不会因为只取 html 而丢掉。
  */
 export function createMarkdownRenderer(options: RenderOptions = {}): MarkdownRenderer {
   const md = new MarkdownIt({
@@ -53,7 +53,9 @@ export function createMarkdownRenderer(options: RenderOptions = {}): MarkdownRen
   })
 
   if ((options.preset ?? DEFAULTS.preset) === 'vitepress') {
-    for (const plugin of vitepressPlugins()) md.use(plugin)
+    for (const plugin of vitepressPlugins({ components: options.components, sfc: options.sfc })) {
+      md.use(plugin)
+    }
   }
   for (const plugin of options.plugins ?? []) md.use(plugin)
 
@@ -73,6 +75,7 @@ export function createMarkdownRenderer(options: RenderOptions = {}): MarkdownRen
         headings: env.headings ?? [],
         links: env.links ?? [],
         images: env.images ?? [],
+        ...(env.sfcBlocks !== undefined ? { sfcBlocks: env.sfcBlocks } : {}),
         env,
       }
     },
