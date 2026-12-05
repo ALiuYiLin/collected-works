@@ -2,7 +2,7 @@ import type { WorkDetail } from '#shared/types/work'
 
 /**
  * GET /api/works/:id
- * 单项作品详情，含正文段落与操作按钮。
+ * 单项作品详情：原始 markdown（body）+ 服务端渲染结果（blocks）。
  */
 export default defineEventHandler((event): WorkDetail => {
   const id = getRouterParam(event, 'id')
@@ -15,5 +15,8 @@ export default defineEventHandler((event): WorkDetail => {
     })
   }
 
-  return item
+  return {
+    ...item,
+    blocks: renderWorkBody(item.body),
+  }
 })

@@ -2091,3 +2091,89 @@ html.dark .vw-tag {
   text-align: center;
   color: var(--vw-muted);
 }
+/* 详情正文 tabs：替代主题里的 Naive NTabs（type="line"），数值对齐其 theme override */
+.vw-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  border-bottom: 1px solid var(--vw-border);
+}
+
+.vw-tab {
+  position: relative;
+  padding: 10px 0 12px;
+  border: 0;
+  background: none;
+  color: var(--vw-muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.vw-tab:hover {
+  color: var(--vw-blue);
+}
+
+.vw-tab:focus-visible {
+  outline: 2px solid var(--vw-blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.vw-tab.is-active {
+  color: var(--vw-blue);
+}
+
+.vw-tab.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--vw-blue);
+}
+
+.vw-content-tabs .vw-content-tabs-body[hidden] {
+  display: none;
+}
+/* markdown 正文里 VitePress 原本补上的元素样式（表格 / 引用） */
+.vw-prose table {
+  width: 100%;
+  margin: 1em 0;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+
+.vw-prose th,
+.vw-prose td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--vw-border);
+  text-align: left;
+}
+
+.vw-prose th {
+  background: var(--vw-chip-bg);
+  color: var(--vw-fg);
+  font-weight: 700;
+}
+
+.vw-prose tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.vw-prose blockquote {
+  margin: 1em 0;
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--vw-border);
+  color: var(--vw-muted);
+}
+
+.vw-prose hr {
+  margin: 1.6em 0;
+  border: 0;
+  border-top: 1px solid var(--vw-border);
+}

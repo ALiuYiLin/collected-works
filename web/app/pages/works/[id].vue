@@ -55,7 +55,7 @@ const meta = computed(() =>
 )
 
 const actions = computed(() => item.value.actions ?? [])
-const sections = computed(() => item.value.sections ?? [])
+const blocks = computed(() => item.value.blocks ?? [])
 const showRail = computed(() => actions.value.length > 0)
 
 function actionIcon(name?: string) {
@@ -120,12 +120,10 @@ function actionIcon(name?: string) {
         </aside>
 
         <div class="vw-tabs">
-          <div class="vw-prose">
-            <template v-for="section in sections" :key="section.title">
-              <h2>{{ section.title }}</h2>
-              <p>{{ section.body }}</p>
-            </template>
-          </div>
+          <template v-for="(block, index) in blocks" :key="index">
+            <div v-if="block.type === 'markdown'" class="vw-prose" v-html="block.html" />
+            <VWTabs v-else :tabs="block.items" />
+          </template>
         </div>
       </div>
     </div>

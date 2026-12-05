@@ -13,13 +13,14 @@ collected-works/
    │  ├─ app.vue         # NuxtLayout + NuxtPage
    │  ├─ layouts/        # default.vue：.vw-app + 站点页眉/页脚
    │  ├─ pages/          # index.vue（首页）、works/index.vue（目录）、works/[id].vue（详情）
-   │  ├─ components/     # 复刻主题的站点组件（SiteHeader/SiteFooter/HeroMarquee/ProductCard…）
+   │  ├─ components/     # 复刻主题的站点组件（SiteHeader/SiteFooter/HeroMarquee/ProductCard/VWTabs…）
    │  ├─ utils/          # 主题模式、平台/渠道图标解析、站点配置、marquee 排序
    │  └─ assets/css/     # vibework.css：主题样式（来自上游包）
    ├─ server/
    │  ├─ api/works.get.ts        # GET /api/works
    │  ├─ api/works/[id].get.ts   # GET /api/works/:id
-   │  └─ utils/works-data.ts     # 作品数据源
+   │  ├─ utils/works-data.ts     # 作品数据源（detail 正文是 markdown）
+   │  └─ utils/markdown.ts       # markdown-it + :::: tabs 容器 → blocks
    ├─ shared/types/work.ts       # 前后端共用类型
    └─ public/                    # favicon、platforms/*.svg、channels/*.svg
 ```
@@ -40,16 +41,18 @@ collected-works/
 |---|---|---|
 | `/` | 首页：hero + 两行滚动作品墙 + 特性条 + 精选 + 收尾 | `GET /api/works` |
 | `/works` | 作品目录：关键词搜索 + 分类 + 标签三重过滤 | `GET /api/works` |
-| `/works/:id` | 详情：图标、平台、版本/上线/语言、标签、右侧操作、正文段落 | `GET /api/works/:id` |
+| `/works/:id` | 详情：图标、平台、版本/上线/语言、标签、右侧操作、正文（markdown 渲染 + 概览/使用/场景 tabs） | `GET /api/works/:id` |
 
 ## 接口
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/api/works` | 作品列表 `{ total, items }`，按 `order` 升序，不含详情正文 |
-| GET | `/api/works/:id` | 单个作品详情，含 `sections` 与 `actions`；不存在返回 404 |
+| GET | `/api/works/:id` | 单个作品详情：`body`（markdown 源）+ `blocks`（服务端渲染结果）+ `actions`；不存在返回 404 |
 
-详情字段：`id` `url` `title` `summary` `catalog` `category` `platforms` `accent` `icon` `cover` `tags` `recommend` `featured` `date` `order` `version` `updated` `size` `lang` `actions` `sections`。
+详情字段：`id` `url` `title` `summary` `catalog` `category` `platforms` `accent` `icon` `cover` `tags` `recommend` `featured` `date` `order` `version` `updated` `size` `lang` `actions` `body` `blocks`。
+
+正文用 markdown-it 在服务端渲染，`:::: tabs` / `::: tab 标题` 容器会被拆成结构化 blocks，再由 `VWTabs` 组件渲染成可切换面板（实现细节见 [web/README](web/README.md)）。
 
 ## 常用命令
 

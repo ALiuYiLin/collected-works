@@ -53,10 +53,16 @@ export interface WorkAction {
   href?: string
 }
 
-export interface WorkSection {
+export interface WorkTab {
   title: string
-  body: string
+  /** 该 tab 的 markdown 渲染结果 */
+  html: string
 }
+
+/** 详情正文渲染后的块：普通 markdown 段落，或一组 tabs */
+export type WorkBlock =
+  | { type: 'markdown'; html: string }
+  | { type: 'tabs'; items: WorkTab[] }
 
 export interface WorkDetail extends Work {
   version?: string
@@ -64,7 +70,10 @@ export interface WorkDetail extends Work {
   size?: string
   lang?: string
   actions?: WorkAction[]
-  sections?: WorkSection[]
+  /** 详情正文的 markdown 源（支持 :::: tabs / ::: tab 标题） */
+  body?: string
+  /** markdown-it 渲染结果，由 API 在服务端生成 */
+  blocks?: WorkBlock[]
 }
 
 export interface WorksResponse {

@@ -2,7 +2,8 @@ import type { WorkDetail } from '#shared/types/work'
 
 /**
  * 作品数据源。目前写在内存里，接数据库时替换这个文件即可。
- * `url` 指向站内详情页，详情页再通过 /api/works/:id 取完整数据。
+ * `body` 是详情正文的 markdown，支持 `:::: tabs` / `::: tab 标题` 容器，
+ * 由 server/utils/markdown.ts 在服务端渲染成 blocks。
  */
 export const works: WorkDetail[] = [
   {
@@ -27,16 +28,36 @@ export const works: WorkDetail[] = [
       { label: '访问站点', icon: 'link', href: 'https://example.com/lantern-type' },
       { label: 'GitHub', icon: 'github', href: 'https://github.com/ATQQ/vibe-works' },
     ],
-    sections: [
-      {
-        title: '概览',
-        body: 'Lantern Type 把字重与光学尺寸做成两个联动轴：字号越大，笔画越细，暗底下的光晕越均匀。默认的正文档位对齐中文字体的 12/14/16 三档。',
-      },
-      {
-        title: '场景',
-        body: '夜间阅读、深色编辑器、投影演示。所有字形都做了 hinting 与 hint 关闭两组测试，小字号下优先保证字腔清晰。',
-      },
-    ],
+    body: `:::: tabs
+::: tab 概览
+**Lantern Type** 把字重与光学尺寸做成两个联动轴：字号越大，笔画越细，暗底下的光晕越均匀。
+
+- 正文档位对齐中文字体的 12 / 14 / 16 三档
+- 光学尺寸轴负责小字加粗、大字减细
+- 同时提供等宽数字，便于表格与代码
+:::
+::: tab 使用
+在 CSS 里直接按可变字体调用：
+
+    @font-face {
+      font-family: 'Lantern Type';
+      src: url('/fonts/lantern.woff2') format('woff2-variations');
+      font-weight: 200 800;
+    }
+
+正文默认用 14 档，标题自动切到 20 以上：
+
+| 场景 | 字号 | 字重 |
+| --- | --- | --- |
+| 正文 | 14 | 420 |
+| 小标题 | 18 | 560 |
+| 大标题 | 32 | 680 |
+:::
+::: tab 场景
+夜间阅读、深色编辑器、投影演示。所有字形都做了 *hinting* 与 hint 关闭两组测试，小字号下优先保证字腔清晰。
+:::
+::::
+`,
   },
   {
     id: 'tide-clock',
@@ -56,19 +77,25 @@ export const works: WorkDetail[] = [
     updated: '2026-01-20',
     size: '38 MB',
     lang: '中文 / English',
-    actions: [
-      { label: '在线体验', icon: 'link', href: 'https://example.com/tide-clock' },
-    ],
-    sections: [
-      {
-        title: '概览',
-        body: '潮位高度直接映射成画面里水面的起伏，涨落节奏跟着真实潮汐表走，没有表盘也没有数字。',
-      },
-      {
-        title: '实现',
-        body: 'Canvas 逐帧绘制水面，潮汐数据来自公开 API，按小时缓存；离线时回退到最近一次缓存的曲线。',
-      },
-    ],
+    actions: [{ label: '在线体验', icon: 'link', href: 'https://example.com/tide-clock' }],
+    body: `:::: tabs
+::: tab 概览
+潮位高度直接映射成画面里水面的起伏，涨落节奏跟着真实潮汐表走，没有表盘也没有数字。
+
+> 目标：让人一眼看出「现在是在涨还是在退」。
+:::
+::: tab 使用
+打开即用，不需要任何配置；右上角可以切换城市，潮汐数据按小时缓存。
+
+- 离线时回退到最近一次缓存的曲线
+- 支持把窗口缩到 240px 常驻桌面角落
+- 深浅色跟随系统
+:::
+::: tab 场景
+写在桌面角落的「天气级」信息件：不需要盯着看，抬眼就能知道潮水的方向。
+:::
+::::
+`,
   },
   {
     id: 'quiet-interface',
@@ -85,19 +112,23 @@ export const works: WorkDetail[] = [
     date: '2025-08-12',
     order: 3,
     lang: '中文',
-    actions: [
-      { label: '阅读全文', icon: 'doc', href: 'https://example.com/quiet-interface' },
-    ],
-    sections: [
-      {
-        title: '要点',
-        body: '把「提示」和「反馈」分开：提示可以省，反馈不能少。文中给了三个改版前后的对照：表单校验、批量操作、加载状态。',
-      },
-      {
-        title: '结论',
-        body: '安静的界面不是没有反馈，而是把反馈放在用户视线已经停留的地方。',
-      },
-    ],
+    actions: [{ label: '阅读全文', icon: 'doc', href: 'https://example.com/quiet-interface' }],
+    body: `:::: tabs
+::: tab 概览
+把「提示」和「反馈」分开：提示可以省，反馈不能少。文中给了三个改版前后的对照：
+
+1. 表单校验：错误提示从顶部横幅改成字段内联
+2. 批量操作：去掉二次确认，改为可撤销
+3. 加载状态：用骨架屏代替转圈
+:::
+::: tab 使用
+文中所有例子都可以直接套到现有产品上，判断标准只有一条：**用户视线是否已经停在反馈出现的位置**。
+:::
+::: tab 场景
+适合表单密集、操作可逆的后台产品；不适合不可逆的破坏性操作。
+:::
+::::
+`,
   },
   {
     id: 'paper-atlas',
@@ -113,12 +144,15 @@ export const works: WorkDetail[] = [
     tags: ['信息设计', '印刷'],
     date: '2024-06-01',
     order: 4,
-    sections: [
-      {
-        title: '概览',
-        body: '输入一座城市，导出一张 A4 折纸地图：折痕即兴趣点连线，摊开是一张海报，折起来是一册小书。',
-      },
-    ],
+    body: `:::: tabs
+::: tab 概览
+输入一座城市，导出一张 A4 折纸地图：折痕即兴趣点连线，摊开是一张海报，折起来是一册小书。
+:::
+::: tab 使用
+选择城市 → 勾选图层 → 导出 PDF，按折痕线打印即可，建议 120g 以上纸张。
+:::
+::::
+`,
   },
   {
     id: 'signal-garden',
@@ -133,12 +167,15 @@ export const works: WorkDetail[] = [
     tags: ['Web Audio', '生成艺术', '装置'],
     date: '2024-03-20',
     order: 5,
-    sections: [
-      {
-        title: '概览',
-        body: '麦克风采集的环境声被转成养分，声音越丰富，画面里的植物长得越快；安静时植物进入休眠。',
-      },
-    ],
+    body: `:::: tabs
+::: tab 概览
+麦克风采集的环境声被转成养分，声音越丰富，画面里的植物长得越快；安静时植物进入休眠。
+:::
+::: tab 场景
+美术馆的角落、书店的收银台旁——任何本来就有环境声、又不希望再增加声音的地方。
+:::
+::::
+`,
   },
   {
     id: 'slow-tools',
@@ -153,12 +190,19 @@ export const works: WorkDetail[] = [
     tags: ['工具设计', '随笔'],
     date: '2023-09-05',
     order: 6,
-    sections: [
-      {
-        title: '概览',
-        body: '六个命令行小工具：慢速重命名、延时提醒、强制思考十秒再确认的删除。',
-      },
-    ],
+    body: `:::: tabs
+::: tab 概览
+六个命令行小工具：慢速重命名、延时提醒、强制思考十秒再确认的删除。
+
+- \`slow-rm\`：删除前强制等待 10 秒并显示影响范围
+- \`slow-mv\`：批量移动时逐条确认
+- \`slow-send\`：邮件延迟 60 秒进入发件箱
+:::
+::: tab 场景
+适合那些「快」并不带来收益、只带来悔意的操作。
+:::
+::::
+`,
   },
   {
     id: 'shift-calendar',
@@ -173,11 +217,14 @@ export const works: WorkDetail[] = [
     tags: ['工具', '协作', '小程序'],
     date: '2023-04-16',
     order: 7,
-    sections: [
-      {
-        title: '概览',
-        body: '把「谁上什么班」变成一张可以拖拽的日历，冲突会被直接标出来，导出为图片发到群里。',
-      },
-    ],
+    body: `:::: tabs
+::: tab 概览
+把「谁上什么班」变成一张可以拖拽的日历，冲突会被直接标出来，导出为图片发到群里。
+:::
+::: tab 使用
+管理员建班次 → 成员认领 → 冲突项标红 → 一键导出本周排班图。
+:::
+::::
+`,
   },
 ]
