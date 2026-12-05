@@ -8,7 +8,7 @@ collected-works/
 ├─ pnpm-workspace.yaml   # workspace 定义 + vite 版本 overrides + allowBuilds
 ├─ pnpm-lock.yaml
 ├─ node_modules/
-├─ packages/mdit-render/  # workspace 子包：markdown-it 渲染（tabs 容器 → blocks）
+├─ packages/mdit-render/  # workspace 子包：markdown → html（node 入口带 shiki 高亮）
 └─ web/                  # 子包 @collected-works/web
    ├─ app/
    │  ├─ app.vue         # NuxtLayout + NuxtPage
@@ -20,7 +20,7 @@ collected-works/
    ├─ server/
    │  ├─ api/works.get.ts        # GET /api/works
    │  ├─ api/works/[id].get.ts   # GET /api/works/:id
-   │  └─ utils/works-data.ts     # 作品数据源（detail 正文是 markdown）
+   │  └─ utils/works-data.ts     # 作品数据源（每个 tab 一段 markdown）
    ├─ shared/types/work.ts       # 前后端共用类型
    └─ public/                    # favicon、platforms/*.svg、channels/*.svg
 ```
@@ -49,11 +49,11 @@ collected-works/
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/api/works` | 作品列表 `{ total, items }`，按 `order` 升序，不含详情正文 |
-| GET | `/api/works/:id` | 单个作品详情：`body`（markdown 源）+ `blocks`（服务端渲染结果）+ `actions`；不存在返回 404 |
+| GET | `/api/works/:id` | 单个作品详情：`tabs: [{ title, html }]`（每段 markdown 已渲染）+ 可选 `introHtml` + `actions`；不存在返回 404 |
 
-详情字段：`id` `url` `title` `summary` `catalog` `category` `platforms` `accent` `icon` `cover` `tags` `recommend` `featured` `date` `order` `version` `updated` `size` `lang` `actions` `body` `blocks`。
+详情字段：`id` `url` `title` `summary` `catalog` `category` `platforms` `accent` `icon` `cover` `tags` `recommend` `featured` `date` `order` `version` `updated` `size` `lang` `actions` `introHtml` `tabs`。
 
-正文用 markdown-it 在服务端渲染，`:::: tabs` / `::: tab 标题` 容器会被拆成结构化 blocks，再由 `VWTabs` 组件渲染成可切换面板（实现细节见 [web/README](web/README.md)）。
+正文按 tab 拆成多段 markdown，由 `@collected-works/mdit-render` 在服务端逐段渲染成 HTML（带 shiki 高亮），页面用 `VWTabs` 渲染成可切换面板（实现细节见 [web/README](web/README.md)）。
 
 ## 常用命令
 

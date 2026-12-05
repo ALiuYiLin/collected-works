@@ -7,7 +7,7 @@ import type { Work, WorksResponse } from '#shared/types/work'
 export default defineEventHandler((): WorksResponse => {
   const items: Work[] = [...works]
     .sort((a, b) => a.order - b.order)
-    .map(({ body: _body, blocks: _blocks, ...rest }) => rest)
+    .map(({ intro: _intro, tabs: _tabs, ...rest }) => rest)
 
   return {
     total: items.length,

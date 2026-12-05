@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { WorkDetail } from '#shared/types/work'
+import type { WorkDetailPayload } from '#shared/types/work'
 import { socialSvgs } from '~/utils/social-icons'
 
 const route = useRoute()
-const { data: work } = await useFetch<WorkDetail>(() => `/api/works/${route.params.id}`)
+const { data: work } = await useFetch<WorkDetailPayload>(() => `/api/works/${route.params.id}`)
 
 if (!work.value) {
   throw createError({ statusCode: 404, statusMessage: '作品不存在', fatal: true })
 }
 
-const item = computed(() => work.value as WorkDetail)
+const item = computed(() => work.value as WorkDetailPayload)
 
 useHead({
   title: () => `${item.value.title} · Collected Works`,
@@ -55,7 +55,8 @@ const meta = computed(() =>
 )
 
 const actions = computed(() => item.value.actions ?? [])
-const blocks = computed(() => item.value.blocks ?? [])
+const tabs = computed(() => item.value.tabs ?? [])
+const introHtml = computed(() => item.value.introHtml ?? '')
 const showRail = computed(() => actions.value.length > 0)
 
 function actionIcon(name?: string) {
@@ -120,10 +121,8 @@ function actionIcon(name?: string) {
         </aside>
 
         <div class="vw-tabs">
-          <template v-for="(block, index) in blocks" :key="index">
-            <div v-if="block.type === 'markdown'" class="vw-prose" v-html="block.html" />
-            <VWTabs v-else :tabs="block.items" />
-          </template>
+          <div v-if="introHtml" class="vw-prose" v-html="introHtml" />
+          <VWTabs v-if="tabs.length" :tabs="tabs" />
         </div>
       </div>
     </div>

@@ -5,16 +5,6 @@
  * 不引入任何 node-only 依赖。后续若要做「录入页实时预览」，
  * 直接从这里 import，不要引 `./node`（避免把 shiki 之类打进客户端）。
  */
-export {
-  createMarkdownRenderer,
-  registerTabsContainers,
-  renderMarkdown,
-} from '../core'
+export { createMarkdownRenderer, renderMarkdown } from '../core'
 
-export type {
-  HighlightCode,
-  MarkdownRenderer,
-  MdBlock,
-  MdTab,
-  RenderOptions,
-} from '../core'
+export type { HighlightCode, MarkdownRenderer, RenderOptions } from '../core'

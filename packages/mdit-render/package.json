@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "sideEffects": false,
-  "description": "markdown-it 渲染：:::: tabs 容器 → 结构化 blocks，同构可用",
+  "description": "markdown-it 渲染：markdown 字符串 → html，支持可注入的代码高亮",
   "exports": {
     ".": {
       "types": "./src/core/index.ts",
@@ -29,12 +29,10 @@
     "@shikijs/langs": "4.6.0",
     "@shikijs/themes": "4.6.0",
     "markdown-it": "^14.2.0",
-    "markdown-it-container": "^4.0.0",
     "shiki": "^4.6.0"
   },
   "devDependencies": {
     "@types/markdown-it": "^14.2.0",
-    "@types/markdown-it-container": "^4.0.1",
     "typescript": "^5.9.3"
   }
 }

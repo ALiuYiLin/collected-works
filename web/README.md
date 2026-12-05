@@ -17,73 +17,48 @@
 - `app/assets/css/vibework.css` — 主题样式（唯一全局样式表）
 - `server/api/works.get.ts`、`server/api/works/[id].get.ts` — 接口
 - `server/utils/works-data.ts` — 作品数据源（markdown 正文写在这里）
-- `shared/types/work.ts` — `Work` / `WorkDetail` / `WorkBlock` / `WorksResponse`（`WorkBlock` 来自渲染包）
+- `shared/types/work.ts` — `Work` / `WorkDetail`（`tabs` 是 markdown 源）/ `WorkDetailPayload`（tab 渲染成 html 后）/ `WorksResponse`
 - 渲染逻辑在同仓库的 [`packages/mdit-render`](../packages/mdit-render) 子包，web 里只 import `renderMarkdown`（`./node` 入口，自带 shiki 高亮）
 - `public/platforms/*.svg`、`public/channels/*.svg` — 平台与渠道图标（来自主题包 assets）
 
-## 详情正文：markdown + tabs 怎么接的
+## 详情正文：多个 tab，多段 markdown
 
-上游主题的做法是：markdown-it 的 container 直接吐出 `<VWTabs>` / `<VWTab>` 标签，**由 VitePress 的 Vue 编译器**
-把它们变成组件（这就是为什么 `tabs.ts` 只负责写标签）。Nuxt 运行时没有这层对「字符串 HTML」的模板编译，
-所以不能照搬。这里的做法是**在 token 级拆开容器**，让 markdown 决定内容、Vue 决定交互：
-
-渲染逻辑在独立包 [`@collected-works/mdit-render`](../packages/mdit-render) 里：
+渲染包 [`@collected-works/mdit-render`](../packages/mdit-render) 只做一件事：**一段 markdown → 一段 html**。
+它不认识 tabs，也不产出 blocks。结构由调用方组织：
 
 ```
-works-data.ts 里的 body（markdown 源，带 :::: tabs 容器）
-        │  renderMarkdown()  ← @collected-works/mdit-render/node
-        ├─ markdown-it 解析 → token 流
-        ├─ 遇到 container_tabs_open：把嵌套的 container_tab 逐个取标题、取子 token
-        │     └─ 每个 tab 的子 token 单独 renderer.render() → html
-        └─ 其余 token → 一段普通 markdown html
-        ▼
-  blocks: [
-    { type: 'markdown', html: '<p>…</p>' },
-    { type: 'tabs', items: [{ title: '概览', html: '<p>…</p><ul>…</ul>' }, …] }
+works-data.ts
+  tabs: [
+    { title: '概览', body: '**Lantern Type** 把字重…' },
+    { title: '使用', body: '```css\n@font-face {…}\n```' },
+    { title: '场景', body: '夜间阅读、深色编辑器…' },
   ]
+        │  GET /api/works/:id
+        │  每段 body 单独 renderMarkdown()（shiki 高亮在内）
+        ▼
+  { tabs: [{ title: '概览', html: '<p>…</p>' }, …] }
         ▼
 app/pages/works/[id].vue
-  markdown 块 → <div class="vw-prose" v-html="html">
-  tabs 块     → <VWTabs :tabs="items">（按钮 + 面板，键盘左右切，ARIA tablist）
+  <VWTabs :tabs="tabs" />   ← 按钮 + 面板，键盘左右切，ARIA tablist
+  面板内容 = v-html="tab.html"，非激活面板带 hidden 属性（内容仍在 DOM 里）
 ```
 
-为什么这样分层：
+要点：
 
-- **渲染只在服务端发生**：markdown-it 只被 Nitro 打包，客户端不会多出 ~100 KB 的解析器；首屏 HTML 里就是渲染好的内容。
-- **不引入运行时模板编译**：不需要 `@vue/compiler-dom` + `new Function`，也就没有 CSP 风险。
-- **tabs 仍是真 Vue 组件**：`VWTabs` 用 `role="tablist"` / `role="tab"` / `aria-selected` / `hidden` 管理面板，
-  非激活面板保留在 DOM 里（等同主题的 `display-directive="show"`），所以全文对 SEO 可见。
-- **语法与主题一致**：内容作者仍然只写 markdown，不碰组件。
+- 要几个 tab，就在数据里写几段 markdown；包的 API 始终是 `renderMarkdown(md) → string`。
+- 渲染只在服务端发生（API 里），客户端不会带上 markdown-it 与 shiki，首屏 HTML 就是渲染好的。
+- `VWTabs` 只负责交互（`role="tablist"` / `aria-selected` / `hidden`），与 markdown 无关，换内容不用改组件。
+- 详情页也支持一个可选的 `intro`（顶部正文，markdown 源），渲染成 `introHtml`。
 
-支持的写法（外层冒号比内层多一级，避免闭合冲突）：
-
-```md
-:::: tabs
-::: tab 概览
-**支持** 粗体、*斜体*、`行内代码`、[链接](https://example.com)
-
-- 列表项
-- 列表项
-:::
-::: tab 使用
-| 场景 | 字号 |
-| --- | --- |
-| 正文 | 14 |
-
-    @font-face { ... }   ← 四空格缩进即代码块
-:::
-::::
-```
-
-markdown-it 默认提供表格、围栏/缩进代码块、引用、列表、自动链接（`linkify: true`，`html: true` 允许内联 HTML）。
+markdown 能力：标题、列表、表格、围栏代码块（带语言即高亮）、引用、链接（`linkify: true`，`html: true` 允许内联 HTML）。
 
 ## 数据流
 
 ```
 server/utils/works-data.ts
         │
-        ├─ GET /api/works        → { total, items }（按 order 升序，去掉 body/blocks）
-        └─ GET /api/works/:id    → WorkDetail = 列表字段 + body（md 源）+ blocks（渲染结果）
+        ├─ GET /api/works        → { total, items }（按 order 升序，去掉 intro/tabs）
+        └─ GET /api/works/:id    → 列表字段 + introHtml（可选）+ tabs: [{ title, html }]
                 │
 app/pages/*  ── useFetch() ──► SSR 首屏直接带数据（HTML 里就有卡片与正文）
 ```
@@ -130,14 +105,15 @@ app/pages/*  ── useFetch() ──► SSR 首屏直接带数据（HTML 里就
   "updated": "2026-02-11",
   "lang": "中文 / Latin",
   "actions": [{ "label": "访问站点", "icon": "link", "href": "https://example.com" }],
-  "body": ":::: tabs\n::: tab 概览\n…",
-  "blocks": [
-    { "type": "tabs", "items": [{ "title": "概览", "html": "<p>…</p>" }] }
+  "introHtml": "<p>…</p>",
+  "tabs": [
+    { "title": "概览", "html": "<p>…</p>" },
+    { "title": "使用", "html": "<pre class=\"shiki …\">…</pre>" }
   ]
 }
 ```
 
-未知 id 返回 404。`body` 是原始 markdown，`blocks` 是服务端渲染结果——客户端只需渲染后者。
+未知 id 返回 404。`tabs[].html` 已由服务端渲染完成（含 shiki 高亮），客户端直接插入即可。
 
 ## 命令
 

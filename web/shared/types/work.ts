@@ -1,5 +1,3 @@
-import type { MdBlock, MdTab } from '@collected-works/mdit-render'
-
 /** 平台标识：字符串（自动匹配图标）或对象（自定义图标/文案）。 */
 export type PlatformInput =
   | string
@@ -55,9 +53,18 @@ export interface WorkAction {
   href?: string
 }
 
-/** 详情正文的渲染契约由 @collected-works/mdit-render 提供，这里只做别名，保持既有 import 不变。 */
-export type WorkTab = MdTab
-export type WorkBlock = MdBlock
+/** 数据层：一个 tab 的一整段 markdown —— 要几个 tab 就写几段 */
+export interface WorkTabSource {
+  title: string
+  /** markdown 源 */
+  body: string
+}
+
+/** 渲染后：tab 标题 + html（接口返回、页面消费） */
+export interface WorkTab {
+  title: string
+  html: string
+}
 
 export interface WorkDetail extends Work {
   version?: string
@@ -65,10 +72,16 @@ export interface WorkDetail extends Work {
   size?: string
   lang?: string
   actions?: WorkAction[]
-  /** 详情正文的 markdown 源（支持 :::: tabs / ::: tab 标题） */
-  body?: string
-  /** markdown-it 渲染结果，由 API 在服务端生成 */
-  blocks?: WorkBlock[]
+  /** 详情页顶部正文（markdown 源，可选） */
+  intro?: string
+  /** 每个 tab 一段 markdown，由 API 逐段渲染 */
+  tabs?: WorkTabSource[]
+}
+
+/** GET /api/works/:id 的响应：markdown 已在服务端渲染成 html */
+export interface WorkDetailPayload extends Omit<WorkDetail, 'intro' | 'tabs'> {
+  introHtml?: string
+  tabs?: WorkTab[]
 }
 
 export interface WorksResponse {
