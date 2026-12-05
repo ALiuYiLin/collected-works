@@ -56,7 +56,6 @@ const meta = computed(() =>
 
 const actions = computed(() => item.value.actions ?? [])
 const tabs = computed(() => item.value.tabs ?? [])
-const introHtml = computed(() => item.value.introHtml ?? '')
 const showRail = computed(() => actions.value.length > 0)
 
 function actionIcon(name?: string) {
@@ -121,7 +120,6 @@ function actionIcon(name?: string) {
         </aside>
 
         <div class="vw-tabs">
-          <div v-if="introHtml" class="vw-prose" v-html="introHtml" />
           <VWTabs v-if="tabs.length" :tabs="tabs" />
         </div>
       </div>

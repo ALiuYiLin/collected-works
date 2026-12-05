@@ -9,7 +9,10 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "start": "node .output/server/index.mjs",
-    "postinstall": "nuxt prepare",
+    "postinstall": "nuxt prepare && node scripts/generate-works-content.mjs",
+    "predev": "node scripts/generate-works-content.mjs",
+    "prebuild": "node scripts/generate-works-content.mjs",
+    "pretypecheck": "node scripts/generate-works-content.mjs",
     "lint": "eslint .",
     "typecheck": "nuxt typecheck"
   },

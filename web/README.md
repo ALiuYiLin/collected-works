@@ -16,7 +16,12 @@
   `site`（站点文案与导航/页脚配置）、`marquee-order`（滚动墙随机排序 + 启动脚本）
 - `app/assets/css/vibework.css` — 主题样式（唯一全局样式表）
 - `server/api/works.get.ts`、`server/api/works/[id].get.ts` — 接口
-- `server/utils/works-data.ts` — 作品数据源（markdown 正文写在这里）
+- `server/works/<id>/index.ts` — 该作品的基础信息（`WorkDetail`，不含正文），`tabs` 里只写标题 + 文件名
+- `server/works/<id>/tabs/*.md` — 该作品的正文，一个 tab 一个文件
+- `server/works/index.ts` — 汇总全部作品
+- `server/works/_tabs.generated.ts` — 由 `scripts/generate-works-content.mjs` 生成的 md → 字符串映射（git 忽略）
+- `scripts/generate-works-content.mjs` — 在 dev / build / typecheck / install 前把 `tabs/*.md` 汇总成 TS 模块
+- `server/utils/works.ts` — 读取 + 渲染 + 组装接口返回
 - `shared/types/work.ts` — `Work` / `WorkDetail`（`tabs` 是 markdown 源）/ `WorkDetailPayload`（tab 渲染成 html 后）/ `WorksResponse`
 - 渲染逻辑在同仓库的 [`packages/mdit-render`](../packages/mdit-render) 子包，web 里只 import `renderMarkdown`（`./node` 入口，自带 shiki 高亮）
 - `public/platforms/*.svg`、`public/channels/*.svg` — 平台与渠道图标（来自主题包 assets）
@@ -27,13 +32,25 @@
 它不认识 tabs，也不产出 blocks。结构由调用方组织：
 
 ```
-works-data.ts（演示数据只有 1 个作品，第 2 个 tab 覆盖全部扩展语法）
+server/works/
+├─ lantern-type/
+│  ├─ index.ts          # 基础信息：title/summary/category/platforms/actions…
+│  └─ tabs/
+│     ├─ 01-overview.md
+│     ├─ 02-usage.md
+│     └─ 03-scenes.md
+├─ quiet-interface/…    # 同样的结构
+└─ markdown-playground/tabs/02-all-extensions.md   # 覆盖全部扩展语法
+
+index.ts 里只声明 tab 的标题与文件名：
   tabs: [
-    { title: '概览', body: '这个作品没有真实内容…' },
-    { title: '全部扩展', body: '[[TOC]]\n\n## 标题与锚点…\n\n::: tip…' },
+    { title: '概览', file: '01-overview.md' },
+    { title: '使用', file: '02-usage.md' },
   ]
+        │  scripts/generate-works-content.mjs（dev/build/typecheck 前自动跑）
+        │  → server/works/_tabs.generated.ts: { 'lantern-type/tabs/01-overview.md': '…' }
         │  GET /api/works/:id
-        │  每段 body 单独 renderMarkdown()（shiki 高亮在内）
+        │  每段 markdown 单独 renderMarkdown()（shiki 高亮在内）
         ▼
   { tabs: [{ title: '概览', html: '<p>…</p>' }, …] }
         ▼
@@ -47,7 +64,7 @@ app/pages/works/[id].vue
 - 要几个 tab，就在数据里写几段 markdown；包的 API 始终是 `renderMarkdown(md) → string`。
 - 渲染只在服务端发生（API 里），客户端不会带上 markdown-it 与 shiki，首屏 HTML 就是渲染好的。
 - `VWTabs` 只负责交互（`role="tablist"` / `aria-selected` / `hidden`），与 markdown 无关，换内容不用改组件。
-- 详情页也支持一个可选的 `intro`（顶部正文，markdown 源），渲染成 `introHtml`。
+- tab 的正文文件名相对 `<work>/tabs/`，标题写在 `index.ts` 里，正文只存在于 md 文件中。
 
 markdown 能力（渲染包默认开启的 VitePress 对齐扩展）：
 
@@ -62,10 +79,11 @@ markdown 能力（渲染包默认开启的 VitePress 对齐扩展）：
 ## 数据流
 
 ```
-server/utils/works-data.ts
+server/works/<id>/index.ts + tabs/*.md
+        │  scripts/generate-works-content.mjs → _tabs.generated.ts
         │
-        ├─ GET /api/works        → { total, items }（按 order 升序，去掉 intro/tabs）
-        └─ GET /api/works/:id    → 列表字段 + introHtml（可选）+ tabs: [{ title, html }]
+        ├─ GET /api/works        → { total, items }（按 order 升序，去掉 tabs）
+        └─ GET /api/works/:id    → 列表字段 + tabs: [{ title, html }]
                 │
 app/pages/*  ── useFetch() ──► SSR 首屏直接带数据（HTML 里就有卡片与正文）
 ```
@@ -80,22 +98,22 @@ app/pages/*  ── useFetch() ──► SSR 首屏直接带数据（HTML 里就
 
 ```json
 {
-  "total": 1,
+  "total": 8,
   "items": [
     {
-      "id": "markdown-playground",
-      "url": "/works/markdown-playground",
-      "title": "Markdown Playground",
-      "summary": "一份用来验证 markdown 渲染链路的示例作品。",
+      "id": "lantern-type",
+      "url": "/works/lantern-type",
+      "title": "Lantern Type",
+      "summary": "一套为夜间阅读设计的可变字体，字重与光学尺寸联动。",
       "catalog": "work",
-      "category": "实验",
+      "category": "设计",
       "recommend": true,
       "platforms": ["Web", "macOS"],
-      "accent": "lilac",
-      "icon": "文",
-      "tags": ["markdown", "shiki", "渲染"],
+      "accent": "mint",
+      "icon": "字",
+      "tags": ["字体", "可变字体", "排版"],
       "featured": 1,
-      "date": "2026-12-05",
+      "date": "2026-03-18",
       "order": 1
     }
   ]
@@ -108,11 +126,10 @@ app/pages/*  ── useFetch() ──► SSR 首屏直接带数据（HTML 里就
 
 ```json
 {
-  "version": "1.0.0",
-  "updated": "2026-12-05",
+  "version": "1.4.0",
+  "updated": "2026-02-11",
   "lang": "中文 / Latin",
   "actions": [{ "label": "访问站点", "icon": "link", "href": "https://example.com" }],
-  "introHtml": "<p>…</p>",
   "tabs": [
     { "title": "概览", "html": "<p>…</p>" },
     { "title": "使用", "html": "<pre class=\"shiki …\">…</pre>" }

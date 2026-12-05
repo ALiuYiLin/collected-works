@@ -20,3 +20,6 @@ node_modules
 Thumbs.db
 .idea/
 .vscode/
+
+# 作品 markdown 汇总产物（由 scripts/generate-works-content.mjs 生成）
+server/works/_tabs.generated.ts

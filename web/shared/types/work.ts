@@ -53,11 +53,10 @@ export interface WorkAction {
   href?: string
 }
 
-/** 数据层：一个 tab 的一整段 markdown —— 要几个 tab 就写几段 */
+/** 数据层：一个 tab 的标题 + 正文文件名（相对 `<work>/tabs/`） */
 export interface WorkTabSource {
   title: string
-  /** markdown 源 */
-  body: string
+  file: string
 }
 
 /** 渲染后：tab 标题 + html（接口返回、页面消费） */
@@ -72,15 +71,12 @@ export interface WorkDetail extends Work {
   size?: string
   lang?: string
   actions?: WorkAction[]
-  /** 详情页顶部正文（markdown 源，可选） */
-  intro?: string
-  /** 每个 tab 一段 markdown，由 API 逐段渲染 */
+  /** 每个 tab 对应一个 markdown 文件，由 API 读取并逐段渲染 */
   tabs?: WorkTabSource[]
 }
 
 /** GET /api/works/:id 的响应：markdown 已在服务端渲染成 html */
-export interface WorkDetailPayload extends Omit<WorkDetail, 'intro' | 'tabs'> {
-  introHtml?: string
+export interface WorkDetailPayload extends Omit<WorkDetail, 'tabs'> {
   tabs?: WorkTab[]
 }
 

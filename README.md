@@ -20,7 +20,9 @@ collected-works/
    ├─ server/
    │  ├─ api/works.get.ts        # GET /api/works
    │  ├─ api/works/[id].get.ts   # GET /api/works/:id
-   │  └─ utils/works-data.ts     # 作品数据源（每个 tab 一段 markdown）
+   │  ├─ works/<id>/index.ts     # 单个作品的基础信息（WorkDetail）
+   │  ├─ works/<id>/tabs/*.md    # 该作品的正文，一个 tab 一个文件
+   │  └─ utils/works.ts          # 读取 md + 渲染 + 组装接口返回
    ├─ shared/types/work.ts       # 前后端共用类型
    └─ public/                    # favicon、platforms/*.svg、channels/*.svg
 ```
@@ -44,7 +46,7 @@ collected-works/
 | `/works` | 作品目录：关键词搜索 + 分类 + 标签三重过滤 | `GET /api/works` |
 | `/works/:id` | 详情：图标、平台、版本/上线/语言、标签、右侧操作、正文（每个 tab 一段 markdown） | `GET /api/works/:id` |
 
-演示数据只有 1 个作品（`markdown-playground`），它的第 2 个 tab「全部扩展」覆盖了渲染器支持的所有 markdown 语法（锚点、TOC、容器、警报、emoji、行高亮、行号、记号、图片属性…）。
+内容按作品拆目录：`server/works/<id>/index.ts` 放基础信息，`server/works/<id>/tabs/*.md` 放各 tab 正文；`scripts/generate-works-content.mjs` 在 dev/build/typecheck 前把所有 md 汇总成 `_tabs.generated.ts`。其中 `markdown-playground` 的「全部扩展」tab 覆盖了渲染器支持的所有 markdown 语法。
 
 ## 接口
 
