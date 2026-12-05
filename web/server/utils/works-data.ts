@@ -39,11 +39,13 @@ export const works: WorkDetail[] = [
 ::: tab 使用
 在 CSS 里直接按可变字体调用：
 
-    @font-face {
-      font-family: 'Lantern Type';
-      src: url('/fonts/lantern.woff2') format('woff2-variations');
-      font-weight: 200 800;
-    }
+\`\`\`css
+@font-face {
+  font-family: 'Lantern Type';
+  src: url('/fonts/lantern.woff2') format('woff2-variations');
+  font-weight: 200 800;
+}
+\`\`\`
 
 正文默认用 14 档，标题自动切到 20 以上：
 
@@ -86,6 +88,13 @@ export const works: WorkDetail[] = [
 :::
 ::: tab 使用
 打开即用，不需要任何配置；右上角可以切换城市，潮汐数据按小时缓存。
+
+\`\`\`ts
+import { fetchTides } from './tides'
+
+const tides = await fetchTides(city, { hours: 24 })
+renderWaterline(tides)
+\`\`\`
 
 - 离线时回退到最近一次缓存的曲线
 - 支持把窗口缩到 240px 常驻桌面角落

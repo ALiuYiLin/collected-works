@@ -2177,3 +2177,15 @@ html.dark .vw-tag {
   border: 0;
   border-top: 1px solid var(--vw-border);
 }
+/* shiki 双主题：背景沿用主题的 --vw-card（shiki 只输出 --shiki-*-bg 变量），
+   文字颜色由上面已有的 --shiki-light / --shiki-dark 规则切换 */
+.vw-prose .shiki {
+  border-radius: 12px;
+}
+
+.vw-prose .shiki code {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.7;
+  background: transparent;
+}

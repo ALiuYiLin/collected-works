@@ -18,7 +18,7 @@
 - `server/api/works.get.ts`、`server/api/works/[id].get.ts` — 接口
 - `server/utils/works-data.ts` — 作品数据源（markdown 正文写在这里）
 - `shared/types/work.ts` — `Work` / `WorkDetail` / `WorkBlock` / `WorksResponse`（`WorkBlock` 来自渲染包）
-- 渲染逻辑在同仓库的 [`packages/mdit-render`](../packages/mdit-render) 子包，web 里只 import `renderMarkdown`
+- 渲染逻辑在同仓库的 [`packages/mdit-render`](../packages/mdit-render) 子包，web 里只 import `renderMarkdown`（`./node` 入口，自带 shiki 高亮）
 - `public/platforms/*.svg`、`public/channels/*.svg` — 平台与渠道图标（来自主题包 assets）
 
 ## 详情正文：markdown + tabs 怎么接的
