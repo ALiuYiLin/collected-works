@@ -17,8 +17,8 @@
 - `app/assets/css/vibework.css` — 主题样式（唯一全局样式表）
 - `server/api/works.get.ts`、`server/api/works/[id].get.ts` — 接口
 - `server/utils/works-data.ts` — 作品数据源（markdown 正文写在这里）
-- `server/utils/markdown.ts` — markdown-it 实例 + `:::: tabs` 容器解析
-- `shared/types/work.ts` — `Work` / `WorkDetail` / `WorkBlock` / `WorksResponse`
+- `shared/types/work.ts` — `Work` / `WorkDetail` / `WorkBlock` / `WorksResponse`（`WorkBlock` 来自渲染包）
+- 渲染逻辑在同仓库的 [`packages/mdit-render`](../packages/mdit-render) 子包，web 里只 import `renderMarkdown`
 - `public/platforms/*.svg`、`public/channels/*.svg` — 平台与渠道图标（来自主题包 assets）
 
 ## 详情正文：markdown + tabs 怎么接的
@@ -27,9 +27,11 @@
 把它们变成组件（这就是为什么 `tabs.ts` 只负责写标签）。Nuxt 运行时没有这层对「字符串 HTML」的模板编译，
 所以不能照搬。这里的做法是**在 token 级拆开容器**，让 markdown 决定内容、Vue 决定交互：
 
+渲染逻辑在独立包 [`@collected-works/mdit-render`](../packages/mdit-render) 里：
+
 ```
 works-data.ts 里的 body（markdown 源，带 :::: tabs 容器）
-        │
+        │  renderMarkdown()  ← @collected-works/mdit-render/node
         ├─ markdown-it 解析 → token 流
         ├─ 遇到 container_tabs_open：把嵌套的 container_tab 逐个取标题、取子 token
         │     └─ 每个 tab 的子 token 单独 renderer.render() → html

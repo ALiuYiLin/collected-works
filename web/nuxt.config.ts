@@ -10,4 +10,11 @@ export default defineNuxtConfig({
       link: [{ rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }],
     },
   },
+  nitro: {
+    // @collected-works/mdit-render 以 TS 源码直出：不能被 Nitro 当成外部依赖，
+    // 否则生产环境会由 Node 直接 import .ts 而报错。
+    externals: {
+      inline: ['@collected-works/mdit-render'],
+    },
+  },
 })

@@ -1,3 +1,4 @@
+import { renderMarkdown } from '@collected-works/mdit-render/node'
 import type { WorkDetail } from '#shared/types/work'
 
 /**
@@ -17,6 +18,6 @@ export default defineEventHandler((event): WorkDetail => {
 
   return {
     ...item,
-    blocks: renderWorkBody(item.body),
+    blocks: renderMarkdown(item.body),
   }
 })

@@ -1,3 +1,5 @@
+import type { MdBlock, MdTab } from '@collected-works/mdit-render'
+
 /** 平台标识：字符串（自动匹配图标）或对象（自定义图标/文案）。 */
 export type PlatformInput =
   | string
@@ -53,16 +55,9 @@ export interface WorkAction {
   href?: string
 }
 
-export interface WorkTab {
-  title: string
-  /** 该 tab 的 markdown 渲染结果 */
-  html: string
-}
-
-/** 详情正文渲染后的块：普通 markdown 段落，或一组 tabs */
-export type WorkBlock =
-  | { type: 'markdown'; html: string }
-  | { type: 'tabs'; items: WorkTab[] }
+/** 详情正文的渲染契约由 @collected-works/mdit-render 提供，这里只做别名，保持既有 import 不变。 */
+export type WorkTab = MdTab
+export type WorkBlock = MdBlock
 
 export interface WorkDetail extends Work {
   version?: string

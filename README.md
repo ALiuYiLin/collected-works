@@ -8,6 +8,7 @@ collected-works/
 ├─ pnpm-workspace.yaml   # workspace 定义 + vite 版本 overrides + allowBuilds
 ├─ pnpm-lock.yaml
 ├─ node_modules/
+├─ packages/mdit-render/  # workspace 子包：markdown-it 渲染（tabs 容器 → blocks）
 └─ web/                  # 子包 @collected-works/web
    ├─ app/
    │  ├─ app.vue         # NuxtLayout + NuxtPage
@@ -19,8 +20,7 @@ collected-works/
    ├─ server/
    │  ├─ api/works.get.ts        # GET /api/works
    │  ├─ api/works/[id].get.ts   # GET /api/works/:id
-   │  ├─ utils/works-data.ts     # 作品数据源（detail 正文是 markdown）
-   │  └─ utils/markdown.ts       # markdown-it + :::: tabs 容器 → blocks
+   │  └─ utils/works-data.ts     # 作品数据源（detail 正文是 markdown）
    ├─ shared/types/work.ts       # 前后端共用类型
    └─ public/                    # favicon、platforms/*.svg、channels/*.svg
 ```
@@ -31,6 +31,7 @@ collected-works/
 |---|---|
 | Nuxt | 4.5.2（Nitro 2.14 + Vite 8.1.4 + Vue 3.5） |
 | TypeScript | 5.9 |
+| markdown 渲染 | `@collected-works/mdit-render`（workspace 包，markdown-it） |
 | 样式 | 复刻 `@sugarat/vitepress-theme-vibework` 的 CSS 与布局（原 Naive UI 控件改为等价纯 CSS） |
 | ESLint | 10（`@nuxt/eslint`） |
 | Node | 24.14.1 |
