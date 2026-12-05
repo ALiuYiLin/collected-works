@@ -10,6 +10,8 @@ collected-works/
 ├─ node_modules/         # 提升到根的依赖
 └─ web/                  # 子包 @collected-works/web
    ├─ app/               # Nuxt 应用源码：app.vue / pages/ / assets/
+   ├─ server/            # Nitro 接口与工具：server/api/works.get.ts → GET /api/works
+   ├─ shared/            # 前后端共用类型：shared/types/work.ts
    ├─ nuxt.config.ts     # Nuxt 配置（Tailwind via @tailwindcss/vite）
    ├─ tsconfig.json      # 继承 .nuxt/tsconfig.json
    ├─ eslint.config.mjs  # @nuxt/eslint 生成
@@ -25,6 +27,14 @@ collected-works/
 | Tailwind CSS | 4.3（`@tailwindcss/vite`） |
 | ESLint | 10（`@nuxt/eslint`） |
 | Node | 24.14.1 |
+
+## 接口
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/works` | 返回全部作品（`{ total, items }`，按年份倒序） |
+
+首页用 `useFetch('/api/works')` 取数，SSR 首屏 HTML 直接带作品列表。详见 [web/README.md](web/README.md)。
 
 ## 常用命令
 

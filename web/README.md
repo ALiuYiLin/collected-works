@@ -5,10 +5,38 @@
 ## 目录
 
 - `app/` — Nuxt 4 的应用源码目录：`app.vue`、`pages/`、`assets/`
+- `server/api/` — Nitro 接口，文件路径即 URL（`works.get.ts` → `GET /api/works`）
+- `server/utils/` — 只在服务端使用、自动导入的工具与数据
+- `shared/types/` — 前后端共用的类型（`#shared/types/*`）
 - `public/` — 直接映射到站点根路径的静态资源（需要时再建）
-- `server/` — Nitro 服务端接口，如 `server/api/hello.ts`（需要时再建）
 - `nuxt.config.ts` — Tailwind 通过 `@tailwindcss/vite` 接入，ESLint 通过 `@nuxt/eslint` 模块
-- 依赖与统一脚本在仓库根：见 [根 README](../README.md)
+
+## 接口
+
+### `GET /api/works`
+
+返回全部作品，按年份倒序。
+
+```json
+{
+  "total": 2,
+  "items": [
+    {
+      "id": "lantern-type",
+      "title": "Lantern Type",
+      "summary": "一套为夜间阅读设计的可变字体……",
+      "year": 2026,
+      "category": "design",
+      "tags": ["字体", "可变字体", "排版"],
+      "url": "https://example.com/lantern-type"
+    }
+  ]
+}
+```
+
+- 数据当前写在 `server/utils/works-data.ts`，接数据库时替换这个文件即可。
+- 类型定义在 `shared/types/work.ts`（`Work` / `WorksResponse`），前后端共用。
+- 首页 `app/pages/index.vue` 用 `useFetch('/api/works')` 取数，SSR 首屏 HTML 里就带作品列表。
 
 ## 在仓库根执行
 
