@@ -1,0 +1,13 @@
+{
+  "name": "collected-works",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm -C app dev",
+    "build": "pnpm -C app build",
+    "start": "pnpm -C app start",
+    "lint": "pnpm -C app lint",
+    "typecheck": "pnpm -C app typecheck"
+  },
+  "packageManager": "pnpm@11.22.0"
+}
