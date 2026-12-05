@@ -28,7 +28,7 @@ export function findWorkDetail(id: string): WorkDetailPayload | undefined {
   const { tabs, ...rest } = work
   const rendered: WorkTab[] = (tabs ?? []).map((tab) => ({
     title: tab.title,
-    html: renderMarkdown(readTab(work.id, tab.file)),
+    html: renderMarkdown(readTab(work.id, tab.file)).html,
   }))
 
   return { ...rest, tabs: rendered }

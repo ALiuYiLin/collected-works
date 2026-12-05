@@ -17,7 +17,23 @@
 ```ts
 import { renderMarkdown } from '@collected-works/mdit-render/node'
 
-const html = renderMarkdown('## 标题 {#custom}\n\n::: tip\n提示内容\n:::')
+const { html, frontmatter, headings, links, images } = renderMarkdown(`---
+title: 示例
+tags: [a, b]
+---
+
+## 标题 {#custom}
+
+正文里的 [外链](https://example.com)。
+
+![封面](/cover.png)
+`)
+
+// html: '<h2 id="custom" …>…</h2>…'
+// frontmatter: { title: '示例', tags: ['a', 'b'] }
+// headings: [{ level: 2, id: 'custom', text: '标题' }]
+// links: [{ href: 'https://example.com', text: '外链', external: true }]
+// images: [{ src: '/cover.png', alt: '封面' }]
 ```
 
 需要自定义：
@@ -67,9 +83,21 @@ createMarkdownRenderer({ plugins: [myPlugin] })    // 追加自己的 markdown-i
 
 首次渲染要初始化 highlighter（同步，约 200–250ms，含各语言语法首次编译）；之后稳态约 1–3ms（本机实测）。
 
-## API
+## 返回结构
+
+`render()` 返回 `RenderResult`：html 加上从 markdown 里提取到的信息（只取 html 会丢东西，所以一并返回）：
 
 ```ts
+export interface RenderResult {
+  html: string
+  frontmatter?: Record<string, unknown>   // YAML 解析后的对象
+  frontmatterRaw?: string                 // 原文
+  headings: MarkdownHeading[]             // { level, id, text }
+  links: MarkdownLink[]                   // { href, text, external }
+  images: MarkdownImage[]                 // { src, alt, title? }
+  env: MarkdownEnv                        // 原始 env，自定义插件可以往里写
+}
+
 export interface RenderOptions {
   html?: boolean          // 默认 true
   linkify?: boolean       // 默认 true
@@ -81,9 +109,21 @@ export interface RenderOptions {
 export type HighlightCode = (code: string, lang: string, meta?: string) => string | null | undefined
 
 export interface MarkdownRenderer {
-  render(source: string | undefined | null): string
+  render(source: string | undefined | null): RenderResult
 }
 ```
+
+### 哪些信息会被收集
+
+| 插件 | 收集内容 | 返回字段 |
+| --- | --- | --- |
+| `frontmatterPlugin` | `---` 之间的 YAML，解析成对象（解析失败只保留原文） | `frontmatter` / `frontmatterRaw` |
+| `anchorsPlugin` + `tocPlugin` | 所有带 id 的标题（含 `{#custom}` 指定的 id），按文档顺序 | `headings` |
+| `metadataPlugin` | 正文里的链接（跳过自动锚点 `#…`）与图片 | `links` / `images` |
+| `containersPlugin` / `alertsPlugin` / `emojiPlugin` / `linksPlugin` / `imagesPlugin` | 只影响 html 输出，无额外元信息 | — |
+| `highlight`（`./node`） | 只影响 html 输出（行高亮/行号等），无额外元信息 | — |
+
+需要更多信息时，用 `plugins` 注册自己的 core rule 往 `env` 里写，返回值里的 `env` 就是同一个对象。
 
 ## 已知差异（对比 VitePress）
 

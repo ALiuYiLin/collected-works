@@ -50,7 +50,7 @@ index.ts 里只声明 tab 的标题与文件名：
         │  scripts/generate-works-content.mjs（dev/build/typecheck 前自动跑）
         │  → server/works/_tabs.generated.ts: { 'lantern-type/tabs/01-overview.md': '…' }
         │  GET /api/works/:id
-        │  每段 markdown 单独 renderMarkdown()（shiki 高亮在内）
+        │  每段 markdown 单独 renderMarkdown()（返回 { html, frontmatter, headings… }，shiki 高亮在内）
         ▼
   { tabs: [{ title: '概览', html: '<p>…</p>' }, …] }
         ▼
@@ -61,7 +61,7 @@ app/pages/works/[id].vue
 
 要点：
 
-- 要几个 tab，就在数据里写几段 markdown；包的 API 始终是 `renderMarkdown(md) → string`。
+- 要几个 tab，就在数据里写几段 markdown；包的 API 是 `renderMarkdown(md) → { html, frontmatter, headings, links, images }`，接口层只取 `.html`，其余信息留给以后用。
 - 渲染只在服务端发生（API 里），客户端不会带上 markdown-it 与 shiki，首屏 HTML 就是渲染好的。
 - `VWTabs` 只负责交互（`role="tablist"` / `aria-selected` / `hidden`），与 markdown 无关，换内容不用改组件。
 - tab 的正文文件名相对 `<work>/tabs/`，标题写在 `index.ts` 里，正文只存在于 md 文件中。

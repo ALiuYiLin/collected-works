@@ -33,7 +33,7 @@ collected-works/
 |---|---|
 | Nuxt | 4.5.2（Nitro 2.14 + Vite 8.1.4 + Vue 3.5） |
 | TypeScript | 5.9 |
-| markdown 渲染 | `@collected-works/mdit-render`（workspace 包：markdown-it + shiki + VitePress 对齐扩展） |
+| markdown 渲染 | `@collected-works/mdit-render`（workspace 包：markdown-it + shiki + VitePress 对齐扩展，返回 html 与 frontmatter/headings/links/images） |
 | 样式 | 复刻 `@sugarat/vitepress-theme-vibework` 的 CSS 与布局（原 Naive UI 控件改为等价纯 CSS） |
 | ESLint | 10（`@nuxt/eslint`） |
 | Node | 24.14.1 |

@@ -1,8 +1,17 @@
 import { createMarkdownRenderer } from '../core'
-import type { MarkdownRenderer, RenderOptions } from '../core'
+import type { MarkdownRenderer, RenderOptions, RenderResult } from '../core'
 import { createShikiHighlighter } from './highlight'
 
-export type { HighlightCode, MarkdownRenderer, RenderOptions } from '../core'
+export type {
+  HighlightCode,
+  MarkdownEnv,
+  MarkdownHeading,
+  MarkdownImage,
+  MarkdownRenderer,
+  MarkdownLink,
+  RenderOptions,
+  RenderResult,
+} from '../core'
 export type { ShikiHighlighterOptions } from './highlight'
 
 export { createMarkdownRenderer, createShikiHighlighter }
@@ -17,8 +26,8 @@ export function createServerRenderer(options: RenderOptions = {}): MarkdownRende
 
 let defaultRenderer: MarkdownRenderer | undefined
 
-/** 服务端默认入口：markdown → html，带 shiki 双主题高亮。 */
-export function renderMarkdown(source: string | undefined | null): string {
+/** 服务端默认入口：markdown → html + 元信息，带 shiki 双主题高亮。 */
+export function renderMarkdown(source: string | undefined | null): RenderResult {
   defaultRenderer ??= createServerRenderer()
   return defaultRenderer.render(source)
 }

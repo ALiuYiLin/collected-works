@@ -1,9 +1,7 @@
 import type MarkdownIt from 'markdown-it'
+import type { MarkdownEnv, MarkdownHeading } from '../types'
 
-interface HeadingNode {
-  level: number
-  id: string
-  text: string
+interface HeadingNode extends MarkdownHeading {
   children: HeadingNode[]
 }
 
@@ -16,9 +14,10 @@ interface CoreStateLike {
     children?: Array<{ type: string; content: string }> | null
   }>
   Token: new (type: string, tag: string, nesting: number) => { content: string }
+  env: MarkdownEnv
 }
 
-function buildTree(headings: Array<{ level: number; id: string; text: string }>): HeadingNode[] {
+function buildTree(headings: MarkdownHeading[]): HeadingNode[] {
   const root: HeadingNode[] = []
   const stack: HeadingNode[] = []
 
@@ -44,12 +43,12 @@ function renderNodes(nodes: HeadingNode[], escape: (value: string) => string): s
 }
 
 /**
- * `[[TOC]]` 目录：收集所有带 id 的标题（anchor 生成），按层级嵌套。
+ * 收集标题（写入 `env.headings`，由 `render()` 返回），并把 `[[TOC]]` 替换成目录。
  * 必须在 anchors 之后执行，否则标题还没有 id。
  */
 export function tocPlugin(md: MarkdownIt) {
   md.core.ruler.push('vw_toc', ((state: CoreStateLike) => {
-    const headings: Array<{ level: number; id: string; text: string }> = []
+    const headings: MarkdownHeading[] = []
 
     for (let i = 0; i < state.tokens.length; i += 1) {
       const token = state.tokens[i]!
@@ -65,6 +64,7 @@ export function tocPlugin(md: MarkdownIt) {
       headings.push({ level: Number(token.tag.slice(1)), id, text })
     }
 
+    state.env.headings = headings
     if (!headings.length) return
 
     const html = `<nav class="vw-toc">${renderNodes(buildTree(headings), md.utils.escapeHtml)}</nav>`

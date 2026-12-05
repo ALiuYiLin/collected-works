@@ -7,4 +7,13 @@
  */
 export { createMarkdownRenderer, renderMarkdown } from '../core'
 
-export type { HighlightCode, MarkdownRenderer, RenderOptions } from '../core'
+export type {
+  HighlightCode,
+  MarkdownEnv,
+  MarkdownHeading,
+  MarkdownImage,
+  MarkdownLink,
+  MarkdownRenderer,
+  RenderOptions,
+  RenderResult,
+} from '../core'
