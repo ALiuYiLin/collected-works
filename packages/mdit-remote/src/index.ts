@@ -14,14 +14,26 @@
  * ```
  *
  * ```js
- * import { RemoteBadge, RemoteCounter, formatDate } from '@collected-works/mdit-remote'
+ * import { CoverArt, RemoteCounter, formatDate } from '@collected-works/mdit-remote'
  * ```
+ *
+ * 注意：`CoverArt` / `ProductCard` / `VWTabs` 沿用站点的 `.vw-*` 主题类，
+ * 宿主需要提供对应主题 CSS（本仓库的 `web/app/assets/css/vibework.css`）。
  */
+export { default as CoverArt } from './components/CoverArt.vue'
+export { default as BrandMark } from './components/BrandMark.vue'
+export { default as PlatformBadges } from './components/PlatformBadges.vue'
+export { default as ProductCard } from './components/ProductCard.vue'
+export { default as VWTabs } from './components/VWTabs.vue'
 export { default as RemoteBadge } from './components/RemoteBadge.vue'
 export { default as RemoteCounter } from './components/RemoteCounter.vue'
+
 export { formatDate } from './utils/format-date'
 export { slugify } from './utils/slugify'
+export { resolvePlatform, resolvePlatforms, platformIcons } from './utils/platforms'
 export { remoteInfo } from './remote-info'
 
 export type { RemoteInfo } from './remote-info'
 export type { RemoteBadgeTone } from './types'
+export type { RemoteTab, RemoteWork, PlatformInput } from './remote-types'
+export type { PlatformBadge } from './utils/platforms'

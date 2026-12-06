@@ -7,13 +7,21 @@
 
 | 导出 | 类型 | 说明 |
 | --- | --- | --- |
+| `CoverArt` | 组件 | 作品封面（wireframe / 图片 / 图标），props：`title` / `caption` / `accent` / `cover` / `icon` |
+| `BrandMark` | 组件 | 站点标记，props：`src` / `alt`（无 `src` 时用内置 SVG） |
+| `PlatformBadges` | 组件 | 平台徽章，props：`platforms`（字符串或 `{ label, icon, src, svg }`），内置别名表 |
+| `ProductCard` | 组件 | 作品卡片，props：`item`（`RemoteWork`）/ `variant`（`full` \| `mini`） |
+| `VWTabs` | 组件 | 内容 Tab，props：`tabs`（`RemoteTab[]`，`{ title, html }`） |
 | `RemoteBadge` | 组件 | 胶囊徽章，props：`text` / `tone`（`primary` \| `info` \| `warn`） |
 | `RemoteCounter` | 组件 | 加减计数器，props：`start` / `step` / `label` |
 | `formatDate` | 函数 | `formatDate(input, locale?)` → `YYYY-MM-DD` |
 | `slugify` | 函数 | 标题 slug（与 mdit-render 的 anchor 规则一致） |
+| `resolvePlatforms` | 函数 | 平台别名 → 图标徽章（`/platforms/*.svg`） |
 | `remoteInfo` | 常量 | `{ name, version, exports }`，宿主可自检 |
 
-组件不依赖任何主题 CSS（样式内联），所以产物只有 JS，没有 `style.css` 需要额外加载。
+产物只有 JS，没有 `style.css`：`RemoteBadge` / `RemoteCounter` / `BrandMark` 用内联样式，其余组件沿用站点的 `.vw-*` 主题类。
+
+> `CoverArt` / `ProductCard` / `VWTabs` / `PlatformBadges` 依赖宿主提供主题 CSS 与 `/platforms/*.svg`（本仓库的 `web/app/assets/css/vibework.css` 与 `web/public/platforms/`）。
 
 ## 构建
 

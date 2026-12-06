@@ -8,5 +8,17 @@ export interface RemoteInfo {
 export const remoteInfo: RemoteInfo = {
   name: '@collected-works/mdit-remote',
   version: '0.1.0',
-  exports: ['RemoteBadge', 'RemoteCounter', 'formatDate', 'slugify', 'remoteInfo'],
+  exports: [
+    'CoverArt',
+    'BrandMark',
+    'PlatformBadges',
+    'ProductCard',
+    'VWTabs',
+    'RemoteBadge',
+    'RemoteCounter',
+    'formatDate',
+    'slugify',
+    'resolvePlatforms',
+    'remoteInfo',
+  ],
 }

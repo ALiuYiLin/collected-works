@@ -9,6 +9,8 @@ const SAMPLE = [
   ':::md',
   '# 浏览器里编译 Markdown',
   '',
+  '<CoverArt title="Browser Compile" caption="md → vue" accent="mint" />',
+  '',
   '<RemoteBadge text="import map" tone="info" />',
   '',
   '<RemoteCounter :start="3" label="远程计数" />',
@@ -28,7 +30,7 @@ const SAMPLE = [
   '',
   '<script setup>',
   "import { ref } from 'vue'",
-  "import { RemoteBadge, RemoteCounter } from '@collected-works/mdit-remote'",
+  "import { CoverArt, RemoteBadge, RemoteCounter } from '@collected-works/mdit-remote'",
   '',
   'const count = ref(0)',
   // 避免在 SFC 的 script 块里出现闭合标签

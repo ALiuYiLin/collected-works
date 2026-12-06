@@ -92,7 +92,7 @@ md → build-sfc（mdit-render/browser 拿 sfcBlocks）
 - **Rollup**：在 Worker 里跑，输入 `virtual:md-component`，`external` 取 `vue` + 远程模块清单；未知 import 直接构建失败（跨行 import 也能拦住），并额外导出 `__cwVue`。`@rollup/browser` 产物约 449 KB JS + 600 KB wasm，单次编译约 50 ms。
 - **远程模块**：`web/scripts/prepare-remote-assets.mjs` 把 `packages/mdit-remote/dist/index.js` 和 `vue.runtime.esm-browser.prod.js` 复制到 `public/remote/<name>@<version>.js`（已 gitignore）；换成 CDN 只需改 `remote.config.json` 的 `url`。
 - **岛屿**：`MdContent.client.vue` 用编译产物自带的 `__cwVue` 命名空间 `createApp`，保证 ref/render 与组件同一 Vue 实例；与页面 app 的实例互不影响。
-- **允许的 import**：`vue` + `remote.config.json` 里列出的 specifier；其它一律编译失败（Rollup 报「不允许的 import：xxx」）。项目内组件需要先进入 `mdit-remote`（或另一个远程包）才能用。
+- **允许的 import**：`vue` + `remote.config.json` 里列出的 specifier；其它一律编译失败（Rollup 报「不允许的 import：xxx」）。项目内组件（`CoverArt` / `ProductCard` / `BrandMark` / `PlatformBadges` / `VWTabs`）已经迁进 `@collected-works/mdit-remote`，md 里直接 `import` 即可。
 - `:::md … :::` 是透明容器，便于把一段内容整体当 markdown 处理。
 
 ## 数据流
