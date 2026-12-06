@@ -1,22 +1,31 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import type { Component } from 'vue'
 import type { RemoteWork } from '../remote-types'
 import CoverArt from './CoverArt.vue'
 import PlatformBadges from './PlatformBadges.vue'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     item: RemoteWork
     variant?: 'full' | 'mini'
+    /** 链接用组件：默认原生 <a>；Nuxt 站点可传 'NuxtLink' 保留客户端跳转 */
+    linkComponent?: Component | string
   }>(),
-  { variant: 'full' },
+  { variant: 'full', linkComponent: 'a' },
+)
+
+const linkProps = computed(() =>
+  props.linkComponent === 'a' ? { href: props.item.url } : { to: props.item.url },
 )
 </script>
 
 <template>
-  <a
+  <component
+    :is="linkComponent"
     v-if="variant === 'mini'"
+    v-bind="linkProps"
     class="vw-mini"
-    :href="item.url"
     :aria-label="item.title"
   >
     <CoverArt
@@ -35,12 +44,13 @@ withDefaults(
       <p class="vw-clamp">{{ item.summary }}</p>
       <PlatformBadges :platforms="item.platforms" />
     </div>
-  </a>
+  </component>
 
-  <a
+  <component
+    :is="linkComponent"
     v-else
+    v-bind="linkProps"
     class="vw-card"
-    :href="item.url"
     :aria-label="item.title"
   >
     <CoverArt
@@ -62,5 +72,5 @@ withDefaults(
         <span v-for="tag in item.tags" :key="tag" class="vw-tag">{{ tag }}</span>
       </div>
     </div>
-  </a>
+  </component>
 </template>

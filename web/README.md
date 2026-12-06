@@ -10,9 +10,10 @@
 ## 目录
 
 - `app/layouts/default.vue` — `.vw-app` 外壳：跳转链接 + `SiteHeader` + `<main id="main">` + `SiteFooter`
-- `app/components/` — `SiteHeader`、`SiteFooter`、`FooterChannels`、`BrandMark`、`HeroMarquee`、
-  `ProductCard`、`CoverArt`、`PlatformBadges`、`VWTabs`
-- `app/utils/` — `theme-mode`（深浅色切换 + 首屏恢复脚本）、`platforms` / `channels`（图标解析）、
+- `app/components/` — 站点外壳组件：`SiteHeader`、`SiteFooter`、`FooterChannels`、`HeroMarquee`；
+  `BrandMark`、`CoverArt`、`ProductCard`、`PlatformBadges`、`VWTabs` 来自 `@collected-works/mdit-remote`，
+  由 `app/plugins/remote-components.ts` 注册为全局组件（本地副本已删除）
+- `app/utils/` — `theme-mode`（深浅色切换 + 首屏恢复脚本）、`channels`（渠道图标解析）、
   `site`（站点文案与导航/页脚配置）、`marquee-order`（滚动墙随机排序 + 启动脚本）
 - `app/assets/css/vibework.css` — 主题样式（唯一全局样式表）
 - `server/api/works.get.ts`、`server/api/works/[id].get.ts` — 接口
@@ -92,6 +93,7 @@ md → build-sfc（mdit-render/browser 拿 sfcBlocks）
 - **Rollup**：在 Worker 里跑，输入 `virtual:md-component`，`external` 取 `vue` + 远程模块清单；未知 import 直接构建失败（跨行 import 也能拦住），并额外导出 `__cwVue`。`@rollup/browser` 产物约 449 KB JS + 600 KB wasm，单次编译约 50 ms。
 - **远程模块**：`web/scripts/prepare-remote-assets.mjs` 把 `packages/mdit-remote/dist/index.js` 和 `vue.runtime.esm-browser.prod.js` 复制到 `public/remote/<name>@<version>.js`（已 gitignore）；换成 CDN 只需改 `remote.config.json` 的 `url`。
 - **岛屿**：`MdContent.client.vue` 用编译产物自带的 `__cwVue` 命名空间 `createApp`，保证 ref/render 与组件同一 Vue 实例；与页面 app 的实例互不影响。
+- **去重**：站点页面与 md 共用同一份组件实现（远程包），`ProductCard` 通过 `link-component="NuxtLink"` 保留客户端跳转；插件里显式注册 `NuxtLink` 供动态 `<component :is>` 解析。
 - **允许的 import**：`vue` + `remote.config.json` 里列出的 specifier；其它一律编译失败（Rollup 报「不允许的 import：xxx」）。项目内组件（`CoverArt` / `ProductCard` / `BrandMark` / `PlatformBadges` / `VWTabs`）已经迁进 `@collected-works/mdit-remote`，md 里直接 `import` 即可。
 - `:::md … :::` 是透明容器，便于把一段内容整体当 markdown 处理。
 

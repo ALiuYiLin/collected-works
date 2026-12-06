@@ -79,6 +79,7 @@ function looped<T>(row: T[]) {
         :aria-hidden="index >= row.length ? 'true' : undefined"
       >
         <ProductCard
+link-component="NuxtLink"
           :item="entry.item"
           variant="mini"
           :tabindex="index >= row.length ? -1 : undefined"

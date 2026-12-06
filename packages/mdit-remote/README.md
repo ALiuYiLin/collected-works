@@ -10,7 +10,7 @@
 | `CoverArt` | 组件 | 作品封面（wireframe / 图片 / 图标），props：`title` / `caption` / `accent` / `cover` / `icon` |
 | `BrandMark` | 组件 | 站点标记，props：`src` / `alt`（无 `src` 时用内置 SVG） |
 | `PlatformBadges` | 组件 | 平台徽章，props：`platforms`（字符串或 `{ label, icon, src, svg }`），内置别名表 |
-| `ProductCard` | 组件 | 作品卡片，props：`item`（`RemoteWork`）/ `variant`（`full` \| `mini`） |
+| `ProductCard` | 组件 | 作品卡片，props：`item`（`RemoteWork`）/ `variant`（`full` \| `mini`）/ `linkComponent`（默认 `a`，Nuxt 传 `NuxtLink`） |
 | `VWTabs` | 组件 | 内容 Tab，props：`tabs`（`RemoteTab[]`，`{ title, html }`） |
 | `RemoteBadge` | 组件 | 胶囊徽章，props：`text` / `tone`（`primary` \| `info` \| `warn`） |
 | `RemoteCounter` | 组件 | 加减计数器，props：`start` / `step` / `label` |

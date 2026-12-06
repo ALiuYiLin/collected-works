@@ -110,7 +110,7 @@ useHead({
           <NuxtLink class="vw-more" to="/works">全部作品 →</NuxtLink>
         </div>
         <div class="vw-grid">
-          <ProductCard v-for="item in featured" :key="item.id" :item="item" />
+          <ProductCard v-for="item in featured" :key="item.id" link-component="NuxtLink" :item="item" />
         </div>
       </div>
     </section>
