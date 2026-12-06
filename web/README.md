@@ -160,6 +160,24 @@ app/pages/*  ── useFetch() ──► SSR 首屏直接带数据（HTML 里就
 
 未知 id 返回 404。`tabs[].html` 已由服务端渲染完成（含 shiki 高亮），客户端直接插入即可。
 
+## 管理端登录（GitHub OAuth）
+
+- **入口**：连点头部 logo（`BrandMark`）7 次，出现「管理端登录」；点击跳 `/api/auth/github`。
+- **只放行一个账号**：`server/utils/auth.ts` 里写死 `ADMIN_GITHUB_ID = 42485491`（ATQQ / sugar），其它 GitHub 账号回调时返回 403。
+- **会话**：h3 `useSession` 签名 cookie（`cw_admin_session`，httpOnly / SameSite=Lax / 8 小时），`/api/auth/session` 给前端读登录态，`POST /api/auth/logout` 退出。
+- **回调**：`GET /api/auth/github/callback`（state 校验 → code 换 token → `/user` 校验 id → 302 回首页）。
+- **首页按钮**：原「看看接口」换成「添加作品」，未登录时 `disabled`，登录后可点（功能尚未实现）。
+
+需要的环境变量（生产必须配置，否则登录接口返回 503）：
+
+```bash
+NUXT_GITHUB_CLIENT_ID=xxx
+NUXT_GITHUB_CLIENT_SECRET=xxx
+NUXT_SESSION_PASSWORD=<32 位以上随机串>
+```
+
+GitHub OAuth App 的 Authorization callback URL 填 `<站点 origin>/api/auth/github/callback`，scope 用 `read:user`。
+
 ## 命令
 
 在仓库根：

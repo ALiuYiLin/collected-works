@@ -7,6 +7,36 @@ const route = useRoute()
 const { isDark, toggle } = useThemeMode()
 const open = ref(false)
 
+const { data: session, refresh: refreshSession } = useAuthSession()
+
+/** 连点头像（品牌标记）7 次后出现管理端入口 */
+const brandTaps = ref(0)
+const adminEntry = ref(false)
+let tapTimer: ReturnType<typeof setTimeout> | null = null
+
+function onBrandTap() {
+  if (tapTimer) clearTimeout(tapTimer)
+  tapTimer = setTimeout(() => {
+    brandTaps.value = 0
+  }, 1500)
+
+  brandTaps.value += 1
+  if (brandTaps.value >= 7) {
+    brandTaps.value = 0
+    adminEntry.value = true
+  }
+}
+
+async function logout() {
+  await $fetch('/api/auth/logout', { method: 'POST' })
+  await refreshSession()
+  adminEntry.value = false
+}
+
+onBeforeUnmount(() => {
+  if (tapTimer) clearTimeout(tapTimer)
+})
+
 const config = siteConfig
 const brand = computed(() => config.brand)
 const logo = computed(() => config.logo?.trim() || '')
@@ -70,6 +100,7 @@ onBeforeUnmount(() => {
         class="vw-brand"
         :to="logoLink"
         :aria-label="brand"
+        @click="onBrandTap"
       >
         <BrandMark :src="logo || undefined" :alt="brand" />
         <span>{{ brand }}</span>
@@ -86,6 +117,21 @@ onBeforeUnmount(() => {
         </NuxtLink>
       </nav>
       <div class="vw-header-actions">
+        <a
+          v-if="adminEntry && !session?.authenticated"
+          class="vw-btn vw-btn--small"
+          href="/api/auth/github"
+        >
+          管理端登录
+        </a>
+        <button
+          v-else-if="adminEntry && session?.authenticated"
+          class="vw-btn vw-btn--small"
+          type="button"
+          @click="logout"
+        >
+          退出管理端
+        </button>
         <a
           v-for="item in socialLinks"
           :key="item.link"

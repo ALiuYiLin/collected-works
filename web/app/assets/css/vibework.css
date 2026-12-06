@@ -2035,6 +2035,25 @@ html.dark .vw-prose .shiki span { color: var(--shiki-dark); }
   font-size: 15px;
 }
 
+.vw-btn--small {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.vw-btn:disabled,
+.vw-btn[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.vw-btn:disabled:hover {
+  border-color: var(--vw-border);
+  color: var(--vw-fg);
+}
+
 .vw-btn--block {
   width: 100%;
 }

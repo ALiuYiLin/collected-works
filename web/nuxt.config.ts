@@ -17,4 +17,12 @@ export default defineNuxtConfig({
       inline: ['@collected-works/mdit-render'],
     },
   },
+  runtimeConfig: {
+    // 由环境变量覆盖：NUXT_GITHUB_CLIENT_ID / NUXT_GITHUB_CLIENT_SECRET / NUXT_SESSION_PASSWORD
+    githubClientId: '',
+    githubClientSecret: '',
+    sessionPassword:
+      process.env.NUXT_SESSION_PASSWORD
+      || (process.env.NODE_ENV === 'production' ? '' : 'dev-insecure-session-password-please-change-32'),
+  },
 })

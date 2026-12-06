@@ -5,6 +5,7 @@ import { NuxtLink } from '#components'
 import type { WorksResponse } from '#shared/types/work'
 
 const { data } = await useFetch<WorksResponse>('/api/works')
+const { data: session } = useAuthSession()
 
 const home = siteConfig.home
 
@@ -62,13 +63,15 @@ useHead({
             >
               {{ home.primary.text }} →
             </NuxtLink>
-            <NuxtLink
+            <button
               v-if="home.secondary"
               class="vw-btn vw-btn--large vw-ghost"
-              :to="home.secondary.link"
+              type="button"
+              :disabled="!session?.authenticated"
+              :title="session?.authenticated ? '添加作品（功能开发中）' : '登录管理端后可添加作品'"
             >
               {{ home.secondary.text }}
-            </NuxtLink>
+            </button>
           </div>
           <ul v-if="home.checks?.length" class="vw-trust">
             <li v-for="item in home.checks" :key="item">

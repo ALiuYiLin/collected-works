@@ -108,7 +108,7 @@ export const siteConfig: SiteConfig = {
     title: '把做过的事，收进一个能慢慢翻的目录',
     lede: '产品、设计、写作与实验都在这里。列表由 /api/works 提供，首屏在服务端渲染。',
     primary: { text: '全部作品', link: '/works' },
-    secondary: { text: '看看接口', link: '/api/works' },
+    secondary: { text: '添加作品', link: '' },
     checks: ['服务端渲染', 'API 驱动', '深浅色主题'],
     perks: [
       { title: '按分类与标签找', text: '目录页支持关键词搜索、分类与标签三重过滤。', icon: 'filter' },
