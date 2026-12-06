@@ -1,10 +1,10 @@
 /**
- * 默认只允许这个 GitHub 账号（ATQQ / sugar）进入管理端。
+ * 默认只允许这个 GitHub 账号（ALiuYiLin）进入管理端。
  * 数字 ID 比 login 稳定（改名不影响），所以按 ID 校验。
  *
- * 可用 NUXT_ADMIN_GITHUB_ID 覆盖（例如换成你自己的账号 ID）。
+ * 可用 NUXT_ADMIN_GITHUB_ID 覆盖（例如再换一个账号）。
  */
-export const DEFAULT_ADMIN_GITHUB_ID = 42485491
+export const DEFAULT_ADMIN_GITHUB_ID = 94053711
 
 export function adminGithubId(): number {
   const raw = String(useRuntimeConfig().adminGithubId ?? '').trim()
