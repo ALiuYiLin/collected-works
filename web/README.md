@@ -171,6 +171,10 @@ app/pages/*  ── useFetch() ──► SSR 首屏直接带数据（HTML 里就
 需要的环境变量（生产必须配置，否则登录接口返回 503）：
 
 ```bash
+cp web/.env.example web/.env   # 先复制模板，再填值
+```
+
+```bash
 NUXT_GITHUB_CLIENT_ID=xxx
 NUXT_GITHUB_CLIENT_SECRET=xxx
 NUXT_SESSION_PASSWORD=<32 位以上随机串>
