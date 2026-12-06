@@ -21,6 +21,8 @@ export default defineNuxtConfig({
     // 由环境变量覆盖：NUXT_GITHUB_CLIENT_ID / NUXT_GITHUB_CLIENT_SECRET / NUXT_SESSION_PASSWORD
     githubClientId: '',
     githubClientSecret: '',
+    // 管理员 GitHub 数字 ID；留空用代码里的默认值（ATQQ / 42485491）
+    adminGithubId: '',
     sessionPassword:
       process.env.NUXT_SESSION_PASSWORD
       || (process.env.NODE_ENV === 'production' ? '' : 'dev-insecure-session-password-please-change-32'),

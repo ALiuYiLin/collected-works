@@ -1,8 +1,16 @@
 /**
- * 只允许这个 GitHub 账号（ATQQ / sugar）进入管理端。
- * 数字 ID 比 login 稳定（改名不影响），所以写死 ID。
+ * 默认只允许这个 GitHub 账号（ATQQ / sugar）进入管理端。
+ * 数字 ID 比 login 稳定（改名不影响），所以按 ID 校验。
+ *
+ * 可用 NUXT_ADMIN_GITHUB_ID 覆盖（例如换成你自己的账号 ID）。
  */
-export const ADMIN_GITHUB_ID = 42485491
+export const DEFAULT_ADMIN_GITHUB_ID = 42485491
+
+export function adminGithubId(): number {
+  const raw = String(useRuntimeConfig().adminGithubId ?? '').trim()
+  const parsed = Number(raw)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_ADMIN_GITHUB_ID
+}
 
 const SESSION_COOKIE = 'cw_admin_session'
 const SESSION_MAX_AGE = 60 * 60 * 8 // 8 小时

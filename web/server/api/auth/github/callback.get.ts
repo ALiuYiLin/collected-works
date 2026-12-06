@@ -90,8 +90,14 @@ export default defineEventHandler(async (event) => {
   const accessToken = await exchangeCode(event, code)
   const user = await fetchGitHubUser(accessToken)
 
-  if (Number(user.id) !== ADMIN_GITHUB_ID) {
-    throw createError({ statusCode: 403, statusMessage: '该 GitHub 账号没有管理员权限' })
+  const expectedId = adminGithubId()
+
+  if (Number(user.id) !== expectedId) {
+    console.warn(`[auth] 拒绝 ${user.login}（id=${user.id}），期望的管理员 id=${expectedId}`)
+    throw createError({
+      statusCode: 403,
+      statusMessage: `该 GitHub 账号（${user.login}，ID ${user.id}）没有管理员权限`,
+    })
   }
 
   await updateAdminSession(event, {
