@@ -83,6 +83,9 @@ importers:
 
   web:
     dependencies:
+      '@collected-works/mdit-remote':
+        specifier: workspace:*
+        version: link:../packages/mdit-remote
       '@collected-works/mdit-render':
         specifier: workspace:*
         version: link:../packages/mdit-render

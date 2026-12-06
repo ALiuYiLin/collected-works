@@ -2,7 +2,7 @@ import container from 'markdown-it-container'
 import type MarkdownIt from 'markdown-it'
 import { usePlugin } from './use'
 
-const TYPES = ['tip', 'info', 'warning', 'danger', 'details'] as const
+const TYPES = ['tip', 'info', 'warning', 'danger', 'details', 'md'] as const
 
 type ContainerType = (typeof TYPES)[number]
 
@@ -12,7 +12,7 @@ interface ContainerToken {
 }
 
 /**
- * `::: tip` / `::: info` / `::: warning` / `::: danger` / `::: details` 容器，
+ * `::: tip` / `::: info` / `::: warning` / `::: danger` / `::: details` 容器（`:::md` 为透明容器），
  * 标题写在类型后面：`::: tip 自定义标题`。
  */
 export function containersPlugin(md: MarkdownIt) {
@@ -22,6 +22,9 @@ export function containersPlugin(md: MarkdownIt) {
       render: (tokens: ContainerToken[], idx: number) => {
         const token = tokens[idx]!
         const opened = token.nesting === 1
+
+        // 透明容器：`:::md ... :::` 只把内容当 markdown 渲染，不产生额外节点
+        if (type === 'md') return ''
 
         if (type === 'details') {
           if (!opened) return '</details>\n'

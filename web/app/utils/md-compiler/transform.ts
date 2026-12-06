@@ -1,18 +1,20 @@
 import { isComponentSpecifier } from './components'
+import { isRemoteModule } from './remote-modules'
 
 /**
  * 把 compiler-sfc 产出的 ESM 改写成「可在 blob 里直接跑」的模块：
  *
- * - `import … from 'vue'`        → 从 `globalThis.__CW_VUE__` 解构（页面同一个 Vue 实例）
- * - `import … from '@components/x'` → 从 `globalThis.__CW_MODULES__[hash]['@components/x']` 取组件
- * - 其它 import 一律拒绝（可信内容也只允许这两类）
+ * - `import … from 'vue'`              → 从 `globalThis.__CW_VUE__` 解构（页面同一个 Vue 实例）
+ * - `import … from '@components/x'`     → 从 `globalThis.__CW_MODULES__[hash]['@components/x']` 取组件
+ * - `import … from '@collected-works/*'` → 同上，走远程模块白名单
+ * - 其它 import 一律拒绝
  *
  * `export default` 原样保留，blob 模块 import 后取 `mod.default`。
  */
 export interface TransformResult {
   code: string
-  /** 用到的组件 specifier，主线程据此预加载组件 */
-  componentSpecs: string[]
+  /** 用到的外部模块 specifier，主线程据此预加载 */
+  specs: string[]
 }
 
 const IMPORT_RE = /^\s*import\s+(.+?)\s+from\s+['"]([^'"]+)['"]\s*;?\s*$/
@@ -46,7 +48,7 @@ function bindingFrom(clause: string, source: string): string {
 }
 
 export function transformCompiled(code: string, hash: string): TransformResult {
-  const componentSpecs = new Set<string>()
+  const specs = new Set<string>()
   const output: string[] = []
 
   for (const line of code.split('\n')) {
@@ -64,13 +66,15 @@ export function transformCompiled(code: string, hash: string): TransformResult {
       continue
     }
 
-    if (isComponentSpecifier(specifier)) {
-      componentSpecs.add(specifier)
+    if (isComponentSpecifier(specifier) || isRemoteModule(specifier)) {
+      specs.add(specifier)
       output.push(bindingFrom(clause, `__modules[${JSON.stringify(specifier)}]`))
       continue
     }
 
-    throw new Error(`不允许的 import：${specifier}（只允许 vue 与 @components/*）`)
+    throw new Error(
+      `不允许的 import：${specifier}（只允许 vue、@components/* 与已注册的远程模块）`,
+    )
   }
 
   const prelude = [
@@ -78,5 +82,5 @@ export function transformCompiled(code: string, hash: string): TransformResult {
     `const __modules = (globalThis.__CW_MODULES__ && globalThis.__CW_MODULES__[${JSON.stringify(hash)}]) || {};`,
   ].join('\n')
 
-  return { code: `${prelude}\n${output.join('\n')}`, componentSpecs: [...componentSpecs] }
+  return { code: `${prelude}\n${output.join('\n')}`, specs: [...specs] }
 }

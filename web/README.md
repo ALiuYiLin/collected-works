@@ -76,6 +76,15 @@ markdown 能力（渲染包默认开启的 VitePress 对齐扩展）：
 
 样式在 `app/assets/css/vibework.css` 末尾的「Markdown 扩展」段落（容器 / 警报 / TOC / 锚点 / 代码记号）。
 
+## 浏览器端编译（验证中）
+
+`/md-demo`（`routeRules.ssr = false`）验证了「浏览器把 md 编译成 Vue 组件」：
+
+- `app/utils/md-compiler/`：`build-sfc`（md → SFC）→ `compile.worker`（`@vue/compiler-sfc`）→ `transform`（改写 import）→ blob ESM
+- 允许的 import：`vue`、`@components/*`（`components.ts` 白名单）、`@collected-works/mdit-remote`（`remote-modules.ts` 白名单）
+- `:::md … :::` 是透明容器，便于把一段内容整体当 markdown 处理
+- 远程模块 `@collected-works/mdit-remote` 由 `web` 的 `predev` / `prebuild` / `pretypecheck` 先构建
+
 ## 数据流
 
 ```

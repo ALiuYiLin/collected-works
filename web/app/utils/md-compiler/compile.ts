@@ -3,6 +3,7 @@ import type { Component } from 'vue'
 import { buildSfc } from './build-sfc'
 import { componentModules } from './components'
 import { hashSource } from './hash'
+import { remoteModules } from './remote-modules'
 import { transformCompiled } from './transform'
 import { MdCompileError, type CompileResponse, type CompileResult } from './types'
 
@@ -54,8 +55,8 @@ async function loadModules(specs: string[]): Promise<Record<string, unknown>> {
 
   await Promise.all(
     specs.map(async (spec) => {
-      const loader = componentModules[spec]
-      if (!loader) throw new MdCompileError([`未在白名单中的组件：${spec}`])
+      const loader = componentModules[spec] ?? remoteModules[spec]
+      if (!loader) throw new MdCompileError([`未注册的模块：${spec}`])
       modules[spec] = await loader()
     }),
   )
@@ -81,8 +82,8 @@ async function run(markdown: string, hash: string): Promise<CompileResult> {
     throw new MdCompileError(response.errors.length ? response.errors : ['编译没有产出代码'])
   }
 
-  const { code, componentSpecs } = transformCompiled(response.code, hash)
-  const modules = await loadModules(componentSpecs)
+  const { code, specs } = transformCompiled(response.code, hash)
+  const modules = await loadModules(specs)
 
   globals.__CW_VUE__ ??= VueNamespace
   globals.__CW_MODULES__ ??= {}
@@ -112,7 +113,8 @@ async function run(markdown: string, hash: string): Promise<CompileResult> {
  *
  * - 同一段内容只编译一次（hash 缓存 + 并发合并）
  * - `import … from 'vue'` 由 transform 指到页面同一个 Vue 实例
- * - `import … from '@components/*'` 走白名单加载真实组件模块
+ * - `import … from '@components/*'` 走组件白名单
+ * - `import … from '@collected-works/*'` 走远程模块白名单
  */
 export function compileMarkdown(markdown: string): Promise<CompileResult> {
   return hashSource(markdown).then((hash) => {
