@@ -1,0 +1,10 @@
+{
+  "vue": {
+    "version": "3.5.47",
+    "url": "/remote/vue@3.5.47.js"
+  },
+  "@collected-works/mdit-remote": {
+    "version": "0.1.0",
+    "url": "/remote/mdit-remote@0.1.0.js"
+  }
+}

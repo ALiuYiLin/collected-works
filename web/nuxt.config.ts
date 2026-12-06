@@ -2,10 +2,6 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-05',
   devtools: { enabled: true },
   modules: ['@nuxt/eslint'],
-  routeRules: {
-    // 验证页只在浏览器跑（Worker 编译）
-    '/md-demo': { ssr: false },
-  },
   css: ['~/assets/css/vibework.css'],
   app: {
     head: {

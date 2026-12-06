@@ -10,9 +10,9 @@
     "preview": "nuxt preview",
     "start": "node .output/server/index.mjs",
     "postinstall": "nuxt prepare && node scripts/generate-works-content.mjs",
-    "predev": "node scripts/generate-works-content.mjs && pnpm -C ../packages/mdit-remote build",
-    "prebuild": "node scripts/generate-works-content.mjs && pnpm -C ../packages/mdit-remote build",
-    "pretypecheck": "node scripts/generate-works-content.mjs && pnpm -C ../packages/mdit-remote build",
+    "predev": "node scripts/generate-works-content.mjs && pnpm -C ../packages/mdit-remote build && node scripts/prepare-remote-assets.mjs",
+    "prebuild": "node scripts/generate-works-content.mjs && pnpm -C ../packages/mdit-remote build && node scripts/prepare-remote-assets.mjs",
+    "pretypecheck": "node scripts/generate-works-content.mjs && pnpm -C ../packages/mdit-remote build && node scripts/prepare-remote-assets.mjs",
     "lint": "eslint .",
     "typecheck": "nuxt typecheck"
   },

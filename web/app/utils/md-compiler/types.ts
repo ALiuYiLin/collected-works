@@ -1,4 +1,4 @@
-import type { Component } from 'vue'
+import type { App, Component } from 'vue'
 
 /** 编译产物（主线程拿到的东西） */
 export interface CompileResult {
@@ -6,6 +6,8 @@ export interface CompileResult {
   hash: string
   /** 已注入的样式（scoped CSS 文本） */
   styles: string[]
+  /** 用组件同一 Vue 实例创建 app */
+  createApp: (root: Component) => App
 }
 
 export interface CompileRequest {

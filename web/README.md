@@ -76,14 +76,23 @@ markdown 能力（渲染包默认开启的 VitePress 对齐扩展）：
 
 样式在 `app/assets/css/vibework.css` 末尾的「Markdown 扩展」段落（容器 / 警报 / TOC / 锚点 / 代码记号）。
 
-## 浏览器端编译（验证中）
+## 浏览器端编译 + import map
 
-`/md-demo`（`routeRules.ssr = false`）验证了「浏览器把 md 编译成 Vue 组件」：
+`/md-demo` 验证了「浏览器把 md 编译成 Vue 组件」：
 
-- `app/utils/md-compiler/`：`build-sfc`（md → SFC）→ `compile.worker`（`@vue/compiler-sfc`）→ `transform`（改写 import）→ blob ESM
-- 允许的 import：`vue`、`@components/*`（`components.ts` 白名单）、`@collected-works/mdit-remote`（`remote-modules.ts` 白名单）
-- `:::md … :::` 是透明容器，便于把一段内容整体当 markdown 处理
-- 远程模块 `@collected-works/mdit-remote` 由 `web` 的 `predev` / `prebuild` / `pretypecheck` 先构建
+```
+md → build-sfc（mdit-render/browser 拿 sfcBlocks）
+   → Worker：@vue/compiler-sfc（compileScript / compileTemplate / compileStyle）
+   → transform：只校验 import（不改写）
+   → blob ESM import（import map 解析 vue / 远程模块）
+   → 独立岛屿：用组件同一 Vue 实例 createApp
+```
+
+- **import map**：`web/remote.config.json` 是唯一配置源，`shared/remote-manifest.ts` 生成 import map，`server/plugins/importmap.ts` 在 `<head>` 最前面注入。
+- **远程模块**：`web/scripts/prepare-remote-assets.mjs` 把 `packages/mdit-remote/dist/index.js` 和 `vue.runtime.esm-browser.prod.js` 复制到 `public/remote/<name>@<version>.js`（已 gitignore）；换成 CDN 只需改 `remote.config.json` 的 `url`。
+- **岛屿**：`MdContent.client.vue` 用编译产物自带的 `__cwVue` 命名空间 `createApp`，保证 ref/render 与组件同一 Vue 实例；与页面 app 的实例互不影响。
+- **允许的 import**：`vue` + `remote.config.json` 里列出的 specifier；其它一律编译失败。项目内组件需要先进入 `mdit-remote`（或另一个远程包）才能用。
+- `:::md … :::` 是透明容器，便于把一段内容整体当 markdown 处理。
 
 ## 数据流
 

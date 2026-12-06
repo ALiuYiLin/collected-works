@@ -1,18 +1,9 @@
-import * as VueNamespace from 'vue'
-import type { Component } from 'vue'
+import type { App, Component } from 'vue'
 import { buildSfc } from './build-sfc'
-import { componentModules } from './components'
 import { hashSource } from './hash'
-import { remoteModules } from './remote-modules'
 import { transformCompiled } from './transform'
 import { MdCompileError, type CompileResponse, type CompileResult } from './types'
 
-interface CwGlobals {
-  __CW_VUE__?: typeof VueNamespace
-  __CW_MODULES__?: Record<string, Record<string, unknown>>
-}
-
-const globals = globalThis as unknown as CwGlobals
 const cache = new Map<string, CompileResult>()
 const inflight = new Map<string, Promise<CompileResult>>()
 const injectedStyles = new Set<string>()
@@ -50,20 +41,6 @@ function compileInWorker(sfc: string, scopeId: string): Promise<CompileResponse>
   )
 }
 
-async function loadModules(specs: string[]): Promise<Record<string, unknown>> {
-  const modules: Record<string, unknown> = {}
-
-  await Promise.all(
-    specs.map(async (spec) => {
-      const loader = componentModules[spec] ?? remoteModules[spec]
-      if (!loader) throw new MdCompileError([`未注册的模块：${spec}`])
-      modules[spec] = await loader()
-    }),
-  )
-
-  return modules
-}
-
 function injectStyles(hash: string, styles: string[]) {
   if (!styles.length || injectedStyles.has(hash)) return
 
@@ -82,18 +59,21 @@ async function run(markdown: string, hash: string): Promise<CompileResult> {
     throw new MdCompileError(response.errors.length ? response.errors : ['编译没有产出代码'])
   }
 
-  const { code, specs } = transformCompiled(response.code, hash)
-  const modules = await loadModules(specs)
-
-  globals.__CW_VUE__ ??= VueNamespace
-  globals.__CW_MODULES__ ??= {}
-  globals.__CW_MODULES__[hash] = modules
-
+  const { code } = transformCompiled(response.code)
   const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))
 
   try {
-    const mod = (await import(/* @vite-ignore */ url)) as { default?: Component }
-    const component = mod.default ?? (mod as unknown as Component)
+    const mod = (await import(/* @vite-ignore */ url)) as {
+      default?: Component
+      __cwVue?: typeof import('vue')
+    }
+
+    const component = mod.default
+    const runtime = mod.__cwVue
+
+    if (!component || !runtime) {
+      throw new MdCompileError(['编译产物缺少组件或 Vue 运行时导出'])
+    }
 
     // 有 scoped 样式时，把编译用的 id 挂到组件上，运行时会给子元素加 data-v-*
     if (response.styles.length) {
@@ -101,20 +81,42 @@ async function run(markdown: string, hash: string): Promise<CompileResult> {
     }
 
     injectStyles(hash, response.styles)
-    return { component, hash, styles: response.styles }
+
+    return {
+      component,
+      hash,
+      styles: response.styles,
+      createApp: (root: Component) => runtime.createApp(root),
+    }
   } finally {
     URL.revokeObjectURL(url)
-    Reflect.deleteProperty(globals.__CW_MODULES__, hash)
+  }
+}
+
+export interface IslandApp {
+  mount: (host: Element) => void
+  unmount: () => void
+}
+
+/**
+ * 用「组件自身的 vue 命名空间」创建岛屿：
+ * 运行时与组件里的 ref/render 一定来自同一个 Vue 实例。
+ */
+export function createIsland(result: CompileResult): IslandApp {
+  const app: App = result.createApp(result.component)
+
+  return {
+    mount: (host: Element) => app.mount(host),
+    unmount: () => app.unmount(),
   }
 }
 
 /**
- * 把 markdown 编译成 Vue 组件（浏览器端，Worker + blob ESM）。
+ * 把 markdown 编译成 Vue 组件（浏览器端，Worker + blob ESM + import map）。
  *
  * - 同一段内容只编译一次（hash 缓存 + 并发合并）
- * - `import … from 'vue'` 由 transform 指到页面同一个 Vue 实例
- * - `import … from '@components/*'` 走组件白名单
- * - `import … from '@collected-works/*'` 走远程模块白名单
+ * - 产物保留 `import … from 'vue'` / 远程模块，交给 import map 解析
+ * - 同时导出 `__cwVue`，宿主据此创建同实例的岛屿
  */
 export function compileMarkdown(markdown: string): Promise<CompileResult> {
   return hashSource(markdown).then((hash) => {

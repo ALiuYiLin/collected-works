@@ -27,3 +27,6 @@ Thumbs.db
 
 # 远程模块构建产物
 packages/*/dist/
+
+# 远程模块静态产物（由 prepare-remote-assets 生成）
+web/public/remote/

@@ -6,9 +6,12 @@ useHead({ title: 'Markdown 浏览器编译验证 · Collected Works' })
 const fence = String.fromCharCode(96).repeat(3)
 
 const SAMPLE = [
+  ':::md',
   '# 浏览器里编译 Markdown',
   '',
-  '<CoverArt title="Browser Compile" caption="md → vue" accent="mint" />',
+  '<RemoteBadge text="import map" tone="info" />',
+  '',
+  '<RemoteCounter :start="3" label="远程计数" />',
   '',
   '::: tip 这条提示来自 markdown 容器',
   '正文里的 `{{ count }}` 会被 Vue 编译成插值；代码块里的 `{{ }}` 保持原样。',
@@ -25,7 +28,7 @@ const SAMPLE = [
   '',
   '<script setup>',
   "import { ref } from 'vue'",
-  "import CoverArt from '@components/cover-art'",
+  "import { RemoteBadge, RemoteCounter } from '@collected-works/mdit-remote'",
   '',
   'const count = ref(0)',
   // 避免在 SFC 的 script 块里出现闭合标签
@@ -34,6 +37,7 @@ const SAMPLE = [
   '<style scoped>',
   'h1 { color: var(--vw-primary); }',
   '</style>',
+  ':::',
 ].join('\n')
 
 const draft = ref(SAMPLE)
@@ -70,7 +74,7 @@ async function loadFromApi() {
         <h1>浏览器端 markdown → Vue 组件</h1>
         <p class="vw-lede">
           左边编辑 markdown，点「编译」后由 Worker 里的 <code>@vue/compiler-sfc</code> 编译成组件，
-          通过 blob ESM 在页面 app 里渲染。组件通过 <code>@components/*</code> 显式 import。
+          通过 blob ESM + import map 在独立岛屿里渲染；<code>vue</code> 与 <code>@collected-works/mdit-remote</code> 都由 import map 解析。
         </p>
       </header>
 
