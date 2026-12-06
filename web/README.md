@@ -138,7 +138,7 @@ works/<id>/tabs/<file>.md # 正文
 
   数据从本地 `server/works/**` 读取并转成 JSON，所以本地仍是唯一编辑入口。
 - 需要的环境变量见 `.env.example`；四项 `S3_ENDPOINT/BUCKET/ACCESS_KEY_ID/SECRET_ACCESS_KEY` 任缺一项就回退本地文件。
-- **阿里云 OSS**：endpoint 必须用 S3 兼容域名 `https://s3.oss-<region>.aliyuncs.com`（默认域名 `oss-<region>.aliyuncs.com` 会被代码自动改写）；region 用 `cn-beijing` 这类地域 ID。也支持直接读函数计算里常见的 `OSS_ENDPOINT / OSS_BUCKET / OSS_REGION / OSS_ACCESS_KEY_ID / OSS_ACCESS_KEY_SECRET`。
+- **阿里云 OSS**：endpoint 必须用 S3 兼容域名 `https://s3.oss-<region>.aliyuncs.com`（默认域名 `oss-<region>.aliyuncs.com` 会被代码自动改写）；region 用 `cn-beijing` 这类地域 ID。
 - **私有 bucket**：所有读写都走服务端签名请求；`OSS_PUBLIC_BASE_URL` 目前不参与读取（留作以后接 CDN/自定义域名）。
 
 ## 接口

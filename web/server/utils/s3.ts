@@ -36,31 +36,15 @@ function normalizeEndpoint(raw: string): { endpoint: string; region: string } {
 export function readS3Config(): S3Config | null {
   const config = useRuntimeConfig()
 
-  // 优先 NUXT_S3_*，其次兼容阿里云函数计算里常用的 OSS_*
-  const endpointRaw =
-    String(config.s3Endpoint ?? '').trim()
-    || String(process.env.NUXT_S3_ENDPOINT ?? '').trim()
-    || String(process.env.OSS_ENDPOINT ?? '').trim()
-  const bucket =
-    String(config.s3Bucket ?? '').trim()
-    || String(process.env.NUXT_S3_BUCKET ?? '').trim()
-    || String(process.env.OSS_BUCKET ?? '').trim()
-  const accessKeyId =
-    String(config.s3AccessKeyId ?? '').trim()
-    || String(process.env.NUXT_S3_ACCESS_KEY_ID ?? '').trim()
-    || String(process.env.OSS_ACCESS_KEY_ID ?? '').trim()
-  const secretAccessKey =
-    String(config.s3SecretAccessKey ?? '').trim()
-    || String(process.env.NUXT_S3_SECRET_ACCESS_KEY ?? '').trim()
-    || String(process.env.OSS_ACCESS_KEY_SECRET ?? '').trim()
+  const endpointRaw = String(config.s3Endpoint ?? '').trim()
+  const bucket = String(config.s3Bucket ?? '').trim()
+  const accessKeyId = String(config.s3AccessKeyId ?? '').trim()
+  const secretAccessKey = String(config.s3SecretAccessKey ?? '').trim()
 
   if (!endpointRaw || !bucket || !accessKeyId || !secretAccessKey) return null
 
   const { endpoint, region: inferredRegion } = normalizeEndpoint(endpointRaw)
-  const configuredRegion =
-    String(config.s3Region ?? '').trim()
-    || String(process.env.NUXT_S3_REGION ?? '').trim()
-    || String(process.env.OSS_REGION ?? '').trim()
+  const configuredRegion = String(config.s3Region ?? '').trim()
 
   return {
     endpoint,

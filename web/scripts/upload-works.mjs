@@ -33,20 +33,17 @@ function normalizeEndpoint(raw) {
   return { endpoint: url.origin, region: regionMatch?.[1] ?? '' }
 }
 
-const endpointRaw =
-  env('NUXT_S3_ENDPOINT') || env('OSS_ENDPOINT') || env('S3_ENDPOINT')
-const normalized = normalizeEndpoint(endpointRaw)
-const configuredRegion =
-  env('NUXT_S3_REGION') || env('OSS_REGION') || env('S3_REGION')
+const normalized = normalizeEndpoint(env('NUXT_S3_ENDPOINT'))
+const configuredRegion = env('NUXT_S3_REGION')
 
 const config = {
   endpoint: normalized.endpoint,
   region: configuredRegion && configuredRegion !== 'auto' ? configuredRegion : normalized.region || 'auto',
-  bucket: env('NUXT_S3_BUCKET') || env('OSS_BUCKET') || env('S3_BUCKET'),
-  accessKeyId: env('NUXT_S3_ACCESS_KEY_ID') || env('OSS_ACCESS_KEY_ID') || env('S3_ACCESS_KEY_ID'),
-  secretAccessKey: env('NUXT_S3_SECRET_ACCESS_KEY') || env('OSS_ACCESS_KEY_SECRET') || env('S3_SECRET_ACCESS_KEY'),
-  prefix: (env('NUXT_S3_PREFIX') || env('OSS_PREFIX') || env('S3_PREFIX') || 'collected-works').replace(/^\/+|\/+$/g, ''),
-  forcePathStyle: (env('NUXT_S3_FORCE_PATH_STYLE') || env('OSS_FORCE_PATH_STYLE') || env('S3_FORCE_PATH_STYLE') || 'false') === 'true',
+  bucket: env('NUXT_S3_BUCKET'),
+  accessKeyId: env('NUXT_S3_ACCESS_KEY_ID'),
+  secretAccessKey: env('NUXT_S3_SECRET_ACCESS_KEY'),
+  prefix: (env('NUXT_S3_PREFIX') || 'collected-works').replace(/^\/+|\/+$/g, ''),
+  forcePathStyle: env('NUXT_S3_FORCE_PATH_STYLE') === 'true',
 }
 
 function requireConfig() {
