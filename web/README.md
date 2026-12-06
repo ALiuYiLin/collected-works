@@ -100,11 +100,14 @@ md → build-sfc（mdit-render/browser 拿 sfcBlocks）
 ## 数据流
 
 ```
-server/works/<id>/index.ts + tabs/*.md
-        │  scripts/generate-works-content.mjs → _tabs.generated.ts
-        │
+数据源（二选一）
+├─ 本地：server/works/<id>/index.ts + tabs/*.md
+│        scripts/generate-works-content.mjs → _tabs.generated.ts
+└─ S3（私有 bucket）：works/index.json + works/<id>/work.json + works/<id>/tabs/*.md
+        │  （配齐 NUXT_S3_* 就走 S3，否则回退本地）
         ├─ GET /api/works        → { total, items }（按 order 升序，去掉 tabs）
-        └─ GET /api/works/:id    → 列表字段 + tabs: [{ title, html }]
+        ├─ GET /api/works/:id    → 列表字段 + tabs: [{ title, html }]
+        └─ GET /api/works/:id/tabs/:file → { title, file, markdown }（浏览器编译用）
                 │
 app/pages/*  ── useFetch() ──► SSR 首屏直接带数据（HTML 里就有卡片与正文）
 ```
@@ -112,6 +115,29 @@ app/pages/*  ── useFetch() ──► SSR 首屏直接带数据（HTML 里就
 - 首页只挑 `featured != null` 的作品进「精选」，按 `featured` 升序；滚动墙用全部 `catalog === 'work'`。
 - 目录页的三重过滤（关键词 / 分类 / 标签）在客户端对已取到的列表计算，不额外请求。
 - 详情页 `useFetch('/api/works/:id')`，取不到时 `createError(404)`。
+- 当前**不做缓存**：每次请求直读数据源；后续要加缓存只动 `server/utils/works-source.ts`。
+
+## 作品数据源（本地 / S3）
+
+对象布局（key 前缀由 `NUXT_S3_PREFIX` 决定，默认 `collected-works`）：
+
+```
+works/index.json          # 总表：列表页字段（几十个作品，单文件足够）
+works/<id>/work.json      # 单作品详情：基础字段 + tabs: [{ title, file }]
+works/<id>/tabs/<file>.md # 正文
+```
+
+- **私有 bucket**：服务端用 `@aws-sdk/client-s3` 读取/写入，凭证不出服务端。
+- **读取顺序**：`works/index.json` → `works/<id>/work.json` → 并行拉 tabs md → `renderMarkdown` 成 html。
+- **上传**：
+
+  ```bash
+  pnpm upload:works           # 预演：列出要写的 key 与大小
+  pnpm upload:works --apply   # 真正上传（先写详情/正文，最后写 index.json）
+  ```
+
+  数据从本地 `server/works/**` 读取并转成 JSON，所以本地仍是唯一编辑入口。
+- 需要的环境变量见 `.env.example`；四项 `S3_ENDPOINT/BUCKET/ACCESS_KEY_ID/SECRET_ACCESS_KEY` 任缺一项就回退本地文件。
 
 ## 接口
 
@@ -163,7 +189,7 @@ app/pages/*  ── useFetch() ──► SSR 首屏直接带数据（HTML 里就
 ## 管理端登录（GitHub OAuth）
 
 - **入口**：连点头部 logo（`BrandMark`）7 次，出现「管理端登录」；点击跳 `/api/auth/github`。
-- **只放行一个账号**：默认 `DEFAULT_ADMIN_GITHUB_ID = 94053711`（ALiuYiLin），可用 `NUXT_ADMIN_GITHUB_ID` 覆盖；其它 GitHub 账号回调时返回 403（错误信息里会带被拒绝账号的 login 与 ID）。
+- **只放行配置里的账号**：`NUXT_ADMIN_GITHUB_IDS`（逗号分隔的 GitHub 数字 ID），代码里不写死账号；未配置时登录接口返回 503，非白名单账号返回 403（错误信息里会带 login 与 ID）。
 - **会话**：h3 `useSession` 签名 cookie（`cw_admin_session`，httpOnly / SameSite=Lax / 8 小时），`/api/auth/session` 给前端读登录态，`POST /api/auth/logout` 退出。
 - **回调**：`GET /api/auth/github/callback`（state 校验 → code 换 token → `/user` 校验 id → 302 回首页）。
 - **首页按钮**：原「看看接口」换成「添加作品」，未登录时 `disabled`，登录后可点（功能尚未实现）。

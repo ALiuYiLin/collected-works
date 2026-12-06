@@ -1,17 +1,3 @@
-/**
- * 默认只允许这个 GitHub 账号（ALiuYiLin）进入管理端。
- * 数字 ID 比 login 稳定（改名不影响），所以按 ID 校验。
- *
- * 可用 NUXT_ADMIN_GITHUB_ID 覆盖（例如再换一个账号）。
- */
-export const DEFAULT_ADMIN_GITHUB_ID = 94053711
-
-export function adminGithubId(): number {
-  const raw = String(useRuntimeConfig().adminGithubId ?? '').trim()
-  const parsed = Number(raw)
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_ADMIN_GITHUB_ID
-}
-
 const SESSION_COOKIE = 'cw_admin_session'
 const SESSION_MAX_AGE = 60 * 60 * 8 // 8 小时
 
@@ -23,6 +9,18 @@ export interface AdminSessionData {
 
 /** Nitro（h3）的事件类型；从 getRequestURL 取，避免与其它 h3 版本的类型冲突 */
 type ServerEvent = Parameters<typeof getRequestURL>[0]
+
+/**
+ * 允许进入管理端的 GitHub 数字 ID 列表：从 NUXT_ADMIN_GITHUB_IDS 读取
+ * （逗号分隔，例如 `94053711` 或 `94053711,42485491`），代码里不写死任何账号。
+ */
+export function adminGithubIds(): number[] {
+  const raw = String(useRuntimeConfig().adminGithubIds ?? '')
+  return raw
+    .split(',')
+    .map((item) => Number(item.trim()))
+    .filter((id) => Number.isFinite(id) && id > 0)
+}
 
 function sessionPassword(): string {
   return String(useRuntimeConfig().sessionPassword ?? '')

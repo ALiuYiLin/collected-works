@@ -90,10 +90,17 @@ export default defineEventHandler(async (event) => {
   const accessToken = await exchangeCode(event, code)
   const user = await fetchGitHubUser(accessToken)
 
-  const expectedId = adminGithubId()
+  const allowedIds = adminGithubIds()
 
-  if (Number(user.id) !== expectedId) {
-    console.warn(`[auth] 拒绝 ${user.login}（id=${user.id}），期望的管理员 id=${expectedId}`)
+  if (!allowedIds.length) {
+    throw createError({
+      statusCode: 503,
+      statusMessage: '未配置管理员账号：请设置 NUXT_ADMIN_GITHUB_IDS（GitHub 数字 ID，逗号分隔）',
+    })
+  }
+
+  if (!allowedIds.includes(Number(user.id))) {
+    console.warn(`[auth] 拒绝 ${user.login}（id=${user.id}），允许的 id=${allowedIds.join(',')}`)
     throw createError({
       statusCode: 403,
       statusMessage: `该 GitHub 账号（${user.login}，ID ${user.id}）没有管理员权限`,

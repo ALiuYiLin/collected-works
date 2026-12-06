@@ -74,6 +74,7 @@ pnpm generate     # 纯静态预渲染
 pnpm lint         # ESLint
 pnpm typecheck    # 三个子包依次 typecheck
 pnpm build:remote # 构建 @collected-works/mdit-remote → packages/mdit-remote/dist
+pnpm upload:works          # 预演：把 server/works 数据转成 JSON 并列出将上传到 S3 的 key
 ```
 
 ## 已知约束
