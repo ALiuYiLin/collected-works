@@ -9,7 +9,8 @@
     "preview": "pnpm -C web preview",
     "generate": "pnpm -C web generate",
     "lint": "pnpm -C web lint",
-    "typecheck": "pnpm -C packages/mdit-render typecheck && pnpm -C web typecheck"
+    "typecheck": "pnpm -C packages/mdit-render typecheck && pnpm -C packages/mdit-remote typecheck && pnpm -C web typecheck",
+    "build:remote": "pnpm -C packages/mdit-remote build"
   },
   "packageManager": "pnpm@11.22.0"
 }

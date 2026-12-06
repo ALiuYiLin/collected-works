@@ -24,3 +24,6 @@ Thumbs.db
 
 # 本地截图/临时文件
 .tmp-shots/
+
+# 远程模块构建产物
+packages/*/dist/

@@ -9,6 +9,7 @@ collected-works/
 ├─ pnpm-lock.yaml
 ├─ node_modules/
 ├─ packages/mdit-render/  # workspace 子包：markdown → html（node 入口带 shiki 高亮）
+├─ packages/mdit-remote/  # 可远程载入模块：组件 + 工具函数，单独构建成 ESM（CDN + import map）
 └─ web/                  # 子包 @collected-works/web
    ├─ app/
    │  ├─ app.vue         # NuxtLayout + NuxtPage
@@ -71,7 +72,8 @@ pnpm start        # node .output/server/index.mjs
 pnpm preview      # 构建后本地预览
 pnpm generate     # 纯静态预渲染
 pnpm lint         # ESLint
-pnpm typecheck    # nuxt typecheck
+pnpm typecheck    # 三个子包依次 typecheck
+pnpm build:remote # 构建 @collected-works/mdit-remote → packages/mdit-remote/dist
 ```
 
 ## 已知约束
