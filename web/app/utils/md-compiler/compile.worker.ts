@@ -1,4 +1,5 @@
 import type { CompileRequest, CompileResponse } from './types'
+import { bundleComponent } from './bundle'
 
 async function handle(request: CompileRequest): Promise<CompileResponse> {
   const { id, sfc, scopeId } = request
@@ -32,6 +33,8 @@ async function handle(request: CompileRequest): Promise<CompileResponse> {
       code = `${compiled.code}\nexport default { render }`
     }
 
+    const bundled = await bundleComponent(code)
+
     const styles: string[] = []
     for (const style of descriptor.styles) {
       const result = compileStyle({
@@ -46,7 +49,7 @@ async function handle(request: CompileRequest): Promise<CompileResponse> {
       styles.push(result.code)
     }
 
-    return { id, code, styles, errors: [] }
+    return { id, code: bundled, styles, errors: [] }
   } catch (error) {
     return { id, styles: [], errors: [error instanceof Error ? error.message : String(error)] }
   }

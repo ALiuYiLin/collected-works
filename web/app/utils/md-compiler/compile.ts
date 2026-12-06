@@ -1,7 +1,6 @@
 import type { App, Component } from 'vue'
 import { buildSfc } from './build-sfc'
 import { hashSource } from './hash'
-import { transformCompiled } from './transform'
 import { MdCompileError, type CompileResponse, type CompileResult } from './types'
 
 const cache = new Map<string, CompileResult>()
@@ -59,7 +58,7 @@ async function run(markdown: string, hash: string): Promise<CompileResult> {
     throw new MdCompileError(response.errors.length ? response.errors : ['编译没有产出代码'])
   }
 
-  const { code } = transformCompiled(response.code)
+  const code = response.code
   const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))
 
   try {
