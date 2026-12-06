@@ -220,6 +220,16 @@ works/<id>/tabs/<file>.md # 正文
 - 未配置 `NUXT_S3_*`（本地文件模式）→ 501；
 - 只操作 OSS，不修改本地 `server/works/**`（本地编辑后仍需 `pnpm upload:works --apply` 同步）。
 
+## 作品管理页
+
+`/admin/works`（`routeRules` 里设为 `ssr: false`，纯客户端）：
+
+- 左侧作品列表 + 新建；右侧表单编辑基础字段（id/标题/简介/分类/强调色/排序/精选/标签/平台/图标/封面/URL/日期/版本/语言/体积）。
+- **Tab 编辑**：每个 tab 有标题、文件名（留空自动生成）、markdown 输入框；点「编译预览」用浏览器端编译（与 `/md-demo` 同一套 Worker + import map）在下方渲染。
+- 保存 → `POST /api/works` 或 `PUT /api/works/:id`；删除 → `DELETE /api/works/:id`，都要求管理员登录。
+- 首页「添加作品」按钮在登录后可点，直接进入该页。
+- 注意：这里直接写 OSS；本地 `server/works/**` 不会变。若之后再跑 `pnpm upload:works --apply`，会以本地文件为准覆盖 OSS。
+
 ## 管理端登录（GitHub OAuth）
 
 - **入口**：连点头部 logo（`BrandMark`）7 次，出现「管理端登录」；点击跳 `/api/auth/github`。

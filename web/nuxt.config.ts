@@ -2,6 +2,10 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-05',
   devtools: { enabled: true },
   modules: ['@nuxt/eslint'],
+  routeRules: {
+    // 管理页只在浏览器渲染：避免表单/会话在 SSR 与 hydration 间不一致
+    '/admin/**': { ssr: false },
+  },
   css: ['~/assets/css/vibework.css'],
   app: {
     head: {

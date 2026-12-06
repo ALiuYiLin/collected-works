@@ -7,6 +7,10 @@ import type { WorksResponse } from '#shared/types/work'
 const { data } = await useFetch<WorksResponse>('/api/works')
 const { data: session } = useAuthSession()
 
+function openEditor() {
+  navigateTo('/admin/works')
+}
+
 const home = siteConfig.home
 
 const works = computed(() => data.value?.items ?? [])
@@ -68,7 +72,8 @@ useHead({
               class="vw-btn vw-btn--large vw-ghost"
               type="button"
               :disabled="!session?.authenticated"
-              :title="session?.authenticated ? '添加作品（功能开发中）' : '登录管理端后可添加作品'"
+              :title="session?.authenticated ? '进入作品管理' : '登录管理端后可添加作品'"
+              @click="openEditor"
             >
               {{ home.secondary.text }}
             </button>

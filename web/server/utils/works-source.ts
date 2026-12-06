@@ -31,6 +31,7 @@ function renderTabs(work: WorkDetail, read: (file: string) => string): WorkDetai
     ...rest,
     tabs: (tabs ?? []).map((tab) => ({
       title: tab.title,
+      file: tab.file,
       html: renderMarkdown(read(tab.file)).html,
     })),
   }
@@ -111,6 +112,7 @@ const ossSource: WorksSource = {
       ...rest,
       tabs: (tabs ?? []).map((tab) => ({
         title: tab.title,
+        file: tab.file,
         html: renderMarkdown(markdown.get(tab.file) ?? '').html,
       })),
     }

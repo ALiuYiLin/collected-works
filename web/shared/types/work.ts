@@ -62,6 +62,8 @@ export interface WorkTabSource {
 /** 渲染后：tab 标题 + html（接口返回、页面消费） */
 export interface WorkTab {
   title: string
+  /** 正文文件名（编辑页据此取 markdown 原文） */
+  file?: string
   html: string
 }
 

@@ -109,11 +109,14 @@ export async function putText(
   const config = readS3Config()
   if (!config) throw new Error('S3 未配置')
 
+  const bytes = new TextEncoder().encode(body)
+
   await getClient(config).send(
     new PutObjectCommand({
       Bucket: config.bucket,
       Key: objectKey(config, key),
-      Body: body,
+      Body: bytes,
+      ContentLength: bytes.byteLength,
       ContentType: contentType,
     }),
   )
