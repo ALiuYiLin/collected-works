@@ -11,19 +11,60 @@ export interface S3Config {
   forcePathStyle: boolean
 }
 
+/**
+ * 归一化 endpoint：
+ * - 补协议
+ * - 阿里云 OSS 的默认域名（oss-<region>.aliyuncs.com）转成 S3 兼容域名（s3.oss-<region>.aliyuncs.com）
+ */
+function normalizeEndpoint(raw: string): { endpoint: string; region: string } {
+  const trimmed = raw.trim()
+  if (!trimmed) return { endpoint: '', region: '' }
+
+  const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+  const url = new URL(withProtocol)
+
+  const ossMatch = url.hostname.match(/^oss-([a-z0-9-]+)\.aliyuncs\.com$/i)
+  if (ossMatch) {
+    url.hostname = `s3.oss-${ossMatch[1]}.aliyuncs.com`
+  }
+
+  const regionMatch = url.hostname.match(/oss-([a-z0-9-]+?)\.aliyuncs\.com$/i)
+  return { endpoint: url.origin, region: regionMatch?.[1] ?? '' }
+}
+
 /** 未配置 S3 时返回 null，调用方据此回退到本地文件 */
 export function readS3Config(): S3Config | null {
   const config = useRuntimeConfig()
-  const endpoint = String(config.s3Endpoint ?? '').trim()
-  const bucket = String(config.s3Bucket ?? '').trim()
-  const accessKeyId = String(config.s3AccessKeyId ?? '').trim()
-  const secretAccessKey = String(config.s3SecretAccessKey ?? '').trim()
 
-  if (!endpoint || !bucket || !accessKeyId || !secretAccessKey) return null
+  // 优先 NUXT_S3_*，其次兼容阿里云函数计算里常用的 OSS_*
+  const endpointRaw =
+    String(config.s3Endpoint ?? '').trim()
+    || String(process.env.NUXT_S3_ENDPOINT ?? '').trim()
+    || String(process.env.OSS_ENDPOINT ?? '').trim()
+  const bucket =
+    String(config.s3Bucket ?? '').trim()
+    || String(process.env.NUXT_S3_BUCKET ?? '').trim()
+    || String(process.env.OSS_BUCKET ?? '').trim()
+  const accessKeyId =
+    String(config.s3AccessKeyId ?? '').trim()
+    || String(process.env.NUXT_S3_ACCESS_KEY_ID ?? '').trim()
+    || String(process.env.OSS_ACCESS_KEY_ID ?? '').trim()
+  const secretAccessKey =
+    String(config.s3SecretAccessKey ?? '').trim()
+    || String(process.env.NUXT_S3_SECRET_ACCESS_KEY ?? '').trim()
+    || String(process.env.OSS_ACCESS_KEY_SECRET ?? '').trim()
+
+  if (!endpointRaw || !bucket || !accessKeyId || !secretAccessKey) return null
+
+  const { endpoint, region: inferredRegion } = normalizeEndpoint(endpointRaw)
+  const configuredRegion =
+    String(config.s3Region ?? '').trim()
+    || String(process.env.NUXT_S3_REGION ?? '').trim()
+    || String(process.env.OSS_REGION ?? '').trim()
 
   return {
     endpoint,
-    region: String(config.s3Region ?? 'auto').trim() || 'auto',
+    region: configuredRegion && configuredRegion !== 'auto' ? configuredRegion : inferredRegion || 'auto',
     bucket,
     accessKeyId,
     secretAccessKey,

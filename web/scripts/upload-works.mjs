@@ -18,14 +18,35 @@ const apply = process.argv.includes('--apply')
 
 const env = (key, fallback = '') => (process.env[key] ?? fallback).trim()
 
+/** 与 server/utils/s3.ts 保持一致：补协议 + 阿里云默认域名转 S3 兼容域名 */
+function normalizeEndpoint(raw) {
+  const trimmed = raw.trim()
+  if (!trimmed) return { endpoint: '', region: '' }
+
+  const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+  const url = new URL(withProtocol)
+
+  const ossMatch = url.hostname.match(/^oss-([a-z0-9-]+)\.aliyuncs\.com$/i)
+  if (ossMatch) url.hostname = `s3.oss-${ossMatch[1]}.aliyuncs.com`
+
+  const regionMatch = url.hostname.match(/oss-([a-z0-9-]+?)\.aliyuncs\.com$/i)
+  return { endpoint: url.origin, region: regionMatch?.[1] ?? '' }
+}
+
+const endpointRaw =
+  env('NUXT_S3_ENDPOINT') || env('OSS_ENDPOINT') || env('S3_ENDPOINT')
+const normalized = normalizeEndpoint(endpointRaw)
+const configuredRegion =
+  env('NUXT_S3_REGION') || env('OSS_REGION') || env('S3_REGION')
+
 const config = {
-  endpoint: env('NUXT_S3_ENDPOINT') || env('S3_ENDPOINT'),
-  region: env('NUXT_S3_REGION') || env('S3_REGION') || 'auto',
-  bucket: env('NUXT_S3_BUCKET') || env('S3_BUCKET'),
-  accessKeyId: env('NUXT_S3_ACCESS_KEY_ID') || env('S3_ACCESS_KEY_ID'),
-  secretAccessKey: env('NUXT_S3_SECRET_ACCESS_KEY') || env('S3_SECRET_ACCESS_KEY'),
-  prefix: (env('NUXT_S3_PREFIX') || env('S3_PREFIX') || 'collected-works').replace(/^\/+|\/+$/g, ''),
-  forcePathStyle: (env('NUXT_S3_FORCE_PATH_STYLE') || env('S3_FORCE_PATH_STYLE') || 'false') === 'true',
+  endpoint: normalized.endpoint,
+  region: configuredRegion && configuredRegion !== 'auto' ? configuredRegion : normalized.region || 'auto',
+  bucket: env('NUXT_S3_BUCKET') || env('OSS_BUCKET') || env('S3_BUCKET'),
+  accessKeyId: env('NUXT_S3_ACCESS_KEY_ID') || env('OSS_ACCESS_KEY_ID') || env('S3_ACCESS_KEY_ID'),
+  secretAccessKey: env('NUXT_S3_SECRET_ACCESS_KEY') || env('OSS_ACCESS_KEY_SECRET') || env('S3_SECRET_ACCESS_KEY'),
+  prefix: (env('NUXT_S3_PREFIX') || env('OSS_PREFIX') || env('S3_PREFIX') || 'collected-works').replace(/^\/+|\/+$/g, ''),
+  forcePathStyle: (env('NUXT_S3_FORCE_PATH_STYLE') || env('OSS_FORCE_PATH_STYLE') || env('S3_FORCE_PATH_STYLE') || 'false') === 'true',
 }
 
 function requireConfig() {
