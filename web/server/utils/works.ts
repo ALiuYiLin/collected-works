@@ -33,3 +33,19 @@ export function findWorkDetail(id: string): WorkDetailPayload | undefined {
 
   return { ...rest, tabs: rendered }
 }
+
+export interface TabMarkdown {
+  title: string
+  file: string
+  /** markdown 原文（给浏览器端编译用） */
+  markdown: string
+}
+
+/** 取某个 tab 的 markdown 原文：GET /api/works/:id/tabs/:file */
+export function findTabMarkdown(workId: string, file: string): TabMarkdown | undefined {
+  const work = works.find((item) => item.id === workId)
+  const tab = work?.tabs?.find((item) => item.file === file)
+  if (!work || !tab) return undefined
+
+  return { title: tab.title, file: tab.file, markdown: readTab(work.id, tab.file) }
+}

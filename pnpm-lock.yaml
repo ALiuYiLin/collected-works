@@ -87,6 +87,9 @@ importers:
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.4
+      '@vue/compiler-sfc':
+        specifier: 3.5.47
+        version: 3.5.47
       eslint:
         specifier: ^10.0.0
         version: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
