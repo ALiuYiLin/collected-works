@@ -1,4 +1,4 @@
-import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 
 export interface S3Config {
   endpoint: string
@@ -116,5 +116,14 @@ export async function putText(
       Body: body,
       ContentType: contentType,
     }),
+  )
+}
+
+export async function deleteObject(key: string): Promise<void> {
+  const config = readS3Config()
+  if (!config) throw new Error('S3 未配置')
+
+  await getClient(config).send(
+    new DeleteObjectCommand({ Bucket: config.bucket, Key: objectKey(config, key) }),
   )
 }

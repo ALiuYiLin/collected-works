@@ -80,6 +80,39 @@ export interface WorkDetailPayload extends Omit<WorkDetail, 'tabs'> {
   tabs?: WorkTab[]
 }
 
+/** 管理端新增/修改作品时的 tab 输入（正文即 markdown） */
+export interface WorkTabInput {
+  title: string
+  /** 不传则按序号 + 标题自动生成 */
+  file?: string
+  content: string
+}
+
+/** POST /api/works、PUT /api/works/:id 的请求体 */
+export interface WorkSaveInput {
+  id?: string
+  title: string
+  summary: string
+  catalog?: WorkCatalog
+  category: string
+  recommend?: boolean
+  platforms?: PlatformInput[]
+  accent?: WorkAccent
+  icon?: string
+  cover?: string
+  tags?: string[]
+  featured?: number
+  date?: string
+  order?: number
+  url?: string
+  version?: string
+  updated?: string
+  size?: string
+  lang?: string
+  actions?: WorkAction[]
+  tabs?: WorkTabInput[]
+}
+
 export interface WorksResponse {
   total: number
   items: Work[]

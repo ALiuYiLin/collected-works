@@ -188,6 +188,38 @@ works/<id>/tabs/<file>.md # 正文
 
 未知 id 返回 404。`tabs[].html` 已由服务端渲染完成（含 shiki 高亮），客户端直接插入即可。
 
+### `POST /api/works`（管理员）
+
+新增作品。请求体 `WorkSaveInput`，`tabs[].content` 是 markdown 原文；不传 `file` 时按序号自动命名（如 `01-overview.md`）：
+
+```json
+{
+  "id": "my-work",
+  "title": "我的作品",
+  "summary": "一句话简介",
+  "category": "设计",
+  "accent": "mint",
+  "order": 10,
+  "tabs": [{ "title": "概览", "content": "# 标题\n\n正文" }]
+}
+```
+
+成功返回 `{ work }`。`id` 已存在 → 409；缺字段 → 400。
+
+### `PUT /api/works/:id`（管理员）
+
+全量覆盖基础字段与 tabs；被移除的旧 tab 文件会一并删除。body 同 `POST`（不需要 `id`）。
+
+### `DELETE /api/works/:id`（管理员）
+
+删除 `work.json` 与全部 tabs 正文，再从总表移除。
+
+三个写接口：
+
+- 未登录 → 401（`requireAdmin`）；
+- 未配置 `NUXT_S3_*`（本地文件模式）→ 501；
+- 只操作 OSS，不修改本地 `server/works/**`（本地编辑后仍需 `pnpm upload:works --apply` 同步）。
+
 ## 管理端登录（GitHub OAuth）
 
 - **入口**：连点头部 logo（`BrandMark`）7 次，出现「管理端登录」；点击跳 `/api/auth/github`。

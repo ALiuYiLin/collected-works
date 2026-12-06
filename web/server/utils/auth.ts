@@ -75,3 +75,12 @@ export async function clearAdminSession(event: ServerEvent): Promise<void> {
 export function githubCallbackUrl(event: ServerEvent): string {
   return `${getRequestURL(event).origin}/api/auth/github/callback`
 }
+
+/** 写接口守卫：未登录直接 401 */
+export async function requireAdmin(event: ServerEvent): Promise<AdminSessionData> {
+  const session = await readAdminSession(event)
+  if (!session) {
+    throw createError({ statusCode: 401, statusMessage: '需要管理员登录' })
+  }
+  return session
+}
