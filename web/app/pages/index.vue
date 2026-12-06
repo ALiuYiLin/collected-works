@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { ProductCard } from '@collected-works/mdit-remote'
 import { computed } from 'vue'
+import { NuxtLink } from '#components'
 import type { WorksResponse } from '#shared/types/work'
 
 const { data } = await useFetch<WorksResponse>('/api/works')
@@ -110,7 +112,7 @@ useHead({
           <NuxtLink class="vw-more" to="/works">全部作品 →</NuxtLink>
         </div>
         <div class="vw-grid">
-          <ProductCard v-for="item in featured" :key="item.id" link-component="NuxtLink" :item="item" />
+          <ProductCard v-for="item in featured" :key="item.id" :link-component="NuxtLink" :item="item" />
         </div>
       </div>
     </section>

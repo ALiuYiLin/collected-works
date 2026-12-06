@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { ProductCard } from '@collected-works/mdit-remote'
 import { computed, onMounted, shallowRef, watch } from 'vue'
+import { NuxtLink } from '#components'
 import type { Work } from '#shared/types/work'
 import { ORDER_KEY, arrangeRows, marqueeBootScript, shuffleIndices } from '~/utils/marquee-order'
 
@@ -79,7 +81,7 @@ function looped<T>(row: T[]) {
         :aria-hidden="index >= row.length ? 'true' : undefined"
       >
         <ProductCard
-link-component="NuxtLink"
+:link-component="NuxtLink"
           :item="entry.item"
           variant="mini"
           :tabindex="index >= row.length ? -1 : undefined"

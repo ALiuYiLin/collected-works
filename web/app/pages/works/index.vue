@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { ProductCard } from '@collected-works/mdit-remote'
 import { computed, ref, watch } from 'vue'
+import { NuxtLink } from '#components'
 import type { WorksResponse } from '#shared/types/work'
 
 useHead({
@@ -91,7 +93,7 @@ const filtered = computed(() => {
       </div>
     </div>
     <div v-if="filtered.length" class="vw-grid">
-      <ProductCard v-for="item in filtered" :key="item.id" link-component="NuxtLink" :item="item" />
+      <ProductCard v-for="item in filtered" :key="item.id" :link-component="NuxtLink" :item="item" />
     </div>
     <p v-else class="vw-empty">没有符合的条目，换个词、分类或标签试试。</p>
   </div>
