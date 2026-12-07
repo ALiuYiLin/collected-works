@@ -42,9 +42,11 @@ works add <file.md>                 # 上传 + upsert index（已存在会拒绝
 works set <file.md>                 # 覆盖已存在的 md + upsert index
 works rm <key|文件名> --force        # 删 md + 删 index 条目
 works index                         # 扫描远端所有 md，重建 index.json
-works pull [--out <dir>]            # 下载 md + index.json（默认 ./works）
+works pull [--out <dir>]            # 下载 md + index.json + site.json（默认 ./works）
 works sync [--from <dir>] [--prune] # 对比 ETag，只传改动；--prune 删除远端多余 md
 works publish [--from <dir>]        # 全量上传 + 重建 index
+works site upload [file.json]       # 上传站点配置到 <prefix>/site.json（默认 ./site.json）
+works site get [--out file]         # 下载站点配置
 ```
 
 通用参数：`--dry-run`、`--json`。

@@ -12,6 +12,7 @@ Vue 3 + TypeScript + Vite 的**纯前端 SPA**：浏览器直接拉取 OSS（经
 - `src/utils/works-client.ts` — 拉取与解析：`fetchWorksIndex`、`fetchWorkDetail`、`fetchWorkMarkdown`、`fetchWorkSource`。
 - `src/composables/useWorks.ts` — `useWorksList()` / `useWorkDetail(id)`。
 - `src/utils/head.ts` — 轻量 `useHead`（title + description）。
+- `src/utils/site.ts` — 站点配置：启动时 fetch `${base}/site.json`，注入 `useSiteConfig()`；失败回退到构建时内联的 `../site.json`。
 - `src/utils/md-compiler/` — 浏览器端 md → Vue 组件编译（Worker + compiler-sfc + Rollup）。
 
 ## 数据

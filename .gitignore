@@ -31,3 +31,6 @@ packages/*/dist/
 
 # 远程模块静态产物（由 prepare-remote-assets 生成）
 web/public/remote/
+
+# pull 会下载到 works/site.json，源文件在仓库根 site.json
+works/site.json

@@ -6,6 +6,7 @@
 
 ```
 collected-works/
+├─ site.json                 # 站点配置（品牌/nav/首页文案/页脚），CLI 上传
 ├─ works/                    # 内容（md 的本地副本，git 管理）
 │  ├─ index.json             # 全局索引（列表字段 + 每个 md 的路径）
 │  └─ items/<id>.md          # 作品 md：frontmatter + 概览 + ::::tabs（平铺或子目录都行）
@@ -68,7 +69,10 @@ pnpm works rm <文件名> --force
 pnpm works index                # 扫描远端 md 重建 index.json
 pnpm works pull                 # 把远端数据拉到 works/
 pnpm works publish              # 把 works/ 全量传回 OSS
+pnpm works site upload site.json # 上传站点配置到 <prefix>/site.json
 ```
+
+站点配置 `site.json` 由前端启动时从数据源 `${base}/site.json` 读取（失败回退到构建时内联的本地副本），改完执行 `works site upload` 即可生效。
 
 CLI 在 `packages/cli`（TypeScript + Rollup，bin：`works`）。先 `works config set` 一次（endpoint/bucket/keys/prefix），之后 `works add xxx.md` 直接上传到 `<prefix>/works/xxx.md` 并更新全局 `works/index.json`；没有项目参数、没有 profile。凭证只在本机配置文件里，不进浏览器。要单独构建：`pnpm works:build`。
 

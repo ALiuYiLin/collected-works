@@ -1,3 +1,6 @@
+import type { InjectionKey } from 'vue'
+import { inject } from 'vue'
+import fallback from '../../../site.json'
 import type { FooterChannel } from './channels'
 
 export interface LinkItem {
@@ -33,6 +36,8 @@ export interface HomeCopy {
   closingLink?: LinkItem
 }
 
+export type FooterBarLink = LinkItem
+
 export interface FooterTextLink {
   text: string
   link?: string
@@ -41,7 +46,7 @@ export interface FooterTextLink {
 export interface FooterBar {
   copyright?: string | FooterTextLink
   beian?: string | FooterTextLink
-  links?: LinkItem[]
+  links?: FooterBarLink[]
 }
 
 export interface FooterContact {
@@ -66,60 +71,32 @@ export interface SiteConfig {
   home: HomeCopy
 }
 
-export const siteConfig: SiteConfig = {
-  brand: 'Collected Works',
-  logoLink: '/',
-  nav: [
-    { text: '首页', link: '/' },
-    { text: '全部作品', link: '/works' },
-  ],
-  socialLinks: [
-    { icon: 'github', link: 'https://github.com/ATQQ/vibe-works', ariaLabel: 'GitHub' },
-    { icon: 'x', link: 'https://x.com', ariaLabel: 'X' },
-  ],
-  footerNote: '作品展示与介绍。数据来自 /api/works。',
-  footerColumns: [
-    {
-      title: '目录',
-      links: [
-        { text: '首页', link: '/' },
-        { text: '全部作品', link: '/works' },
-      ],
-    },
-    {
-      title: '接口',
-      links: [
-        { text: '作品列表', link: '/api/works' },
-        { text: '作品详情', link: '/api/works/lantern-type' },
-      ],
-    },
-  ],
-  footerChannelsLabel: '关注我',
-  footerChannels: [
-    { icon: 'wechat', label: '公众号', qrContent: 'https://example.com/wechat', qrTitle: '扫码关注' },
-    { icon: 'bilibili', label: 'Bilibili', link: 'https://space.bilibili.com' },
-    { icon: 'zhihu', label: '知乎', link: 'https://www.zhihu.com' },
-  ],
-  footerBar: {
-    copyright: { text: '© 2026 Collected Works' },
-  },
-  home: {
-    eyebrow: 'Collected Works · 作品目录',
-    title: '把做过的事，收进一个能慢慢翻的目录',
-    lede: '产品、设计、写作与实验都在这里。列表由 /api/works 提供，首屏在服务端渲染。',
-    primary: { text: '全部作品', link: '/works' },
-    secondary: { text: '添加作品', link: '' },
-    checks: ['服务端渲染', 'API 驱动', '深浅色主题'],
-    perks: [
-      { title: '按分类与标签找', text: '目录页支持关键词搜索、分类与标签三重过滤。', icon: 'filter' },
-      { title: '每件作品都有详情', text: '详情页从 /api/works/:id 取数，包含平台、标签与正文。', icon: 'doc' },
-      { title: '首屏直出', text: '数据在服务端取好再渲染，首屏 HTML 里就有内容。', icon: 'play' },
-      { title: '一个数据源', text: '换数据库时只改 server/utils，页面与接口都不用动。', icon: 'shield' },
-    ],
-    featuredTitle: '精选作品',
-    featuredLede: '按 featured 权重排序，数字越小越靠前。',
-    closingTitle: '想一起做点什么？',
-    closingLede: '把想法写成一句话，剩下的交给时间。',
-    closingLink: { text: '浏览全部作品', link: '/works' },
-  },
+/** 本地兜底配置（构建时内联站点根 site.json）；运行时会被 OSS 上的 site.json 覆盖 */
+export const defaultSiteConfig = fallback as unknown as SiteConfig
+
+export const siteConfigKey: InjectionKey<SiteConfig> = Symbol('site-config')
+
+export function mergeSiteConfig(raw: Partial<SiteConfig>): SiteConfig {
+  return {
+    ...defaultSiteConfig,
+    ...raw,
+    home: { ...defaultSiteConfig.home, ...(raw.home ?? {}) },
+  }
+}
+
+/** 从数据源根读取 site.json（失败时回退到内联配置） */
+export async function loadSiteConfig(): Promise<SiteConfig> {
+  const base = (import.meta.env.VITE_WORKS_BASE_URL ?? '').replace(/\/+$/, '')
+
+  try {
+    const response = await fetch(`${base}/site.json`, { cache: 'no-store' })
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    return mergeSiteConfig((await response.json()) as Partial<SiteConfig>)
+  } catch {
+    return defaultSiteConfig
+  }
+}
+
+export function useSiteConfig(): SiteConfig {
+  return inject(siteConfigKey, defaultSiteConfig)
 }

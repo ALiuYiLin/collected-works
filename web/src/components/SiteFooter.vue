@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import BrandMark from '@/components/BrandMark.vue'
 import FooterChannels from '@/components/FooterChannels.vue'
-import { siteConfig } from '@/utils/site'
+import { useSiteConfig } from '@/utils/site'
 import { computed } from 'vue'
 import type { FooterTextLink, LinkItem } from '@/utils/site'
 
-const config = siteConfig
+const config = useSiteConfig()
 
 const columns = computed(() => config.footerColumns)
 const brand = computed(() => config.brand)

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import { computed } from 'vue'
-import { siteConfig } from '@/utils/site'
+import { useSiteConfig } from '@/utils/site'
 import type { Work } from '@/types/work'
 import HeroMarquee from './HeroMarquee.vue'
 import ProductCard from './ProductCard.vue'
@@ -9,7 +9,7 @@ import ProductCard from './ProductCard.vue'
 const props = withDefaults(defineProps<{ works?: Work[] }>(), { works: () => [] })
 
 
-const home = siteConfig.home
+const home = useSiteConfig().home
 
 const stage = computed(() => props.works.filter((item) => item.catalog === 'work'))
 const featured = computed(() =>

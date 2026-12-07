@@ -248,6 +248,10 @@ export async function run(argv: string[]): Promise<void> {
       const rawIndex = await storage.getText(storage.indexKey)
       if (rawIndex !== null) writeFileSync(join(outDir, 'index.json'), rawIndex)
 
+      const siteKey = storage.config.prefix ? `${storage.config.prefix}/site.json` : 'site.json'
+      const rawSite = await storage.getText(siteKey)
+      if (rawSite !== null) writeFileSync(join(outDir, 'site.json'), rawSite)
+
       emit({ ok: true, dir: outDir, files }, json)
       return
     }
@@ -289,6 +293,42 @@ export async function run(argv: string[]): Promise<void> {
       return
     }
 
+    case 'site': {
+      const action = positional[0] ?? 'upload'
+      const siteKey = storage.config.prefix ? `${storage.config.prefix}/site.json` : 'site.json'
+
+      if (action === 'get' || action === 'download') {
+        const text = await storage.getText(siteKey)
+        if (text === null) throw new Error(`不存在：${siteKey}`)
+
+        const out = typeof flags.out === 'string' ? flags.out : undefined
+        if (out) {
+          writeFileSync(out, text)
+          emit({ ok: true, file: out }, json)
+        } else {
+          process.stdout.write(text)
+        }
+        return
+      }
+
+      if (action === 'upload' || action === 'set') {
+        const file = positional[1] ?? (typeof flags.file === 'string' ? flags.file : 'site.json')
+        const content = readInput(file)
+
+        try {
+          JSON.parse(content)
+        } catch {
+          throw new Error(`不是合法 JSON：${file}`)
+        }
+
+        await storage.putText(siteKey, content, 'application/json; charset=utf-8')
+        emit({ ok: true, site: siteKey }, json)
+        return
+      }
+
+      throw new Error('用法：works site upload [file.json] | works site get [--out file]')
+    }
+
     default:
       console.log(`作品 CLI（@collected-works/cli）
 
@@ -302,6 +342,8 @@ export async function run(argv: string[]): Promise<void> {
   works pull [--out <dir>]                # 下载 md + index.json（默认 ./works）
   works sync [--from <dir>] [--prune]     # 只传改动；--prune 删除远端多余 md
   works publish [--from <dir>]            # 全量上传 + 重建 index
+  works site upload [file.json]           # 上传站点配置到 <prefix>/site.json
+  works site get [--out file]             # 下载站点配置
 
 通用：--dry-run  --json
 `)

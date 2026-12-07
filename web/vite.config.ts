@@ -21,6 +21,8 @@ function importmapPlugin(): Plugin {
  */
 function localWorksPlugin(): Plugin {
   const worksRoot = fileURLToPath(new URL('../works', import.meta.url))
+  const repoRoot = fileURLToPath(new URL('..', import.meta.url))
+  const siteFile = join(repoRoot, 'site.json')
   const types: Record<string, string> = {
     '.json': 'application/json; charset=utf-8',
     '.md': 'text/markdown; charset=utf-8',
@@ -29,6 +31,20 @@ function localWorksPlugin(): Plugin {
   return {
     name: 'works-local-dev',
     configureServer(server) {
+      // 开发时 /site.json 直接读仓库根（生产由 ESA/OSS 提供）
+      server.middlewares.use((req, res, next) => {
+        const pathname = decodeURIComponent((req.url ?? '/').split('?')[0] ?? '/')
+        if (pathname !== '/site.json') return next()
+
+        readFile(siteFile)
+          .then((body) => {
+            res.setHeader('content-type', 'application/json; charset=utf-8')
+            res.setHeader('cache-control', 'no-store')
+            res.end(body)
+          })
+          .catch(() => next())
+      })
+
       server.middlewares.use('/works', (req, res, next) => {
         const pathname = decodeURIComponent((req.url ?? '/').split('?')[0] ?? '/')
         if (!pathname.endsWith('.json') && !pathname.endsWith('.md')) return next()
@@ -55,5 +71,8 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-  server: { port: 3100 },
+  server: {
+    port: 3100,
+    fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] },
+  },
 })

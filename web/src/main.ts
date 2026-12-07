@@ -1,9 +1,15 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
+import { loadSiteConfig, siteConfigKey } from './utils/site'
 import { themeBoot } from './utils/theme-mode'
 import '@/assets/css/vibework.css'
 
 themeBoot()
 
-createApp(App).use(router).mount('#app')
+loadSiteConfig().then((site) => {
+  const app = createApp(App)
+  app.provide(siteConfigKey, site)
+  app.use(router)
+  app.mount('#app')
+})

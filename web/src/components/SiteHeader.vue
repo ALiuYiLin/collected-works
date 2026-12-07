@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import BrandMark from '@/components/BrandMark.vue'
 import { resolveSocialIcon } from '@/utils/social-icons'
-import { siteConfig } from '@/utils/site'
+import { useSiteConfig } from '@/utils/site'
 import { useThemeMode } from '@/utils/theme-mode'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -13,7 +13,7 @@ const open = ref(false)
 
 
 
-const config = siteConfig
+const config = useSiteConfig()
 const brand = computed(() => config.brand)
 const logo = computed(() => config.logo?.trim() || '')
 const logoLink = computed(() => config.logoLink?.trim() || '/')
