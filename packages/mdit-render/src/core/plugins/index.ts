@@ -7,6 +7,7 @@ import { frontmatterPlugin } from './frontmatter'
 import { metadataPlugin } from './metadata'
 import { alertsPlugin, attrsPlugin, emojiPlugin, imagesPlugin, linksPlugin } from './misc'
 import { sfcBlocksPlugin, type SfcPluginOptions } from './sfc'
+import { tabsPlugin } from './tabs'
 import { tocPlugin } from './toc'
 
 export type MarkdownItPlugin = (md: MarkdownIt) => void
@@ -37,6 +38,7 @@ export function vitepressPlugins(options: PresetOptions = {}): MarkdownItPlugin[
     tocPlugin,
     metadataPlugin,
     containersPlugin,
+    tabsPlugin,
     alertsPlugin,
     emojiPlugin,
     linksPlugin,

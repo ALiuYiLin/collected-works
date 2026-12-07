@@ -53,6 +53,7 @@ createMarkdownRenderer({ plugins: [myPlugin] })    // 追加自己的 markdown-i
 | 标题锚点 | `# 标题` / `## 标题 {#custom}` | 自动 `id` + `#` 链接；中文标题保留原字符 |
 | 目录 | `[[TOC]]` | 按标题层级生成 `<nav class="vw-toc">` |
 | 自定义容器 | `::: tip 标题` / `::: info` / `::: warning` / `::: danger` / `::: details` | 输出 `.custom-block.<type>`；`:::md … :::` 是透明容器，只把内容当 markdown 渲染 |
+| Tabs 数据块 | `::::tabs` 内放多个 `:::tab … :::` | 不输出 html；原文进 `env.tabs`，渲染后的 html 进 `env.tabsHtml` |
 | GitHub 警报 | `> [!NOTE]` / `[!TIP]` / `[!IMPORTANT]` / `[!WARNING]` / `[!CAUTION]` | 输出 `.markdown-alert-*` |
 | Emoji | `:tada:` | markdown-it-emoji 全量短码 |
 | 外部链接 | `[x](https://…)` | 自动 `target="_blank"` + `rel="noopener noreferrer"` |

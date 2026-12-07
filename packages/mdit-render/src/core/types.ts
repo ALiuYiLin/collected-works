@@ -64,6 +64,10 @@ export interface MarkdownEnv {
   images?: MarkdownImage[]
   /** `<script>` / `<style>` / 自定义块（预设开启时存在） */
   sfcBlocks?: SfcBlocks
+  /** `::::tabs` 里各 `:::tab` 的 markdown 原文 */
+  tabs?: string[]
+  /** 上述原文渲染后的 html */
+  tabsHtml?: string[]
 }
 
 /** 渲染结果：html + 从 markdown 中提取到的元信息。 */
