@@ -55,7 +55,7 @@ index.ts 里只声明 tab 的标题与文件名：
         ▼
   { tabs: [{ title: '概览', html: '<p>…</p>' }, …] }
         ▼
-app/pages/works/[id].vue
+app/pages/WorkDetail.vue
   <VWTabs :tabs="tabs" />   ← 按钮 + 面板，键盘左右切，ARIA tablist
   面板内容 = v-html="tab.html"，非激活面板带 hidden 属性（内容仍在 DOM 里）
 ```
@@ -79,7 +79,7 @@ markdown 能力（渲染包默认开启的 VitePress 对齐扩展）：
 
 ## 浏览器端编译 + import map
 
-`/md-demo` 验证了「浏览器把 md 编译成 Vue 组件」：
+`/md-demo`（页面文件 `MdDemo.vue`）验证了「浏览器把 md 编译成 Vue 组件」：
 
 ```
 md → build-sfc（mdit-render/browser 拿 sfcBlocks）
