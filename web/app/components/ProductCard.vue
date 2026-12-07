@@ -116,4 +116,72 @@ html.dark .vw-mini {
   border-color: color-mix(in srgb, var(--vw-primary) 45%, var(--vw-border));
   outline: none;
 }
+
+.vw-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 16px;
+  min-height: 0;
+}
+
+.vw-mini-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 10px;
+  min-height: 0;
+}
+
+.vw-card-kicker,
+.vw-mini-kicker {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--vw-muted);
+  font-size: 12px;
+}
+
+.vw-recommend {
+  color: var(--vw-primary);
+  font-weight: 750;
+}
+
+.vw-card h3,
+.vw-mini h3 {
+  margin: 6px 0 0;
+  font-size: 18px;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+}
+
+.vw-card:hover h3,
+.vw-mini:hover h3 {
+  color: var(--vw-primary-strong);
+}
+
+.vw-clamp {
+  margin: 8px 0 0;
+  color: var(--vw-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.vw-mini .vw-clamp {
+  margin-top: 6px;
+  font-size: 12.5px;
+}
+
+.vw-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 12px;
+}
 </style>
