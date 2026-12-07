@@ -12,7 +12,7 @@ collected-works/
 ├─ web/                      # Nuxt 4 SPA（ssr: false）
 │  ├─ app/pages/             # Home / Works / WorkDetail / MdDemo
 │  ├─ app/components/        # 站点组件（样式随 .vue）
-│  └─ scripts/works.mjs      # 作品 CLI（读写 OSS）
+├─ packages/cli/             # 作品 CLI（TS + Rollup，bin: works）
 ├─ packages/mdit-render/     # markdown 渲染（node / browser）
 └─ packages/mdit-remote/     # 可远程载入的组件包（md 岛屿用）
 ```
@@ -69,7 +69,7 @@ pnpm works pull                 # 把远端数据拉到 works/
 pnpm works publish              # 把 works/ 全量传回 OSS
 ```
 
-CLI 读写的是 OSS 上的 `works/index.json` 与 `works/items/*.md`，凭证在本机 `web/.env` 的 `NUXT_S3_*` 里，不进浏览器。
+CLI 在 `packages/cli`（TypeScript，Rollup 打包成 `dist/index.js`，bin 名为 `works`）；读写的是 OSS 上的 `works/index.json` 与 `works/items/*.md`，凭证在本机 `web/.env` 的 `NUXT_S3_*` 里，不进浏览器。要单独构建：`pnpm works:build`。
 
 ## 部署
 

@@ -1,0 +1,132 @@
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  ListObjectsV2Command,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3'
+import { assertConfig, readConfig, worksPrefix } from './config'
+import type { CliConfig, WorkItem } from './types'
+
+export class WorksStorage {
+  private readonly config: CliConfig
+  private readonly base: string
+  private readonly dryRun: boolean
+  private client?: S3Client
+
+  constructor(dryRun = false) {
+    this.config = readConfig()
+    this.base = worksPrefix(this.config)
+    this.dryRun = dryRun
+  }
+
+  private s3(): S3Client {
+    assertConfig(this.config)
+    this.client ??= new S3Client({
+      endpoint: this.config.endpoint,
+      region: this.config.region,
+      forcePathStyle: this.config.forcePathStyle,
+      credentials: {
+        accessKeyId: this.config.accessKeyId,
+        secretAccessKey: this.config.secretAccessKey,
+      },
+    })
+    return this.client
+  }
+
+  get indexKey(): string {
+    return `${this.base}/index.json`
+  }
+
+  itemKey(id: string): string {
+    return `${this.base}/items/${id}.md`
+  }
+
+  itemsPrefix(): string {
+    return `${this.base}/items/`
+  }
+
+  async getText(key: string): Promise<string | null> {
+    try {
+      const result = await this.s3().send(
+        new GetObjectCommand({ Bucket: this.config.bucket, Key: key }),
+      )
+      return (await result.Body?.transformToString('utf-8')) ?? ''
+    } catch (error) {
+      const name = (error as { name?: string }).name
+      if (name === 'NoSuchKey' || name === 'NotFound') return null
+      throw error
+    }
+  }
+
+  async putText(
+    key: string,
+    body: string,
+    contentType = 'text/markdown; charset=utf-8',
+  ): Promise<void> {
+    if (this.dryRun) {
+      console.log(`[dry-run] PUT ${key} (${Buffer.byteLength(body)} bytes)`)
+      return
+    }
+
+    await this.s3().send(
+      new PutObjectCommand({
+        Bucket: this.config.bucket,
+        Key: key,
+        Body: body,
+        ContentType: contentType,
+        CacheControl: 'no-cache',
+      }),
+    )
+    console.log(`PUT ${key}`)
+  }
+
+  async deleteKey(key: string): Promise<void> {
+    if (this.dryRun) {
+      console.log(`[dry-run] DELETE ${key}`)
+      return
+    }
+
+    await this.s3().send(new DeleteObjectCommand({ Bucket: this.config.bucket, Key: key }))
+    console.log(`DELETE ${key}`)
+  }
+
+  async listKeys(prefix: string): Promise<string[]> {
+    const keys: string[] = []
+    let token: string | undefined
+
+    do {
+      const result = await this.s3().send(
+        new ListObjectsV2Command({
+          Bucket: this.config.bucket,
+          Prefix: prefix,
+          ContinuationToken: token,
+        }),
+      )
+
+      for (const item of result.Contents ?? []) {
+        if (item.Key) keys.push(item.Key)
+      }
+
+      token = result.IsTruncated ? result.NextContinuationToken : undefined
+    } while (token)
+
+    return keys
+  }
+
+  async readIndex(): Promise<WorkItem[]> {
+    const raw = await this.getText(this.indexKey)
+    if (raw === null) return []
+    const parsed = JSON.parse(raw) as { items?: WorkItem[] }
+    return Array.isArray(parsed.items) ? parsed.items : []
+  }
+
+  async writeIndex(items: WorkItem[]): Promise<void> {
+    const sorted = [...items].sort((a, b) => a.order - b.order)
+    await this.putText(
+      this.indexKey,
+      JSON.stringify({ schema: 1, updatedAt: new Date().toISOString(), items: sorted }, null, 2),
+      'application/json; charset=utf-8',
+    )
+  }
+}

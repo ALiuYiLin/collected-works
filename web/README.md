@@ -8,7 +8,6 @@ Nuxt 4 **纯前端 SPA**（`ssr: false`）：页面在浏览器里从 OSS（经 
 - `app/components/` — `HomePage`、`CatalogPage`、`DetailChrome`、`NotFound`、`SiteHeader`、`SiteFooter`、`FooterChannels`、`HeroMarquee`、`CoverArt`、`ProductCard`、`BrandMark`、`PlatformBadges`、`VWTabs`、`QuotePanel`、`VWTab`；组件级样式写在各 `.vue` 的 `<style>` 里，通用主题在 `assets/css/vibework.css`。
 - `app/utils/works-client.ts` — 拉取与解析：`fetchWorksIndex`、`fetchWorkDetail`、`fetchWorkMarkdown`、`fetchWorkSource`。
 - `app/composables/useWorks.ts` — `useWorksList()` / `useWorkDetail(id)`。
-- `scripts/works.mjs` — 作品 CLI（见下）。
 - `server/plugins/importmap.ts` — 生成页面时注入 import map（`vue`、`@collected-works/mdit-remote`）。
 
 ## 数据
@@ -32,6 +31,8 @@ GET <NUXT_PUBLIC_WORKS_BASE_URL>/works/items/<id>.md   → 详情
 浏览器端不引 shiki，代码块是纯文本。
 
 ## CLI
+
+CLI 在 [`packages/cli`](../packages/cli)，本包不包含；在仓库根运行 `pnpm works ...`。
 
 ```bash
 pnpm works list [--json]
