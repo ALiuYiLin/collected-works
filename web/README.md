@@ -10,7 +10,7 @@
 ## 目录
 
 - `app/layouts/default.vue` — `.vw-app` 外壳：跳转链接 + `SiteHeader` + `<main id="main">` + `SiteFooter`
-- `app/components/` — 站点外壳组件：`SiteHeader`、`SiteFooter`、`FooterChannels`、`HeroMarquee`；
+- `app/components/` — 站点外壳：`SiteHeader`、`SiteFooter`、`FooterChannels`、`HeroMarquee`；页面级：`HomePage`、`CatalogPage`、`DetailChrome`、`NotFound`；内容组件：`CoverArt`、`ProductCard`、`BrandMark`、`PlatformBadges`、`VWTabs`；
   `BrandMark`、`CoverArt`、`ProductCard`、`PlatformBadges`、`VWTabs` 为本地组件，
   各自把组件级样式放在同文件的 `<style>` 里；通用主题样式仍在 `vibework.css`
 - `app/utils/` — `theme-mode`（深浅色切换 + 首屏恢复脚本）、`channels`（渠道图标解析）、
