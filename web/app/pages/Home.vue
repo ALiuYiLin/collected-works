@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import HomePage from '~/components/HomePage.vue'
-import type { WorksResponse } from '#shared/types/work'
-
-const { data } = await useFetch<WorksResponse>('/api/works')
+const { data } = await useWorksList()
 
 useHead({
   title: 'Collected Works',

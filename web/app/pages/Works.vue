@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import CatalogPage from '~/components/CatalogPage.vue'
-import type { WorksResponse } from '#shared/types/work'
-
-const { data } = await useFetch<WorksResponse>('/api/works')
+const { data } = await useWorksList()
 
 useHead({
   title: '全部作品 · Collected Works',

@@ -11,7 +11,7 @@
     "lint": "pnpm -C web lint",
     "typecheck": "pnpm -C packages/mdit-render typecheck && pnpm -C packages/mdit-remote typecheck && pnpm -C web typecheck",
     "build:remote": "pnpm -C packages/mdit-remote build",
-    "upload:works": "pnpm -C web upload:works"
+    "works": "node --env-file-if-exists=web/.env web/scripts/works.mjs"
   },
   "packageManager": "pnpm@11.22.0"
 }

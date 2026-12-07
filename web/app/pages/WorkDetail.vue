@@ -1,23 +1,22 @@
 <script setup lang="ts">
 import DetailChrome from '~/components/DetailChrome.vue'
+import NotFound from '~/components/NotFound.vue'
 import { computed } from 'vue'
-import type { WorkDetailPayload } from '#shared/types/work'
+import { useWorkDetail } from '~/composables/useWorks'
 
 const route = useRoute()
-const { data: work } = await useFetch<WorkDetailPayload>(() => `/api/works/${route.params.id}`)
+const id = String(route.params.id ?? '')
+const { data: work } = await useWorkDetail(id)
 
-if (!work.value) {
-  throw createError({ statusCode: 404, statusMessage: '作品不存在', fatal: true })
-}
-
-const item = computed(() => work.value as WorkDetailPayload)
+const item = computed(() => work.value)
 
 useHead({
-  title: () => `${item.value.title} · Collected Works`,
-  meta: [{ name: 'description', content: () => item.value.summary }],
+  title: () => (item.value ? `${item.value.title} · Collected Works` : '作品不存在 · Collected Works'),
+  meta: [{ name: 'description', content: () => item.value?.summary ?? '' }],
 })
 </script>
 
 <template>
-  <DetailChrome :work="item" />
+  <DetailChrome v-if="item" :work="item" />
+  <NotFound v-else />
 </template>

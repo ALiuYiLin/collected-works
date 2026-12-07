@@ -9,33 +9,31 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "start": "node .output/server/index.mjs",
-    "postinstall": "nuxt prepare && node scripts/build-works-index.mjs",
-    "predev": "node scripts/build-works-index.mjs && pnpm -C ../packages/mdit-remote build && node scripts/prepare-remote-assets.mjs",
-    "prebuild": "node scripts/build-works-index.mjs && pnpm -C ../packages/mdit-remote build && node scripts/prepare-remote-assets.mjs",
-    "pretypecheck": "node scripts/build-works-index.mjs && pnpm -C ../packages/mdit-remote build && node scripts/prepare-remote-assets.mjs",
+    "postinstall": "nuxt prepare",
+    "predev": "pnpm -C ../packages/mdit-remote build && node scripts/prepare-remote-assets.mjs",
+    "prebuild": "pnpm -C ../packages/mdit-remote build && node scripts/prepare-remote-assets.mjs",
+    "pretypecheck": "pnpm -C ../packages/mdit-remote build && node scripts/prepare-remote-assets.mjs",
     "lint": "eslint .",
-    "upload:works": "node --env-file-if-exists=.env scripts/upload-works.mjs",
     "typecheck": "nuxt typecheck",
-    "works:index": "node scripts/build-works-index.mjs"
+    "works": "node --env-file-if-exists=.env scripts/works.mjs"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1185.0",
     "@collected-works/mdit-remote": "workspace:*",
     "@collected-works/mdit-render": "workspace:*",
     "@fontsource-variable/bricolage-grotesque": "^5.2.8",
     "nuxt": "~4.5.2",
     "vue": "^3.5.46",
-    "vue-router": "^5.2.0",
-    "yaml": "^2.9.1"
+    "vue-router": "^5.2.0"
   },
   "devDependencies": {
     "@nuxt/eslint": "^1.17.0",
     "@rollup/browser": "^4.70.0",
     "@types/node": "^24.0.0",
     "@vue/compiler-sfc": "3.5.47",
-    "esbuild": "^0.28.2",
     "eslint": "^10.0.0",
     "typescript": "^5.9.3",
-    "vue-tsc": "^3.3.14"
+    "vue-tsc": "^3.3.14",
+    "@aws-sdk/client-s3": "^3.1185.0",
+    "yaml": "^2.9.1"
   }
 }

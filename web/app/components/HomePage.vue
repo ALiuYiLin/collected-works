@@ -7,11 +7,6 @@ import ProductCard from './ProductCard.vue'
 
 const props = withDefaults(defineProps<{ works?: Work[] }>(), { works: () => [] })
 
-const { data: session } = useAuthSession()
-
-function openEditor() {
-  navigateTo('/admin/works')
-}
 
 const home = siteConfig.home
 
@@ -58,16 +53,6 @@ function perkIcon(icon: string | undefined, index: number) {
             >
               {{ home.primary.text }} →
             </NuxtLink>
-            <button
-              v-if="home.secondary"
-              class="vw-btn vw-btn--large vw-ghost"
-              type="button"
-              :disabled="!session?.authenticated"
-              :title="session?.authenticated ? '进入作品管理' : '登录管理端后可添加作品'"
-              @click="openEditor"
-            >
-              {{ home.secondary.text }}
-            </button>
           </div>
           <ul v-if="home.checks?.length" class="vw-trust">
             <li v-for="item in home.checks" :key="item">

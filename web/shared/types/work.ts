@@ -80,46 +80,6 @@ export interface WorkDetailPayload extends Omit<WorkDetail, 'tabs'> {
   tabs?: WorkTab[]
 }
 
-/** 管理端新增/修改作品时的 tab 输入（正文即 markdown） */
-export interface WorkTabInput {
-  title: string
-  content: string
-}
-
-/** POST /api/works、PUT /api/works/:id 的请求体 */
-export interface WorkSaveInput {
-  id?: string
-  title: string
-  summary: string
-  catalog?: WorkCatalog
-  category: string
-  recommend?: boolean
-  platforms?: PlatformInput[]
-  accent?: WorkAccent
-  icon?: string
-  cover?: string
-  tags?: string[]
-  featured?: number
-  date?: string
-  order?: number
-  url?: string
-  version?: string
-  updated?: string
-  size?: string
-  lang?: string
-  actions?: WorkAction[]
-  /** tabs 之外的正文（概览）markdown 原文 */
-  overview?: string
-  /** tab 标题与正文，标题会写进 frontmatter.tabs */
-  tabs?: WorkTabInput[]
-}
-
-/** GET /api/works/:id/source：编辑页用的 markdown 原文 */
-export interface WorkSourcePayload {
-  overview: string
-  tabs: WorkTabInput[]
-}
-
 export interface WorksResponse {
   total: number
   items: Work[]
