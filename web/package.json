@@ -4,33 +4,34 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "nuxt dev",
-    "build": "nuxt build",
-    "generate": "nuxt generate",
-    "preview": "nuxt preview",
-    "start": "node .output/server/index.mjs",
-    "postinstall": "nuxt prepare",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "predev": "pnpm -C ../packages/mdit-remote build && node scripts/prepare-remote-assets.mjs",
     "prebuild": "pnpm -C ../packages/mdit-remote build && node scripts/prepare-remote-assets.mjs",
-    "pretypecheck": "pnpm -C ../packages/mdit-remote build && node scripts/prepare-remote-assets.mjs",
+    "pretypecheck": "pnpm -C ../packages/mdit-remote build",
     "lint": "eslint .",
-    "typecheck": "nuxt typecheck"
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
     "@collected-works/mdit-remote": "workspace:*",
     "@collected-works/mdit-render": "workspace:*",
     "@fontsource-variable/bricolage-grotesque": "^5.2.8",
-    "nuxt": "~4.5.2",
     "vue": "^3.5.46",
     "vue-router": "^5.2.0"
   },
   "devDependencies": {
-    "@nuxt/eslint": "^1.17.0",
+    "@eslint/js": "^10.0.1",
     "@rollup/browser": "^4.70.0",
     "@types/node": "^24.0.0",
+    "@vitejs/plugin-vue": "^6.1.1",
     "@vue/compiler-sfc": "3.5.47",
-    "eslint": "^10.0.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.1.4",
     "vue-tsc": "^3.3.14"
   }
 }

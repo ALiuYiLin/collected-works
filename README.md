@@ -1,6 +1,6 @@
 # Collected Works
 
-作品目录站点：**纯前端 SPA**，数据直接从对象存储（经 ESA/CDN）读取；内容用 **CLI + markdown** 维护，没有管理后台、没有后端接口。
+作品目录站点：**Vue 3 + TypeScript + Vite 的纯前端 SPA**，数据直接从对象存储（经 ESA/CDN）读取；内容用 **CLI + markdown** 维护，没有管理后台、没有后端接口。
 
 ## 结构
 
@@ -9,9 +9,10 @@ collected-works/
 ├─ works/                    # 内容（md 的本地副本，git 管理）
 │  ├─ index.json             # 总表（列表页字段）
 │  └─ items/<id>.md          # 每个作品一个 md：frontmatter + 概览 + ::::tabs
-├─ web/                      # Nuxt 4 SPA（ssr: false）
-│  ├─ app/pages/             # Home / Works / WorkDetail / MdDemo
-│  ├─ app/components/        # 站点组件（样式随 .vue）
+├─ web/                      # Vue 3 + Vite SPA
+│  ├─ index.html
+│  ├─ vite.config.ts
+│  └─ src/                   # main.ts / router.ts / views / components / utils
 ├─ packages/cli/             # 作品 CLI（TS + Rollup，bin: works）
 ├─ packages/mdit-render/     # markdown 渲染（node / browser）
 └─ packages/mdit-remote/     # 可远程载入的组件包（md 岛屿用）
@@ -55,9 +56,9 @@ tabs: [概览, 使用, 场景]
 ```bash
 pnpm install
 
-pnpm dev            # 本地开发（SPA）
-pnpm build          # Nitro 构建（node server，可选）
-pnpm generate       # 静态站点 → web/.output/public（部署用）
+pnpm dev            # Vite 开发服务器（本地直接读仓库根 works/）
+pnpm build          # 构建静态站点 → web/dist
+pnpm preview        # 预览构建产物
 
 pnpm works list                 # 列作品
 pnpm works get <id>             # 打印 md
@@ -73,13 +74,13 @@ CLI 在 `packages/cli`（TypeScript，Rollup 打包成 `dist/index.js`，bin 名
 
 ## 部署
 
-1. `pnpm generate` → 把 `web/.output/public` 部署到 ESA/静态托管。
+1. `pnpm build` → 把 `web/dist` 部署到 ESA/静态托管。
 2. OSS 私有 bucket 通过 ESA 回源，浏览器侧相当于公开读。
-3. 前端用 `NUXT_PUBLIC_WORKS_BASE_URL` 指向 ESA 域名（留空则同源）。
+3. 前端用 `VITE_WORKS_BASE_URL` 指向 ESA 域名（构建时写入；留空则同源）。
 
-静态托管的 SPA 需要把未知路径回退到 `index.html`（或 `200.html`），否则刷新 `/works/<id>` 会 404。
+静态托管的 SPA 需要把未知路径回退到 `index.html`，否则刷新 `/works/<id>` 会 404。
 
 ## 提示
 
-- 浏览器端没有代码高亮（mdit-render 的 browser 入口不引 shiki），需要时再接 `shiki/bundle/web`。
+- 浏览器端没有代码高亮（`mdit-render/browser` 不引 shiki），需要时再接 `shiki/bundle/web`。
 - `md-demo` 页面用浏览器端编译（Worker + compiler-sfc + import map），与内容渲染是两条独立链路。
