@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { WorkAccent, WorkDetailPayload, WorksResponse } from '#shared/types/work'
+import type { WorkAccent, WorkDetailPayload, WorkSourcePayload, WorksResponse } from '#shared/types/work'
 
 useHead({ title: '作品管理 · Collected Works' })
 
 interface TabDraft {
   title: string
-  file?: string
   content: string
   preview: boolean
 }
@@ -29,14 +28,16 @@ interface Draft {
   url?: string
   tags: string
   platforms: string
+  overview: string
   tabs: TabDraft[]
   /** 原样带回的字段（actions 等表单未覆盖的部分） */
   extra: Record<string, unknown>
 }
 
+const { data: session } = useAuthSession()
+
 const ACCENTS: WorkAccent[] = ['mint', 'amber', 'sea', 'lilac', 'clay', 'ink']
 
-const { data: session } = useAuthSession()
 const { data: works, refresh: refreshWorks } = await useFetch<WorksResponse>('/api/works', {
   key: 'admin-works',
 })
@@ -45,6 +46,13 @@ const draft = ref<Draft | null>(null)
 const isNew = ref(true)
 const saving = ref(false)
 const message = ref('')
+const overviewPreview = ref('')
+const showOverviewPreview = ref(false)
+
+function compileOverview() {
+  overviewPreview.value = draft.value?.overview ?? ''
+  showOverviewPreview.value = true
+}
 const error = ref('')
 
 const worksList = computed(() => works.value?.items ?? [])
@@ -70,6 +78,7 @@ function blankDraft(): Draft {
     order: nextOrder(),
     tags: '',
     platforms: '',
+    overview: '',
     tabs: [{ title: '概览', content: '', preview: false }],
     extra: {},
   }
@@ -87,17 +96,16 @@ async function edit(id: string) {
   message.value = ''
 
   try {
-    const detail = await $fetch<WorkDetailPayload>(`/api/works/${id}`)
-    const tabs: TabDraft[] = []
+    const [detail, source] = await Promise.all([
+      $fetch<WorkDetailPayload>(`/api/works/${id}`),
+      $fetch<WorkSourcePayload>(`/api/works/${id}/source`),
+    ])
 
-    for (const tab of detail.tabs ?? []) {
-      let content = ''
-      if (tab.file) {
-        const res = await $fetch<{ markdown: string }>(`/api/works/${id}/tabs/${tab.file}`)
-        content = res.markdown
-      }
-      tabs.push({ title: tab.title, file: tab.file, content, preview: false })
-    }
+    const tabs: TabDraft[] = (source.tabs ?? []).map((tab) => ({
+      title: tab.title,
+      content: tab.content,
+      preview: false,
+    }))
 
     const { tabs: _tabs, ...rest } = detail
     void _tabs
@@ -123,6 +131,7 @@ async function edit(id: string) {
         .map((item) => (typeof item === 'string' ? item : (item.label ?? item.text ?? item.icon ?? '')))
         .filter(Boolean)
         .join(', '),
+      overview: source.overview ?? '',
       tabs,
       extra: rest as unknown as Record<string, unknown>,
     }
@@ -187,11 +196,11 @@ async function save() {
     url: current.url?.trim() || `/works/${current.id.trim()}`,
     tags: splitList(current.tags),
     platforms: splitList(current.platforms),
+    overview: current.overview,
     tabs: current.tabs
       .filter((tab) => tab.title.trim())
       .map((tab) => ({
-        title: tab.title.trim(),
-        file: tab.file?.trim() || undefined,
+        title: tab.title.trim(),
         content: tab.content,
       })),
   }
@@ -356,6 +365,23 @@ startNew()
               <input v-model="draft.size" class="vw-input" placeholder="12 MB">
             </label>
           </form>
+
+          <div class="admin-overview">
+            <div class="admin-tabs-head">
+              <h3>概览正文</h3>
+              <button class="vw-btn vw-btn--small" type="button" @click="compileOverview">编译预览</button>
+            </div>
+            <textarea v-model="draft.overview" class="admin-textarea" rows="6" placeholder="tabs 之外的正文（可留空）" />
+            <div v-if="showOverviewPreview" class="tab-editor-preview">
+              <div class="tab-editor-preview-head">
+                <span>预览</span>
+                <button class="vw-btn vw-btn--small" type="button" @click="showOverviewPreview = false">收起</button>
+              </div>
+              <div class="tab-editor-preview-body vw-prose">
+                <MdContent :source="overviewPreview" />
+              </div>
+            </div>
+          </div>
 
           <div class="admin-tabs">
             <div class="admin-tabs-head">
@@ -532,6 +558,11 @@ startNew()
   font: inherit;
   font-size: 14px;
   resize: vertical;
+}
+
+.admin-overview {
+  display: grid;
+  gap: 10px;
 }
 
 .admin-tabs {

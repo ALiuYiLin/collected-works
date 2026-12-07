@@ -1,24 +1,23 @@
-// 把本地 server/works/** 的数据上传到 S3（私有 bucket）：
-//   works/index.json          ← 总表（列表用）
-//   works/<id>/work.json      ← 单作品详情（含 tabs 标题与文件名）
-//   works/<id>/tabs/<file>.md ← 正文
+// 把本地作品数据上传到 S3（私有 bucket）：
+//   works/index.json        ← 总表（由 build-works-index.mjs 生成）
+//   works/items/<id>.md     ← 每个作品一个 md（frontmatter + 正文 + ::::tabs）
 //
 // 用法：
 //   pnpm upload:works            # 预演：只打印将要写入的 key
 //   pnpm upload:works --apply    # 真正上传
-import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
-import { build } from 'esbuild'
 
 const webRoot = dirname(dirname(fileURLToPath(import.meta.url)))
 const worksRoot = join(webRoot, 'server', 'works')
+const itemsRoot = join(worksRoot, 'items')
+const indexFile = join(worksRoot, 'index.json')
 const apply = process.argv.includes('--apply')
 
 const env = (key, fallback = '') => (process.env[key] ?? fallback).trim()
 
-/** 与 server/utils/s3.ts 保持一致：补协议 + 阿里云默认域名转 S3 兼容域名 */
 function normalizeEndpoint(raw) {
   const trimmed = raw.trim()
   if (!trimmed) return { endpoint: '', region: '' }
@@ -61,67 +60,31 @@ function requireConfig() {
   }
 }
 
-/** 用 esbuild 把 TS 数据打成一个临时 ESM，再动态 import 出 works 数组 */
-async function loadWorks() {
-  const outfile = join(webRoot, 'node_modules', '.cache', `works-data-${Date.now()}.mjs`)
-  mkdirSync(dirname(outfile), { recursive: true })
-
-  await build({
-    entryPoints: [join(worksRoot, 'index.ts')],
-    bundle: true,
-    platform: 'node',
-    format: 'esm',
-    outfile,
-  })
-
-  const module = await import(pathToFileURL(outfile).href)
-  return module.works
-}
-
-function buildPayloads(works) {
-  const items = works
-    .map((work) => {
-      const { tabs, ...rest } = work
-      void tabs // 总表不带正文
-      return rest
-    })
-    .sort((a, b) => a.order - b.order)
-
-  const payloads = [
-    {
-      key: 'works/index.json',
-      body: JSON.stringify({ schema: 1, updatedAt: new Date().toISOString(), items }, null, 2),
-      contentType: 'application/json; charset=utf-8',
-    },
-  ]
-
-  for (const work of works) {
-    const { tabs, ...rest } = work
-    payloads.push({
-      key: `works/${work.id}/work.json`,
-      body: JSON.stringify({ schema: 1, ...rest, tabs }, null, 2),
-      contentType: 'application/json; charset=utf-8',
-    })
-
-    for (const tab of tabs ?? []) {
-      const file = join(worksRoot, work.id, 'tabs', tab.file)
-      if (!existsSync(file)) throw new Error(`缺少 tab 文件：${file}`)
-      payloads.push({
-        key: `works/${work.id}/tabs/${tab.file}`,
-        body: readFileSync(file, 'utf8'),
-        contentType: 'text/markdown; charset=utf-8',
-      })
-    }
+function buildPayloads() {
+  if (!existsSync(indexFile)) {
+    throw new Error('缺少 server/works/index.json，请先执行 pnpm works:index')
   }
+
+  const files = readdirSync(itemsRoot).filter((file) => file.endsWith('.md'))
+  const payloads = files.map((file) => ({
+    key: `works/items/${file}`,
+    body: readFileSync(join(itemsRoot, file), 'utf8'),
+    contentType: 'text/markdown; charset=utf-8',
+  }))
+
+  payloads.push({
+    key: 'works/index.json',
+    body: readFileSync(indexFile, 'utf8'),
+    contentType: 'application/json; charset=utf-8',
+  })
 
   return payloads
 }
 
 async function main() {
-  const works = await loadWorks()
-  const payloads = buildPayloads(works)
+  const payloads = buildPayloads()
 
-  console.log(`[upload] works=${works.length} objects=${payloads.length} prefix=${config.prefix}`)
+  console.log(`[upload] md=${payloads.length - 1} prefix=${config.prefix}`)
   for (const payload of payloads) {
     console.log(`  ${payload.key}  (${Buffer.byteLength(payload.body)} bytes)`)
   }
@@ -140,7 +103,7 @@ async function main() {
     credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
   })
 
-  // 先写详情与正文，最后写 index.json：中途失败不会让列表指向半成品
+  // 先写 md，最后写 index.json：中途失败不会让总表指向缺失的 md
   const ordered = [...payloads.filter((item) => !item.key.endsWith('works/index.json')), ...payloads.filter((item) => item.key.endsWith('works/index.json'))]
 
   for (const payload of ordered) {

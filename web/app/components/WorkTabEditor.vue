@@ -3,7 +3,6 @@ import { computed, ref } from 'vue'
 
 export interface TabDraft {
   title: string
-  file?: string
   content: string
   preview: boolean
 }
@@ -46,25 +45,6 @@ function closePreview() {
         placeholder="标题（如：概览）"
         @input="patch({ title: ($event.target as HTMLInputElement).value })"
       >
-      <input
-        class="vw-input tab-editor-file"
-        :value="tab.file || ''"
-        placeholder="文件名（留空自动生成）"
-        @input="patch({ file: ($event.target as HTMLInputElement).value || undefined })"
-      >
-      <button v-if="removable" class="vw-btn vw-btn--small" type="button" @click="emit('remove')">
-        删除
-      </button>
-    </div>
-
-    <div class="tab-editor-body">
-      <textarea
-        class="tab-editor-input"
-        :value="tab.content"
-        spellcheck="false"
-        placeholder="markdown 正文…"
-        @input="patch({ content: ($event.target as HTMLTextAreaElement).value })"
-      />
       <div v-if="tab.preview" class="tab-editor-preview">
         <div class="tab-editor-preview-head">
           <span>预览</span>
@@ -112,11 +92,6 @@ function closePreview() {
   flex: 1 1 160px;
 }
 
-.tab-editor-file {
-  flex: 1 1 160px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
-}
 
 .tab-editor-body {
   display: grid;

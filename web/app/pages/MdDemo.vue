@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import type { WorkSourcePayload } from '#shared/types/work'
 
 useHead({ title: 'Markdown 浏览器编译验证 · Collected Works' })
 
@@ -55,11 +56,12 @@ async function loadFromApi() {
   loading.value = true
   loadError.value = ''
   try {
-    const data = await $fetch<{ markdown: string }>(
-      '/api/works/markdown-playground/tabs/02-all-extensions.md',
+    const data = await $fetch<WorkSourcePayload>(
+      '/api/works/markdown-playground/source',
     )
-    draft.value = data.markdown
-    source.value = data.markdown
+    const all = data.tabs.find((tab) => tab.content.includes('shiki')) ?? data.tabs[data.tabs.length - 1]
+    draft.value = all?.content ?? data.overview
+    source.value = draft.value
   } catch (error) {
     loadError.value = error instanceof Error ? error.message : String(error)
   } finally {

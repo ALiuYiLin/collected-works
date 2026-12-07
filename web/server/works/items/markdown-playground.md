@@ -1,3 +1,44 @@
+---
+title: Markdown Playground
+summary: 一份用来验证 markdown 渲染链路的示例作品。
+catalog: work
+category: 实验
+recommend: true
+platforms:
+  - Web
+accent: lilac
+icon: 文
+tags:
+  - markdown
+  - shiki
+  - 渲染
+featured: 4
+date: 2026-12-05
+order: 8
+version: 1.0.0
+updated: 2026-12-05
+lang: 中文 / English
+actions:
+  - label: 查看接口
+    icon: link
+    href: /api/works/markdown-playground
+id: markdown-playground
+url: /works/markdown-playground
+tabs:
+  - 概览
+  - 全部扩展
+---
+
+::::tabs
+:::tab
+这个作品没有真实的内容，它的作用是把 `@collected-works/mdit-render` 的能力跑一遍。
+
+- **概览**：说明与目录
+- **全部扩展**：一个 tab 覆盖所有 markdown 扩展语法
+
+数据来自 `GET /api/works/markdown-playground`，每个 tab 是一个独立的 `.md` 文件，服务端渲染完成后交给 `VWTabs`。
+:::
+:::tab
 [[TOC]]
 
 ## 标题与锚点
@@ -100,3 +141,5 @@ plain text, no language
 图片带 `{.vw-demo-img}`，由 `markdown-it-attrs` 解析并生成 class：
 
 ![站点图标](/favicon.svg){.vw-demo-img}
+:::
+::::

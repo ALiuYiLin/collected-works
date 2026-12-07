@@ -1,18 +1,16 @@
-import { getWorksSource, type TabMarkdown } from './works-source'
+import { getWorksSource } from './works-source'
 
-/** 列表：按 order 升序，去掉 tabs（正文不参与列表） */
+/** 列表：读 works/index.json */
 export function listWorks() {
   return getWorksSource().list()
 }
 
-/** 详情：逐个 tab 渲染 markdown */
+/** 详情：读 works/items/<id>.md 并渲染 */
 export function findWorkDetail(id: string) {
   return getWorksSource().detail(id)
 }
 
-/** 取某个 tab 的 markdown 原文：GET /api/works/:id/tabs/:file */
-export function findTabMarkdown(id: string, file: string): Promise<TabMarkdown | undefined> {
-  return getWorksSource().tabMarkdown(id, file)
+/** 编辑用原文：GET /api/works/:id/source */
+export function findWorkSource(id: string) {
+  return getWorksSource().source(id)
 }
-
-

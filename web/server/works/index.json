@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "updatedAt": "2026-12-07T07:16:25.704Z",
+  "items": [
+    {
+      "id": "lantern-type",
+      "url": "/works/lantern-type",
+      "title": "Lantern Type",
+      "summary": "一套为夜间阅读设计的可变字体，字重与光学尺寸联动。",
+      "catalog": "work",
+      "category": "设计",
+      "recommend": true,
+      "platforms": [
+        "Web",
+        "macOS"
+      ],
+      "accent": "mint",
+      "icon": "字",
+      "tags": [
+        "字体",
+        "可变字体",
+        "排版"
+      ],
+      "featured": 1,
+      "date": "2026-03-18",
+      "order": 1
+    },
+    {
+      "id": "tide-clock",
+      "url": "/works/tide-clock",
+      "title": "Tide Clock",
+      "summary": "按当地潮汐表驱动的桌面时钟，用画面代替数字。",
+      "catalog": "work",
+      "category": "产品",
+      "recommend": false,
+      "platforms": [
+        "Web",
+        "桌面端"
+      ],
+      "accent": "sea",
+      "icon": "潮",
+      "tags": [
+        "TypeScript",
+        "Canvas",
+        "数据可视化"
+      ],
+      "featured": 2,
+      "date": "2025-11-02",
+      "order": 2
+    },
+    {
+      "id": "quiet-interface",
+      "url": "/works/quiet-interface",
+      "title": "Quiet Interface",
+      "summary": "一篇关于「减少提示、保留反馈」的界面设计笔记。",
+      "catalog": "work",
+      "category": "写作",
+      "recommend": false,
+      "platforms": [
+        "Web"
+      ],
+      "accent": "ink",
+      "icon": "静",
+      "tags": [
+        "交互设计",
+        "长文"
+      ],
+      "featured": 3,
+      "date": "2025-08-12",
+      "order": 3
+    },
+    {
+      "id": "paper-atlas",
+      "url": "/works/paper-atlas",
+      "title": "Paper Atlas",
+      "summary": "把公开地理数据折叠成可打印的折纸地图。",
+      "catalog": "work",
+      "category": "设计",
+      "recommend": true,
+      "platforms": [
+        "Web",
+        "桌面"
+      ],
+      "accent": "amber",
+      "icon": "图",
+      "tags": [
+        "信息设计",
+        "印刷"
+      ],
+      "date": "2024-06-01",
+      "order": 4
+    },
+    {
+      "id": "signal-garden",
+      "url": "/works/signal-garden",
+      "title": "Signal Garden",
+      "summary": "用环境声音喂养的生成式花园，长期运行的装置作品。",
+      "catalog": "work",
+      "category": "实验",
+      "recommend": false,
+      "platforms": [
+        "Web"
+      ],
+      "accent": "lilac",
+      "icon": "声",
+      "tags": [
+        "Web Audio",
+        "生成艺术",
+        "装置"
+      ],
+      "date": "2024-03-20",
+      "order": 5
+    },
+    {
+      "id": "slow-tools",
+      "url": "/works/slow-tools",
+      "title": "Slow Tools",
+      "summary": "一组故意变慢的效率工具，讨论等待是否也是功能。",
+      "catalog": "work",
+      "category": "写作",
+      "recommend": false,
+      "platforms": [
+        "CLI"
+      ],
+      "accent": "clay",
+      "icon": "慢",
+      "tags": [
+        "工具设计",
+        "随笔"
+      ],
+      "date": "2023-09-05",
+      "order": 6
+    },
+    {
+      "id": "shift-calendar",
+      "url": "/works/shift-calendar",
+      "title": "Shift Calendar",
+      "summary": "给轮班团队用的排班日历，支持多人协商与导出。",
+      "catalog": "work",
+      "category": "产品",
+      "recommend": false,
+      "platforms": [
+        "Web",
+        "小程序"
+      ],
+      "accent": "mint",
+      "icon": "班",
+      "tags": [
+        "工具",
+        "协作",
+        "小程序"
+      ],
+      "date": "2023-04-16",
+      "order": 7
+    },
+    {
+      "id": "markdown-playground",
+      "url": "/works/markdown-playground",
+      "title": "Markdown Playground",
+      "summary": "一份用来验证 markdown 渲染链路的示例作品。",
+      "catalog": "work",
+      "category": "实验",
+      "recommend": true,
+      "platforms": [
+        "Web"
+      ],
+      "accent": "lilac",
+      "icon": "文",
+      "tags": [
+        "markdown",
+        "shiki",
+        "渲染"
+      ],
+      "featured": 4,
+      "date": "2026-12-05",
+      "order": 8
+    }
+  ]
+}

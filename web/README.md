@@ -17,11 +17,10 @@
   `site`（站点文案与导航/页脚配置）、`marquee-order`（滚动墙随机排序 + 启动脚本）
 - `app/assets/css/vibework.css` — 主题样式（唯一全局样式表）
 - `server/api/works.get.ts`、`server/api/works/[id].get.ts` — 接口
-- `server/works/<id>/index.ts` — 该作品的基础信息（`WorkDetail`，不含正文），`tabs` 里只写标题 + 文件名
-- `server/works/<id>/tabs/*.md` — 该作品的正文，一个 tab 一个文件
+- `server/works/items/<id>.md` — 一个作品一个 md：frontmatter 存作品信息，正文存概览 + `::::tabs`
+- `server/works/index.json` — 总表（由 `pnpm works:index` 从 frontmatter 汇总，列表页用）
 - `server/works/index.ts` — 汇总全部作品
-- `server/works/_tabs.generated.ts` — 由 `scripts/generate-works-content.mjs` 生成的 md → 字符串映射（git 忽略）
-- `scripts/generate-works-content.mjs` — 在 dev / build / typecheck / install 前把 `tabs/*.md` 汇总成 TS 模块
+- `scripts/build-works-index.mjs` — 扫描 `items/*.md` 的 frontmatter，生成 `server/works/index.json`
 - `server/utils/works.ts` — 读取 + 渲染 + 组装接口返回
 - `shared/types/work.ts` — `Work` / `WorkDetail`（`tabs` 是 markdown 源）/ `WorkDetailPayload`（tab 渲染成 html 后）/ `WorksResponse`
 - 渲染逻辑在同仓库的 [`packages/mdit-render`](../packages/mdit-render) 子包，web 里只 import `renderMarkdown`（`./node` 入口，自带 shiki 高亮）
@@ -34,24 +33,32 @@
 
 ```
 server/works/
-├─ lantern-type/
-│  ├─ index.ts          # 基础信息：title/summary/category/platforms/actions…
-│  └─ tabs/
-│     ├─ 01-overview.md
-│     ├─ 02-usage.md
-│     └─ 03-scenes.md
-├─ quiet-interface/…    # 同样的结构
-└─ markdown-playground/tabs/02-all-extensions.md   # 覆盖全部扩展语法
+├─ index.json                    # 总表（由 items/*.md 的 frontmatter 汇总）
+└─ items/
+   ├─ lantern-type.md            # frontmatter + 概览 + ::::tabs
+   ├─ quiet-interface.md
+   └─ markdown-playground.md     # 覆盖全部扩展语法
 
-index.ts 里只声明 tab 的标题与文件名：
-  tabs: [
-    { title: '概览', file: '01-overview.md' },
-    { title: '使用', file: '02-usage.md' },
-  ]
-        │  scripts/generate-works-content.mjs（dev/build/typecheck 前自动跑）
-        │  → server/works/_tabs.generated.ts: { 'lantern-type/tabs/01-overview.md': '…' }
+lantern-type.md 的形状：
+  ---
+  title: Lantern Type
+  …
+  tabs: [概览, 使用, 场景]        # 标题按下标与正文里的 :::tab 对齐
+  ---
+  概览正文
+  ::::tabs
+  :::tab
+  ## 使用
+  :::
+  :::tab
+  ## 场景
+  :::
+  ::::
+        │  pnpm works:index（dev/build/typecheck 前自动跑）
+        │  → server/works/index.json
         │  GET /api/works/:id
-        │  每段 markdown 单独 renderMarkdown()（返回 { html, frontmatter, headings… }，shiki 高亮在内）
+        │  renderMarkdown(md) → env.frontmatter（作品字段）+ env.tabs（各 tab 原文）+ html（概览）
+        │  每个 tab 原文再 renderMarkdown() 成 html（shiki 高亮在内）
         ▼
   { tabs: [{ title: '概览', html: '<p>…</p>' }, …] }
         ▼
@@ -65,7 +72,7 @@ app/pages/WorkDetail.vue
 - 要几个 tab，就在数据里写几段 markdown；包的 API 是 `renderMarkdown(md) → { html, frontmatter, headings, links, images }`，接口层只取 `.html`，其余信息留给以后用。
 - 渲染只在服务端发生（API 里），客户端不会带上 markdown-it 与 shiki，首屏 HTML 就是渲染好的。
 - `VWTabs` 只负责交互（`role="tablist"` / `aria-selected` / `hidden`），与 markdown 无关，换内容不用改组件。
-- tab 的正文文件名相对 `<work>/tabs/`，标题写在 `index.ts` 里，正文只存在于 md 文件中。
+- tab 的标题写在 md 的 `frontmatter.tabs` 里，正文写在 `::::tabs / :::tab` 中，一个作品只有一个 md。
 
 markdown 能力（渲染包默认开启的 VitePress 对齐扩展）：
 
@@ -100,14 +107,14 @@ md → build-sfc（mdit-render/browser 拿 sfcBlocks）
 ## 数据流
 
 ```
-数据源（二选一）
-├─ 本地：server/works/<id>/index.ts + tabs/*.md
-│        scripts/generate-works-content.mjs → _tabs.generated.ts
-└─ S3（私有 bucket）：works/index.json + works/<id>/work.json + works/<id>/tabs/*.md
+数据源（md 为唯一事实源）
+├─ 本地：server/works/items/<id>.md + server/works/index.json
+└─ S3（私有 bucket）：works/items/<id>.md + works/index.json
+        │  每个作品一个 md：frontmatter = 作品信息，正文 = 概览 + ::::tabs
         │  （配齐 NUXT_S3_* 就走 S3，否则回退本地）
-        ├─ GET /api/works        → { total, items }（按 order 升序，去掉 tabs）
-        ├─ GET /api/works/:id    → 列表字段 + tabs: [{ title, html }]
-        └─ GET /api/works/:id/tabs/:file → { title, file, markdown }（浏览器编译用）
+        ├─ GET /api/works             → { total, items }（读 index.json）
+        ├─ GET /api/works/:id         → 列表字段 + tabs: [{ title, html }]
+        └─ GET /api/works/:id/source  → { overview, tabs: [{ title, content }] }（编辑用）
                 │
 app/pages/*  ── useFetch() ──► SSR 首屏直接带数据（HTML 里就有卡片与正文）
 ```
@@ -119,27 +126,44 @@ app/pages/*  ── useFetch() ──► SSR 首屏直接带数据（HTML 里就
 
 ## 作品数据源（本地 / S3）
 
-对象布局（key 前缀由 `NUXT_S3_PREFIX` 决定，默认 `collected-works`）：
+**md 是唯一数据源**：每个作品一个文件，frontmatter 存作品信息，正文存概览与 tabs。
 
 ```
-works/index.json          # 总表：列表页字段（几十个作品，单文件足够）
-works/<id>/work.json      # 单作品详情：基础字段 + tabs: [{ title, file }]
-works/<id>/tabs/<file>.md # 正文
+works/index.json          # 总表：列表页字段（由 md 的 frontmatter 汇总）
+works/items/<id>.md       # 单作品：frontmatter + 概览 + ::::tabs
 ```
 
-- **私有 bucket**：服务端用 `@aws-sdk/client-s3` 读取/写入，凭证不出服务端。
-- **读取顺序**：`works/index.json` → `works/<id>/work.json` → 并行拉 tabs md → `renderMarkdown` 成 html。
-- **上传**：
+```md
+---
+id: lantern-type
+title: Lantern Type
+summary: 一套为夜间阅读设计的可变字体……
+category: 设计
+order: 1
+featured: 1
+tabs: [概览, 使用, 场景]
+---
 
-  ```bash
-  pnpm upload:works           # 预演：列出要写的 key 与大小
-  pnpm upload:works --apply   # 真正上传（先写详情/正文，最后写 index.json）
-  ```
+概览正文（可选，单独成段）
 
-  数据从本地 `server/works/**` 读取并转成 JSON，所以本地仍是唯一编辑入口。
-- 需要的环境变量见 `.env.example`；四项 `S3_ENDPOINT/BUCKET/ACCESS_KEY_ID/SECRET_ACCESS_KEY` 任缺一项就回退本地文件。
-- **阿里云 OSS**：endpoint 必须用 S3 兼容域名 `https://s3.oss-<region>.aliyuncs.com`（默认域名 `oss-<region>.aliyuncs.com` 会被代码自动改写）；region 用 `cn-beijing` 这类地域 ID。
-- **私有 bucket**：所有读写都走服务端签名请求；`OSS_PUBLIC_BASE_URL` 目前不参与读取（留作以后接 CDN/自定义域名）。
+::::tabs
+:::tab
+## 使用
+……
+:::
+:::tab
+## 场景
+……
+:::
+::::
+```
+
+- 渲染时：`env.frontmatter` → 作品字段；`env.tabs` → 各 tab 的 **markdown 原文**；`html` → 概览。
+- tab 标题取 `frontmatter.tabs`，与 `env.tabs` 按下标对齐（缺失用 `Tab n` 兜底）。
+- 总表由脚本生成：`pnpm works:index`（扫描 `items/*.md` 的 frontmatter → `index.json`）。
+- 保存作品时只读「被改的那个 md + index.json」做增量 upsert，不扫全量；全量重建用 `pnpm works:index`。
+- 上传：`pnpm upload:works --apply`（先传 md，最后传 index.json）。
+- 环境变量见 `.env.example`；S3 四项缺任意一项就回退本地文件。
 
 ## 接口
 
@@ -188,9 +212,13 @@ works/<id>/tabs/<file>.md # 正文
 
 未知 id 返回 404。`tabs[].html` 已由服务端渲染完成（含 shiki 高亮），客户端直接插入即可。
 
+### `GET /api/works/:id/source`
+
+编辑页用：返回 `{ overview, tabs: [{ title, content }] }`，`content` 是每个 tab 的 markdown 原文。
+
 ### `POST /api/works`（管理员）
 
-新增作品。请求体 `WorkSaveInput`，`tabs[].content` 是 markdown 原文；不传 `file` 时按序号自动命名（如 `01-overview.md`）：
+新增作品。请求体 `WorkSaveInput`：`overview` 是 tabs 之外的正文，`tabs[].content` 是每个 tab 的 markdown 原文，标题会写进 frontmatter 的 `tabs` 列表：
 
 ```json
 {
@@ -200,6 +228,7 @@ works/<id>/tabs/<file>.md # 正文
   "category": "设计",
   "accent": "mint",
   "order": 10,
+  "overview": "tabs 之外的正文",
   "tabs": [{ "title": "概览", "content": "# 标题\n\n正文" }]
 }
 ```
@@ -208,11 +237,11 @@ works/<id>/tabs/<file>.md # 正文
 
 ### `PUT /api/works/:id`（管理员）
 
-全量覆盖基础字段与 tabs；被移除的旧 tab 文件会一并删除。body 同 `POST`（不需要 `id`）。
+全量覆盖 frontmatter 与正文（id 不允许改）。body 同 `POST`（不需要 `id`）。
 
 ### `DELETE /api/works/:id`（管理员）
 
-删除 `work.json` 与全部 tabs 正文，再从总表移除。
+先从总表移除，再删除 `works/items/<id>.md`。
 
 三个写接口：
 
@@ -225,10 +254,10 @@ works/<id>/tabs/<file>.md # 正文
 `/admin/works`（`routeRules` 里设为 `ssr: false`，纯客户端）：
 
 - 左侧作品列表 + 新建；右侧表单编辑基础字段（id/标题/简介/分类/强调色/排序/精选/标签/平台/图标/封面/URL/日期/版本/语言/体积）。
-- **Tab 编辑**：每个 tab 有标题、文件名（留空自动生成）、markdown 输入框；点「编译预览」用浏览器端编译（与 `/md-demo` 同一套 Worker + import map）在下方渲染。
-- 保存 → `POST /api/works` 或 `PUT /api/works/:id`；删除 → `DELETE /api/works/:id`，都要求管理员登录。
+- **概览 + Tab 编辑**：概览与每个 tab 各有 markdown 输入框，点「编译预览」用浏览器端编译（与 `/md-demo` 同一套 Worker + import map）在下方渲染；tab 只填标题与正文，标题写进 frontmatter。
+- 保存 → `POST /api/works` 或 `PUT /api/works/:id`（写 `works/items/<id>.md` 并增量 upsert `index.json`）；删除 → `DELETE /api/works/:id`，都要求管理员登录。
 - 首页「添加作品」按钮在登录后可点，直接进入该页。
-- 注意：这里直接写 OSS；本地 `server/works/**` 不会变。若之后再跑 `pnpm upload:works --apply`，会以本地文件为准覆盖 OSS。
+- 注意：这里直接写 OSS；本地 `server/works/**` 不会变。若之后再跑 `pnpm works:index && pnpm upload:works --apply`，会以本地 md 为准覆盖 OSS。
 
 ## 管理端登录（GitHub OAuth）
 
@@ -236,7 +265,7 @@ works/<id>/tabs/<file>.md # 正文
 - **只放行配置里的账号**：`NUXT_ADMIN_GITHUB_IDS`（逗号分隔的 GitHub 数字 ID），代码里不写死账号；未配置时登录接口返回 503，非白名单账号返回 403（错误信息里会带 login 与 ID）。
 - **会话**：h3 `useSession` 签名 cookie（`cw_admin_session`，httpOnly / SameSite=Lax / 8 小时），`/api/auth/session` 给前端读登录态，`POST /api/auth/logout` 退出。
 - **回调**：`GET /api/auth/github/callback`（state 校验 → code 换 token → `/user` 校验 id → 302 回首页）。
-- **首页按钮**：原「看看接口」换成「添加作品」，未登录时 `disabled`，登录后可点（功能尚未实现）。
+- **首页按钮**：「添加作品」，未登录时 `disabled`，登录后进入 `/admin/works`。
 
 需要的环境变量（生产必须配置，否则登录接口返回 503）：
 
