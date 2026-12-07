@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -5,17 +6,21 @@ import {
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3'
-import { assertConfig, readConfig, worksPrefix } from './config'
+import { assertConfig, resolveConfig, worksPrefix } from './config'
 import type { CliConfig, WorkItem } from './types'
 
+export function md5(body: string | Buffer): string {
+  return createHash('md5').update(body).digest('hex')
+}
+
 export class WorksStorage {
-  private readonly config: CliConfig
-  private readonly base: string
+  readonly config: CliConfig
+  readonly base: string
   private readonly dryRun: boolean
   private client?: S3Client
 
   constructor(dryRun = false) {
-    this.config = readConfig()
+    this.config = resolveConfig()
     this.base = worksPrefix(this.config)
     this.dryRun = dryRun
   }
@@ -38,12 +43,15 @@ export class WorksStorage {
     return `${this.base}/index.json`
   }
 
-  itemKey(id: string): string {
-    return `${this.base}/items/${id}.md`
+  keyFor(name: string): string {
+    return `${this.base}/${name.replace(/^\/+/, '')}`
   }
 
-  itemsPrefix(): string {
-    return `${this.base}/items/`
+  /** OSS key → index.json 里的 md 相对路径（去掉配置的 prefix） */
+  publicKey(key: string): string {
+    return this.config.prefix && key.startsWith(`${this.config.prefix}/`)
+      ? key.slice(this.config.prefix.length + 1)
+      : key
   }
 
   async getText(key: string): Promise<string | null> {
@@ -91,8 +99,9 @@ export class WorksStorage {
     console.log(`DELETE ${key}`)
   }
 
-  async listKeys(prefix: string): Promise<string[]> {
-    const keys: string[] = []
+  /** ListObjects：返回 key + ETag，原样反映 OSS 上的内容 */
+  async listObjects(prefix = `${this.base}/`): Promise<{ key: string; etag: string }[]> {
+    const items: { key: string; etag: string }[] = []
     let token: string | undefined
 
     do {
@@ -105,13 +114,18 @@ export class WorksStorage {
       )
 
       for (const item of result.Contents ?? []) {
-        if (item.Key) keys.push(item.Key)
+        if (!item.Key) continue
+        items.push({ key: item.Key, etag: (item.ETag ?? '').replace(/"/g, '') })
       }
 
       token = result.IsTruncated ? result.NextContinuationToken : undefined
     } while (token)
 
-    return keys
+    return items
+  }
+
+  async listMarkdown(prefix = `${this.base}/`): Promise<{ key: string; etag: string }[]> {
+    return (await this.listObjects(prefix)).filter((item) => item.key.endsWith('.md'))
   }
 
   async readIndex(): Promise<WorkItem[]> {

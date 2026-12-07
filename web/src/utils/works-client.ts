@@ -23,16 +23,32 @@ async function getJson<T>(path: string): Promise<T> {
   return (await response.json()) as T
 }
 
-/** 读总表：<base>/works/index.json */
-export async function fetchWorksIndex(): Promise<WorksResponse> {
+let indexPromise: Promise<WorksResponse> | null = null
+
+/** 读总表：<base>/works/index.json（进程内缓存一次） */
+export function fetchWorksIndex(): Promise<WorksResponse> {
+  indexPromise ??= loadIndex()
+  return indexPromise
+}
+
+async function loadIndex(): Promise<WorksResponse> {
   const data = await getJson<WorksResponse>('/works/index.json')
   const items = Array.isArray(data?.items) ? data.items : []
   return { total: items.length, items }
 }
 
-/** 读单个作品 md 原文 */
+/** 按 id 在总表里找条目（md 路径来自 index.json） */
+export async function findWorkItem(id: string): Promise<Work | undefined> {
+  const index = await fetchWorksIndex()
+  return index.items.find((item) => item.id === id) ?? index.items.find((item) => item.md?.endsWith(`/${id}.md`))
+}
+
+/** 读单个作品 md 原文：按 index.json 里的 md 路径取 */
 export async function fetchWorkMarkdown(id: string): Promise<string> {
-  return getText(`/works/items/${ensureId(id)}.md`)
+  ensureId(id)
+  const item = await findWorkItem(id)
+  if (!item?.md) throw new Error(`作品不存在：${id}`)
+  return getText(`/${item.md}`)
 }
 
 function asString(value: unknown, field: string): string {

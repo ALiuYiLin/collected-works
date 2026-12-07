@@ -1,14 +1,16 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { findRepoRoot } from './config'
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { basename, join, relative, sep } from 'node:path'
+import { configPath, maskedConfig, resetConfig, resolveConfig, saveConfig } from './config'
 import {
   assertId,
   assertTabs,
   ensureTrailingNewline,
+  idFromKey,
   splitFrontmatter,
   toItem,
 } from './markdown'
-import { WorksStorage } from './storage'
+import { WorksStorage, md5 } from './storage'
+import type { WorkItem } from './types'
 
 interface ParsedArgs {
   command?: string
@@ -44,167 +46,262 @@ function parseArgs(argv: string[]): ParsedArgs {
   return parsed
 }
 
-function readInput(flags: Record<string, string | true>): string {
-  const file = flags.file
+function readInput(path: string): string {
+  if (path === '-') return readFileSync(0, 'utf8')
+  return readFileSync(path, 'utf8')
+}
 
-  if (typeof file === 'string' && file !== '-') return readFileSync(file, 'utf8')
-  if (file === '-' || flags.stdin === true) return readFileSync(0, 'utf8')
+function walkMarkdown(dir: string): string[] {
+  const out: string[] = []
 
-  throw new Error('需要 --file <path> 或 --stdin')
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) out.push(...walkMarkdown(full))
+    else if (entry.name.endsWith('.md')) out.push(full)
+  }
+
+  return out
+}
+
+function resolveKey(storage: WorksStorage, arg: string): string {
+  const normalized = arg.replace(/^\/+/, '')
+
+  // 已经是带 prefix 的完整 key，或已经相对 works/ 根
+  if (normalized.startsWith(`${storage.base}/`)) return normalized
+  if (storage.config.prefix && normalized.startsWith(`${storage.config.prefix}/`)) return normalized
+  if (normalized.startsWith('works/')) return storage.keyFor(normalized)
+
+  return storage.keyFor(normalized)
+}
+
+async function rebuildIndex(storage: WorksStorage): Promise<WorkItem[]> {
+  const items: WorkItem[] = []
+
+  for (const entry of await storage.listMarkdown()) {
+    const markdown = await storage.getText(entry.key)
+    if (markdown === null) continue
+
+    try {
+      const { frontmatter } = splitFrontmatter(markdown)
+      items.push(toItem(frontmatter, storage.publicKey(entry.key)))
+    } catch (error) {
+      console.warn(`[skip] ${entry.key}: ${(error as Error).message}`)
+    }
+  }
+
+  await storage.writeIndex(items)
+  return items
+}
+
+async function upsertIndex(storage: WorksStorage, item: WorkItem): Promise<void> {
+  const index = await storage.readIndex()
+  await storage.writeIndex([...index.filter((entry) => entry.md !== item.md), item])
 }
 
 function emit(value: unknown, json: boolean): void {
   console.log(json ? JSON.stringify(value, null, 2) : value)
 }
 
+function configCommand(storage: WorksStorage, positional: string[], flags: ParsedArgs['flags'], json: boolean): void {
+  const action = positional[0]
+
+  if (!action || action === 'get') {
+    emit({ path: configPath(), config: maskedConfig(storage.config) }, json)
+    return
+  }
+
+  if (action === 'path') {
+    emit(configPath(), json)
+    return
+  }
+
+  if (action === 'set') {
+    const patch: Record<string, string | boolean> = {}
+    const map: Record<string, string> = {
+      endpoint: 'endpoint',
+      region: 'region',
+      bucket: 'bucket',
+      'access-key-id': 'accessKeyId',
+      'secret-access-key': 'secretAccessKey',
+      prefix: 'prefix',
+      'force-path-style': 'forcePathStyle',
+    }
+
+    for (const [flag, key] of Object.entries(map)) {
+      const value = flags[flag]
+      if (value === undefined) continue
+      patch[key] = flag === 'force-path-style' ? value === true || value === 'true' : String(value)
+    }
+
+    if (!Object.keys(patch).length) throw new Error('works config set 需要至少一个参数，如 --endpoint')
+    const file = saveConfig(patch as never)
+    emit({ ok: true, path: file }, json)
+    return
+  }
+
+  if (action === 'unset') {
+    const file = resetConfig(positional.slice(1))
+    emit({ ok: true, path: file }, json)
+    return
+  }
+
+  throw new Error(`未知的 config 子命令：${action}`)
+}
+
 export async function run(argv: string[]): Promise<void> {
   const { command, positional, flags } = parseArgs(argv)
   const json = flags.json === true
   const dryRun = flags['dry-run'] === true
+
+  if (command === 'config') {
+    configCommand(new WorksStorage(dryRun), positional, flags, json)
+    return
+  }
+
   const storage = new WorksStorage(dryRun)
 
   switch (command) {
     case 'list': {
-      const items = await storage.readIndex()
+      const objects = await storage.listMarkdown()
+
       if (json) {
-        console.log(JSON.stringify({ total: items.length, items }, null, 2))
+        console.log(JSON.stringify({ base: storage.base, objects }, null, 2))
         return
       }
-      for (const item of items) console.log(`${item.id}\t${item.order}\t${item.title}`)
-      console.log(`\n共 ${items.length} 件`)
+
+      for (const item of objects) console.log(item.key)
+      console.log(`\n共 ${objects.length} 个 md（${storage.base}/）`)
       return
     }
 
     case 'get': {
-      const id = positional[0]
-      if (!id) throw new Error('用法：works get <id>')
+      const arg = positional[0]
+      if (!arg) throw new Error('用法：works get <key|文件名>')
 
-      const markdown = await storage.getText(storage.itemKey(assertId(id)))
-      if (markdown === null) throw new Error(`作品不存在：${id}`)
+      const markdown = await storage.getText(resolveKey(storage, arg))
+      if (markdown === null) throw new Error(`不存在：${arg}`)
       process.stdout.write(markdown)
       return
     }
 
     case 'add':
     case 'set': {
-      const isAdd = command === 'add'
-      const markdown = readInput(flags)
+      const file = positional[0] ?? (typeof flags.file === 'string' ? flags.file : undefined)
+      if (!file) throw new Error('用法：works add <file.md>')
+
+      const markdown = readInput(file)
       const { frontmatter, body } = splitFrontmatter(markdown)
-      const id = String(frontmatter.id ?? (isAdd ? flags.id : positional[0]) ?? '').trim()
+      const id = assertId(String(frontmatter.id ?? idFromKey(file)))
+      const key = storage.keyFor(basename(file))
+      const exists = (await storage.getText(key)) !== null
 
-      assertId(id)
+      if (command === 'add' && exists) throw new Error(`已存在：${key}（用 works set）`)
+      if (command === 'set' && !exists) throw new Error(`不存在：${key}（用 works add）`)
+
       assertTabs(frontmatter, body)
-
-      const index = await storage.readIndex()
-      const exists = index.some((item) => item.id === id)
-
-      if (isAdd && exists) throw new Error(`作品已存在：${id}（要用 works set）`)
-      if (!isAdd && !exists) throw new Error(`作品不存在：${id}（要用 works add）`)
-
-      const item = toItem({ ...frontmatter, id }, id)
-      await storage.putText(storage.itemKey(id), ensureTrailingNewline(markdown))
-      await storage.writeIndex(
-        isAdd ? [...index, item] : index.map((entry) => (entry.id === id ? item : entry)),
-      )
-
-      emit({ ok: true, id, action: isAdd ? 'add' : 'set' }, json)
+      await storage.putText(key, ensureTrailingNewline(markdown))
+      await upsertIndex(storage, toItem({ ...frontmatter, id }, storage.publicKey(key)))
+      emit({ ok: true, id, md: key, action: command }, json)
       return
     }
 
     case 'rm': {
-      const id = positional[0]
-      if (!id) throw new Error('用法：works rm <id>')
+      const arg = positional[0]
+      if (!arg) throw new Error('用法：works rm <key|文件名> --force')
 
-      const index = await storage.readIndex()
-      if (!index.some((item) => item.id === id)) throw new Error(`作品不存在：${id}`)
-
+      const key = resolveKey(storage, arg)
       if (flags.force !== true) {
-        console.log(`将删除 ${id}（md + 总表条目）。确认请加 --force`)
+        console.log(`将删除 ${key}。确认请加 --force`)
         return
       }
 
-      await storage.writeIndex(index.filter((item) => item.id !== id))
-      await storage.deleteKey(storage.itemKey(assertId(id)))
-      emit({ ok: true, id, action: 'rm' }, json)
+      const index = await storage.readIndex()
+      await storage.writeIndex(index.filter((item) => item.md !== storage.publicKey(key)))
+      await storage.deleteKey(key)
+      emit({ ok: true, md: key, action: 'rm' }, json)
       return
     }
 
     case 'index': {
-      const keys = await storage.listKeys(storage.itemsPrefix())
-      const items = []
-
-      for (const key of keys.filter((key) => key.endsWith('.md'))) {
-        const id = key.slice(key.lastIndexOf('/') + 1, -3)
-        const markdown = await storage.getText(key)
-        if (markdown === null) continue
-        const { frontmatter } = splitFrontmatter(markdown)
-        items.push(toItem(frontmatter, id))
-      }
-
-      await storage.writeIndex(items)
+      const items = await rebuildIndex(storage)
       emit({ ok: true, total: items.length }, json)
       return
     }
 
     case 'pull': {
-      const outDir = typeof flags.out === 'string' ? flags.out : join(findRepoRoot(), 'works')
-      mkdirSync(join(outDir, 'items'), { recursive: true })
+      const outDir = typeof flags.out === 'string' ? flags.out : join(process.cwd(), 'works')
+      const objects = await storage.listMarkdown()
+
+      mkdirSync(outDir, { recursive: true })
+      let files = 0
+
+      for (const entry of objects) {
+        const markdown = await storage.getText(entry.key)
+        if (markdown === null) continue
+        const rel = entry.key.slice(storage.base.length + 1)
+        const target = join(outDir, rel)
+        mkdirSync(join(target, '..'), { recursive: true })
+        writeFileSync(target, markdown)
+        files += 1
+      }
 
       const rawIndex = await storage.getText(storage.indexKey)
       if (rawIndex !== null) writeFileSync(join(outDir, 'index.json'), rawIndex)
-
-      const keys = await storage.listKeys(storage.itemsPrefix())
-      let files = 0
-
-      for (const key of keys.filter((key) => key.endsWith('.md'))) {
-        const markdown = await storage.getText(key)
-        if (markdown === null) continue
-        writeFileSync(join(outDir, 'items', key.slice(key.lastIndexOf('/') + 1)), markdown)
-        files += 1
-      }
 
       emit({ ok: true, dir: outDir, files }, json)
       return
     }
 
+    case 'sync':
     case 'publish': {
-      const fromDir = typeof flags.from === 'string' ? flags.from : join(findRepoRoot(), 'works')
-      const itemsDir = join(fromDir, 'items')
-      if (!existsSync(itemsDir)) throw new Error(`目录不存在：${itemsDir}`)
+      const fromDir = typeof flags.from === 'string' ? flags.from : join(process.cwd(), 'works')
+      const localFiles = walkMarkdown(fromDir)
+      const remote = new Map((await storage.listMarkdown()).map((item) => [item.key, item.etag]))
+      let uploaded = 0
+      let skipped = 0
+      let removed = 0
 
-      const items = []
-      const markdowns: { id: string; markdown: string }[] = []
+      for (const file of localFiles) {
+        const rel = relative(fromDir, file).split(sep).join('/')
+        const key = `${storage.base}/${rel}`
+        const markdown = readFileSync(file, 'utf8')
+        const etag = remote.get(key)
 
-      for (const file of readdirSync(itemsDir).filter((name) => name.endsWith('.md'))) {
-        const id = file.slice(0, -3)
-        const markdown = readFileSync(join(itemsDir, file), 'utf8')
-        const { frontmatter, body } = splitFrontmatter(markdown)
+        if (command === 'sync' && etag && etag === md5(markdown)) {
+          skipped += 1
+          continue
+        }
 
-        assertTabs(frontmatter, body)
-        items.push(toItem({ ...frontmatter, id }, id))
-        markdowns.push({ id, markdown })
+        await storage.putText(key, markdown)
+        remote.delete(key)
+        uploaded += 1
       }
 
-      for (const { id, markdown } of markdowns) {
-        await storage.putText(storage.itemKey(id), markdown)
+      if (command === 'sync' && flags.prune === true) {
+        for (const key of remote.keys()) {
+          await storage.deleteKey(key)
+          removed += 1
+        }
       }
-      await storage.writeIndex(items)
 
-      emit({ ok: true, total: items.length }, json)
+      const items = await rebuildIndex(storage)
+      emit({ ok: true, uploaded, skipped, removed, total: items.length }, json)
       return
     }
 
     default:
       console.log(`作品 CLI（@collected-works/cli）
 
-  works list [--json]
-  works get <id>
-  works add --file <md> [--id <id>]      # 或 --stdin
-  works set <id> --file <md>             # 或 --stdin
-  works rm <id> --force
-  works index
-  works pull [--out <dir>]
-  works publish [--from <dir>]
+  works config [set|get|unset|path]
+  works list [--json]                     # 原样列出 OSS 上的 md key
+  works get <key|文件名>
+  works add <file.md>                     # 上传到 <prefix>/works/<文件名>
+  works set <file.md>
+  works rm <key|文件名> --force
+  works index                             # 扫描远端 md，重建 index.json
+  works pull [--out <dir>]                # 下载 md + index.json（默认 ./works）
+  works sync [--from <dir>] [--prune]     # 只传改动；--prune 删除远端多余 md
+  works publish [--from <dir>]            # 全量上传 + 重建 index
 
 通用：--dry-run  --json
 `)

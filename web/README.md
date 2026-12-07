@@ -17,8 +17,8 @@ Vue 3 + TypeScript + Vite 的**纯前端 SPA**：浏览器直接拉取 OSS（经
 ## 数据
 
 ```
-works/index.json          # 总表：列表页字段
-works/items/<id>.md       # 一个作品一个 md
+works/index.json       # 全局索引：items[].md 指向具体 md（相对数据根）
+works/xxx.md           # 作品 md（平铺或子目录）
 ```
 
 md 的 `frontmatter` 存作品信息；正文里 `::::tabs` 包多个 `:::tab`，每个 tab 的原文会被 tabs 插件放进 `env.tabs`，标题取 `frontmatter.tabs` 对应下标。
@@ -27,7 +27,7 @@ md 的 `frontmatter` 存作品信息；正文里 `::::tabs` 包多个 `:::tab`�
 
 ```
 GET <VITE_WORKS_BASE_URL>/works/index.json      → 列表
-GET <VITE_WORKS_BASE_URL>/works/items/<id>.md   → 详情
+GET <VITE_WORKS_BASE_URL>/<items[].md>          → 详情（按 index 里的 md 路径）
   renderMarkdown(md) → env.frontmatter + env.tabs + html（概览）
   每个 tab 原文再 renderMarkdown() → tab html
 ```

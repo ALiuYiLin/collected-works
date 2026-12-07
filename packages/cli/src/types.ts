@@ -1,4 +1,6 @@
 export interface WorkItem {
+  /** OSS 上的 md key（如 collected-works/works/xxx.md） */
+  md: string
   id: string
   url: string
   title: string
@@ -24,8 +26,4 @@ export interface CliConfig {
   secretAccessKey: string
   prefix: string
   forcePathStyle: boolean
-}
-
-export interface Flags {
-  [key: string]: string | boolean | undefined
 }

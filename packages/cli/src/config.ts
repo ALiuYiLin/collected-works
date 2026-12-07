@@ -1,73 +1,96 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import type { CliConfig } from './types'
 
-const ENV_KEYS = [
-  'NUXT_S3_ENDPOINT',
-  'NUXT_S3_REGION',
-  'NUXT_S3_BUCKET',
-  'NUXT_S3_ACCESS_KEY_ID',
-  'NUXT_S3_SECRET_ACCESS_KEY',
-  'NUXT_S3_PREFIX',
-  'NUXT_S3_FORCE_PATH_STYLE',
-] as const
+const DEFAULTS: CliConfig = {
+  endpoint: 'https://s3.oss-cn-beijing.aliyuncs.com',
+  region: 'cn-beijing',
+  bucket: '',
+  accessKeyId: '',
+  secretAccessKey: '',
+  prefix: 'collected-works',
+  forcePathStyle: false,
+}
 
-/** 向上找 pnpm-workspace.yaml，定位仓库根目录 */
-export function findRepoRoot(start = process.cwd()): string {
-  let current = start
+export function configPath(): string {
+  if (process.env.WORKS_CONFIG) return process.env.WORKS_CONFIG
+  const base = process.env.XDG_CONFIG_HOME || process.env.APPDATA || join(homedir(), '.config')
+  return join(base, 'works', 'config.json')
+}
 
-  while (true) {
-    if (existsSync(join(current, 'pnpm-workspace.yaml'))) return current
-    const parent = dirname(current)
-    if (parent === current) return start
-    current = parent
+export function readConfigFile(): Partial<CliConfig> {
+  const file = configPath()
+  if (!existsSync(file)) return {}
+
+  try {
+    return JSON.parse(readFileSync(file, 'utf8')) as Partial<CliConfig>
+  } catch (error) {
+    throw new Error(`配置文件不是合法 JSON：${file}（${(error as Error).message}）`)
   }
 }
 
-/** 读 web/.env（存在才读，不覆盖已有环境变量） */
-export function loadEnvFile(repoRoot = findRepoRoot()): void {
-  const file = join(repoRoot, 'web', '.env')
-  if (!existsSync(file)) return
+export function saveConfig(patch: Partial<CliConfig>): string {
+  const file = configPath()
+  const next = { ...readConfigFile(), ...patch }
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, `${JSON.stringify(next, null, 2)}\n`, 'utf8')
 
-  for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const match = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/)
-    if (!match) continue
-    const [, key, raw] = match
-    if (!key || process.env[key] !== undefined) continue
-    process.env[key] = (raw ?? '').replace(/^["']|["']$/g, '')
+  try {
+    chmodSync(file, 0o600)
+  } catch {
+    // Windows 上忽略
   }
+
+  return file
 }
 
-function normalizeEndpoint(raw: string): { endpoint: string; region: string } {
-  const trimmed = raw.trim()
-  if (!trimmed) return { endpoint: '', region: '' }
+export function resetConfig(keys: string[]): string {
+  const file = configPath()
+  const current = readConfigFile() as Record<string, unknown>
 
-  const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
-  const url = new URL(withProtocol)
+  if (!keys.length) {
+    writeFileSync(file, '{}\n', 'utf8')
+    return file
+  }
 
-  const ossMatch = url.hostname.match(/^oss-([a-z0-9-]+)\.aliyuncs\.com$/i)
-  if (ossMatch?.[1]) url.hostname = `s3.oss-${ossMatch[1]}.aliyuncs.com`
-
-  const regionMatch = url.hostname.match(/oss-([a-z0-9-]+?)\.aliyuncs\.com$/i)
-  return { endpoint: url.origin, region: regionMatch?.[1] ?? '' }
+  for (const key of keys) delete current[key]
+  writeFileSync(file, `${JSON.stringify(current, null, 2)}\n`, 'utf8')
+  return file
 }
 
-export function readConfig(): CliConfig {
-  loadEnvFile()
+function envValue(...names: string[]): string | undefined {
+  for (const name of names) {
+    const value = process.env[name]
+    if (value !== undefined && value.trim()) return value.trim()
+  }
+  return undefined
+}
 
-  const env = (key: (typeof ENV_KEYS)[number], fallback = ''): string =>
-    (process.env[key] ?? fallback).trim()
-
-  const normalized = normalizeEndpoint(env('NUXT_S3_ENDPOINT'))
+/** 环境变量 > 配置文件 > 默认值 */
+export function resolveConfig(): CliConfig {
+  const file = readConfigFile()
 
   return {
-    endpoint: normalized.endpoint,
-    region: env('NUXT_S3_REGION') || normalized.region || 'auto',
-    bucket: env('NUXT_S3_BUCKET'),
-    accessKeyId: env('NUXT_S3_ACCESS_KEY_ID'),
-    secretAccessKey: env('NUXT_S3_SECRET_ACCESS_KEY'),
-    prefix: (env('NUXT_S3_PREFIX') || 'collected-works').replace(/^\/+|\/+$/g, ''),
-    forcePathStyle: env('NUXT_S3_FORCE_PATH_STYLE') === 'true',
+    endpoint:
+      envValue('WORKS_ENDPOINT', 'NUXT_S3_ENDPOINT') ?? file.endpoint ?? DEFAULTS.endpoint,
+    region: envValue('WORKS_REGION', 'NUXT_S3_REGION') ?? file.region ?? DEFAULTS.region,
+    bucket: envValue('WORKS_BUCKET', 'NUXT_S3_BUCKET') ?? file.bucket ?? DEFAULTS.bucket,
+    accessKeyId:
+      envValue('WORKS_ACCESS_KEY_ID', 'NUXT_S3_ACCESS_KEY_ID') ??
+      file.accessKeyId ??
+      DEFAULTS.accessKeyId,
+    secretAccessKey:
+      envValue('WORKS_SECRET_ACCESS_KEY', 'NUXT_S3_SECRET_ACCESS_KEY') ??
+      file.secretAccessKey ??
+      DEFAULTS.secretAccessKey,
+    prefix: (envValue('WORKS_PREFIX', 'NUXT_S3_PREFIX') ?? file.prefix ?? DEFAULTS.prefix).replace(
+      /^\/+|\/+$/g,
+      '',
+    ),
+    forcePathStyle:
+      (envValue('WORKS_FORCE_PATH_STYLE', 'NUXT_S3_FORCE_PATH_STYLE') ??
+        String(file.forcePathStyle ?? DEFAULTS.forcePathStyle)) === 'true',
   }
 }
 
@@ -82,10 +105,24 @@ export function assertConfig(config: CliConfig): void {
     .map(([key]) => key)
 
   if (missing.length) {
-    throw new Error(`缺少 S3 配置：${missing.join(', ')}（在 web/.env 里配置 NUXT_S3_*）`)
+    throw new Error(
+      `缺少 S3 配置：${missing.join(', ')}（先运行 works config set --endpoint ... --bucket ... --access-key-id ... --secret-access-key ...）`,
+    )
   }
 }
 
 export function worksPrefix(config: CliConfig): string {
   return config.prefix ? `${config.prefix}/works` : 'works'
+}
+
+export function maskedConfig(config: CliConfig): Record<string, string> {
+  return {
+    endpoint: config.endpoint,
+    region: config.region,
+    bucket: config.bucket,
+    accessKeyId: config.accessKeyId ? `${config.accessKeyId.slice(0, 4)}***` : '',
+    secretAccessKey: config.secretAccessKey ? '***' : '',
+    prefix: config.prefix,
+    forcePathStyle: String(config.forcePathStyle),
+  }
 }

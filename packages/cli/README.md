@@ -1,19 +1,68 @@
 # @collected-works/cli
 
-作品数据 CLI：直接读写 OSS 上的 `works/index.json` 与 `works/items/*.md`。
+作品 CLI：把 md 上传到 OSS，并维护一份全局 `works/index.json`（列表数据）。**没有项目概念、没有 profile、没有按命令的项目参数**。
+
+## 配置（一次）
 
 ```bash
-pnpm works list [--json]
-pnpm works get <id>
-pnpm works add --file draft.md [--id <id>]   # 或 --stdin
-pnpm works set <id> --file draft.md
-pnpm works rm <id> --force
-pnpm works index
-pnpm works pull [--out <dir>]
-pnpm works publish [--from <dir>]
+works config set \
+  --endpoint https://s3.oss-cn-beijing.aliyuncs.com \
+  --region cn-beijing \
+  --bucket my-bucket \
+  --access-key-id xxx \
+  --secret-access-key xxx \
+  --prefix collected-works
+
+works config            # 查看当前配置（secret 打码）与配置文件路径
+works config path       # 配置文件位置（默认 ~/.config/works/config.json，Windows 在 %APPDATA%）
+works config unset      # 清空
 ```
 
-- 需要 `web/.env` 里的 `NUXT_S3_*`（私有 bucket）；CLI 启动时会自动读取。
-- 通用参数：`--dry-run`、`--json`。
-- 构建：`pnpm -C packages/cli build`（Rollup + `@rollup/plugin-typescript`，输出 `dist/index.js`）。
-- 类型检查：`pnpm -C packages/cli typecheck`。
+优先级：环境变量（`WORKS_*`，兼容旧的 `NUXT_S3_*`）> 配置文件 > 默认值。配置文件写入后权限 0600。
+
+## 存储约定
+
+```
+<prefix>/works/
+├─ index.json          # 唯一索引：items[].md 指向下面的 md
+├─ xxx.md              # 平铺，或任意子目录
+└─ sub/zzz.md
+```
+
+- md 上传到 `<prefix>/works/<文件名>`。
+- `works/index.json` 里每条记录 `md`（相对数据根，如 `works/xxx.md`）和列表字段，由 CLI 生成/更新。
+- 没有每个项目自己的 index.json。
+
+## 命令
+
+```bash
+works list [--json]                 # 原样列出 OSS 上 <prefix>/works/ 下的 md key
+works get <key|文件名>               # 打印 md
+works add <file.md>                 # 上传 + upsert index（已存在会拒绝）
+works set <file.md>                 # 覆盖已存在的 md + upsert index
+works rm <key|文件名> --force        # 删 md + 删 index 条目
+works index                         # 扫描远端所有 md，重建 index.json
+works pull [--out <dir>]            # 下载 md + index.json（默认 ./works）
+works sync [--from <dir>] [--prune] # 对比 ETag，只传改动；--prune 删除远端多余 md
+works publish [--from <dir>]        # 全量上传 + 重建 index
+```
+
+通用参数：`--dry-run`、`--json`。
+
+## 校验
+
+`add/set/publish/sync` 会检查：
+
+- `frontmatter.title / summary / category` 必填
+- `frontmatter.tabs` 数量与正文 `:::tab` 数量一致
+
+缺 frontmatter 的 md 在 `index` 时会被跳过并打印 `[skip]`。
+
+## 开发
+
+```bash
+pnpm -C packages/cli build       # Rollup → dist/index.js（bin: works）
+pnpm -C packages/cli typecheck
+```
+
+在仓库根用 `pnpm works ...`（会先构建再运行）。

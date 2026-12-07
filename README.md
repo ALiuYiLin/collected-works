@@ -7,8 +7,8 @@
 ```
 collected-works/
 ├─ works/                    # 内容（md 的本地副本，git 管理）
-│  ├─ index.json             # 总表（列表页字段）
-│  └─ items/<id>.md          # 每个作品一个 md：frontmatter + 概览 + ::::tabs
+│  ├─ index.json             # 全局索引（列表字段 + 每个 md 的路径）
+│  └─ items/<id>.md          # 作品 md：frontmatter + 概览 + ::::tabs（平铺或子目录都行）
 ├─ web/                      # Vue 3 + Vite SPA
 │  ├─ index.html
 │  ├─ vite.config.ts
@@ -64,13 +64,13 @@ pnpm works list                 # 列作品
 pnpm works get <id>             # 打印 md
 pnpm works add --file draft.md  # 新增
 pnpm works set <id> --file draft.md
-pnpm works rm <id> --force
+pnpm works rm <文件名> --force
 pnpm works index                # 扫描远端 md 重建 index.json
 pnpm works pull                 # 把远端数据拉到 works/
 pnpm works publish              # 把 works/ 全量传回 OSS
 ```
 
-CLI 在 `packages/cli`（TypeScript，Rollup 打包成 `dist/index.js`，bin 名为 `works`）；读写的是 OSS 上的 `works/index.json` 与 `works/items/*.md`，凭证在本机 `web/.env` 的 `NUXT_S3_*` 里，不进浏览器。要单独构建：`pnpm works:build`。
+CLI 在 `packages/cli`（TypeScript + Rollup，bin：`works`）。先 `works config set` 一次（endpoint/bucket/keys/prefix），之后 `works add xxx.md` 直接上传到 `<prefix>/works/xxx.md` 并更新全局 `works/index.json`；没有项目参数、没有 profile。凭证只在本机配置文件里，不进浏览器。要单独构建：`pnpm works:build`。
 
 ## 部署
 

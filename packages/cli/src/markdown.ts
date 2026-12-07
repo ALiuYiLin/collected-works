@@ -8,6 +8,12 @@ export function assertId(id: string): string {
   return id
 }
 
+/** 从 OSS key 取文件名（不含 .md） */
+export function idFromKey(key: string): string {
+  const name = key.slice(key.lastIndexOf('/') + 1)
+  return name.replace(/\.md$/i, '')
+}
+
 export function splitFrontmatter(markdown: string): {
   frontmatter: Record<string, unknown>
   body: string
@@ -25,11 +31,12 @@ function requiredString(frontmatter: Record<string, unknown>, field: string): st
   return value.trim()
 }
 
-export function toItem(frontmatter: Record<string, unknown>, fallbackId: string): WorkItem {
-  const id = String(frontmatter.id ?? fallbackId)
+export function toItem(frontmatter: Record<string, unknown>, mdKey: string): WorkItem {
+  const id = String(frontmatter.id ?? idFromKey(mdKey))
   const order = typeof frontmatter.order === 'number' ? frontmatter.order : 999
 
   return {
+    md: mdKey,
     id,
     url: String(frontmatter.url ?? `/works/${id}`),
     title: requiredString(frontmatter, 'title'),
