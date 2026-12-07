@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BrandMark } from '@collected-works/mdit-remote'
+import BrandMark from '~/components/BrandMark.vue'
 import { computed } from 'vue'
 import type { FooterTextLink, LinkItem } from '~/utils/site'
 

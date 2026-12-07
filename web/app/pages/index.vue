@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ProductCard } from '@collected-works/mdit-remote'
+import ProductCard from '~/components/ProductCard.vue'
 import { computed } from 'vue'
 import { NuxtLink } from '#components'
 import type { WorksResponse } from '#shared/types/work'

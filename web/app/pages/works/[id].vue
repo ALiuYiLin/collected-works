@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { PlatformBadges, VWTabs } from '@collected-works/mdit-remote'
+import PlatformBadges from '~/components/PlatformBadges.vue'
+import VWTabs from '~/components/VWTabs.vue'
 import { computed } from 'vue'
 import type { WorkDetailPayload } from '#shared/types/work'
 import { socialSvgs } from '~/utils/social-icons'

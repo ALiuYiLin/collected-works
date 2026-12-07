@@ -19,7 +19,7 @@
 | `resolvePlatforms` | 函数 | 平台别名 → 图标徽章（`/platforms/*.svg`） |
 | `remoteInfo` | 常量 | `{ name, version, exports }`，宿主可自检 |
 
-产物只有 JS，没有 `style.css`：`RemoteBadge` / `RemoteCounter` / `BrandMark` 用内联样式，其余组件沿用站点的 `.vw-*` 主题类。
+产物只有 JS，没有独立 `style.css`：`RemoteBadge` / `RemoteCounter` 用内联样式；其余组件依赖 `.vw-*` 主题类，远程包会把这套样式作为字符串内联进 bundle，并在首次 import 时注入 `<style data-mdit-remote-styles>`，因此 md 岛屿不需要宿主额外加载 CSS。
 
 > `CoverArt` / `ProductCard` / `VWTabs` / `PlatformBadges` 依赖宿主提供主题 CSS 与 `/platforms/*.svg`（本仓库的 `web/app/assets/css/vibework.css` 与 `web/public/platforms/`）。
 

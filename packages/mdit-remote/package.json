@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": true,
   "description": "可远程载入（CDN + import map）的 Vue 组件与工具函数",
   "exports": {
     ".": {

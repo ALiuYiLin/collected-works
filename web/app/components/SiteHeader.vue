@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BrandMark } from '@collected-works/mdit-remote'
+import BrandMark from '~/components/BrandMark.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { SocialLink } from '~/utils/site'
 

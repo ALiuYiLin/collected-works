@@ -20,6 +20,8 @@
  * 注意：`CoverArt` / `ProductCard` / `VWTabs` 沿用站点的 `.vw-*` 主题类，
  * 宿主需要提供对应主题 CSS（本仓库的 `web/app/assets/css/vibework.css`）。
  */
+import './styles'
+
 export { default as CoverArt } from './components/CoverArt.vue'
 export { default as BrandMark } from './components/BrandMark.vue'
 export { default as PlatformBadges } from './components/PlatformBadges.vue'
