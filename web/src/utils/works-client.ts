@@ -4,7 +4,9 @@ import type { Work, WorkDetailPayload, WorksResponse, WorkTab } from '@/types/wo
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/i
 const ACCENTS = ['mint', 'amber', 'sea', 'lilac', 'clay', 'ink'] as const
 
-const baseUrl = (import.meta.env.VITE_WORKS_BASE_URL ?? '').replace(/\/+$/, '')
+const baseUrl = import.meta.env.DEV
+  ? ''
+  : (import.meta.env.VITE_WORKS_BASE_URL ?? '').replace(/\/+$/, '')
 
 function ensureId(id: string): string {
   if (!ID_RE.test(id)) throw new Error(`非法作品 id：${id}`)

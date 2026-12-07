@@ -86,7 +86,9 @@ export function mergeSiteConfig(raw: Partial<SiteConfig>): SiteConfig {
 
 /** 从数据源根读取 site.json（失败时回退到内联配置） */
 export async function loadSiteConfig(): Promise<SiteConfig> {
-  const base = (import.meta.env.VITE_WORKS_BASE_URL ?? '').replace(/\/+$/, '')
+  const base = import.meta.env.DEV
+    ? ''
+    : (import.meta.env.VITE_WORKS_BASE_URL ?? '').replace(/\/+$/, '')
 
   try {
     const response = await fetch(`${base}/site.json`, { cache: 'no-store' })

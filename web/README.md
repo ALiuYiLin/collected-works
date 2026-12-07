@@ -45,7 +45,7 @@ pnpm lint
 pnpm typecheck
 ```
 
-开发服务器内置了 works 中间件：不配 `VITE_WORKS_BASE_URL` 时会直接读仓库根的 `works/`，方便离线开发。
+开发服务器内置数据中间件：配了绝对 `VITE_WORKS_BASE_URL` 时会把 `/site.json`、`/works/index.json`、`/works/*.md` 转发到远端（避免本地跨域）；不配则直接读仓库根的 `site.json` 与 `works/`。前端路由（如 `/works/:id`）不会被拦截。
 
 ## 环境变量
 

@@ -80,7 +80,7 @@ CLI 在 `packages/cli`（TypeScript + Rollup，bin：`works`）。先 `works con
 
 1. `pnpm build` → 把 `web/dist` 部署到 ESA/静态托管。
 2. OSS 私有 bucket 通过 ESA 回源，浏览器侧相当于公开读。
-3. 前端用 `VITE_WORKS_BASE_URL` 指向 ESA 域名（构建时写入；留空则同源）。
+3. 前端用 `VITE_WORKS_BASE_URL` 指向数据根（如 `https://pro.10coding.com/collected-works`，下面放 `site.json` 与 `works/`），构建时写入。
 
 静态托管的 SPA 需要把未知路径回退到 `index.html`，否则刷新 `/works/<id>` 会 404。
 

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import vue from '@vitejs/plugin-vue'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { importMapJson } from './src/utils/remote-manifest'
 
 /** 把远程模块的 import map 注入 index.html（md 岛屿用） */
@@ -16,41 +16,49 @@ function importmapPlugin(): Plugin {
 }
 
 /**
- * 开发时直接托管仓库根的 works/ 目录：
- * 不配 VITE_WORKS_BASE_URL 也能在本地读到 /works/index.json 与 /works/items/*.md
+ * 开发时的数据层：
+ * - 配了 VITE_WORKS_BASE_URL（绝对地址）→ 代理 /site.json、/works/index.json、/works/*.md 到远端
+ * - 没配 → 直接读仓库根的 site.json 与 works/
+ * 只处理数据路径，不会拦截 /works/:id 这类前端路由。
  */
-function localWorksPlugin(): Plugin {
+function dataDevPlugin(remoteBase: string): Plugin {
   const worksRoot = fileURLToPath(new URL('../works', import.meta.url))
-  const repoRoot = fileURLToPath(new URL('..', import.meta.url))
-  const siteFile = join(repoRoot, 'site.json')
+  const siteFile = fileURLToPath(new URL('../site.json', import.meta.url))
   const types: Record<string, string> = {
     '.json': 'application/json; charset=utf-8',
     '.md': 'text/markdown; charset=utf-8',
   }
 
+  const isDataPath = (pathname: string) =>
+    pathname === '/site.json' ||
+    pathname === '/works/index.json' ||
+    (pathname.startsWith('/works/') && pathname.endsWith('.md'))
+
   return {
-    name: 'works-local-dev',
+    name: 'works-data-dev',
     configureServer(server) {
-      // 开发时 /site.json 直接读仓库根（生产由 ESA/OSS 提供）
       server.middlewares.use((req, res, next) => {
         const pathname = decodeURIComponent((req.url ?? '/').split('?')[0] ?? '/')
-        if (pathname !== '/site.json') return next()
+        if (!isDataPath(pathname)) return next()
 
-        readFile(siteFile)
-          .then((body) => {
-            res.setHeader('content-type', 'application/json; charset=utf-8')
-            res.setHeader('cache-control', 'no-store')
-            res.end(body)
-          })
-          .catch(() => next())
-      })
+        if (remoteBase) {
+          fetch(`${remoteBase}${pathname}`)
+            .then(async (upstream) => {
+              if (!upstream.ok) {
+                res.statusCode = upstream.status
+                res.end(`upstream ${upstream.status}`)
+                return
+              }
+              res.setHeader('content-type', types[extname(pathname)] ?? 'text/plain; charset=utf-8')
+              res.setHeader('cache-control', 'no-store')
+              res.end(Buffer.from(await upstream.arrayBuffer()))
+            })
+            .catch(() => next())
+          return
+        }
 
-      server.middlewares.use('/works', (req, res, next) => {
-        const pathname = decodeURIComponent((req.url ?? '/').split('?')[0] ?? '/')
-        if (!pathname.endsWith('.json') && !pathname.endsWith('.md')) return next()
-
-        const file = normalize(join(worksRoot, pathname))
-        if (!file.startsWith(worksRoot)) return next()
+        const file = pathname === '/site.json' ? siteFile : normalize(join(worksRoot, pathname.replace(/^\/works\/?/, '')))
+        if (!file.startsWith(pathname === '/site.json' ? siteFile : worksRoot)) return next()
 
         readFile(file)
           .then((body) => {
@@ -64,15 +72,20 @@ function localWorksPlugin(): Plugin {
   }
 }
 
-export default defineConfig({
-  plugins: [vue(), importmapPlugin(), localWorksPlugin()],
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  const remoteBase = (env.VITE_WORKS_BASE_URL ?? '').replace(/\/+$/, '')
+
+  return {
+    plugins: [vue(), importmapPlugin(), dataDevPlugin(remoteBase)],
+    resolve: {
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+      },
     },
-  },
-  server: {
-    port: 3100,
-    fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] },
-  },
+    server: {
+      port: 3100,
+      fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] },
+    },
+  }
 })
