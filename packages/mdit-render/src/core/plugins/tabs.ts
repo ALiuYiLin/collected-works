@@ -3,7 +3,6 @@ import type { MarkdownEnv } from '../types'
 
 interface TabsEnv extends MarkdownEnv {
   tabs?: string[]
-  tabsHtml?: string[]
 }
 
 const TABS_OPEN = /^(:{4,})\s*tabs\s*$/
@@ -83,10 +82,6 @@ export function tabsPlugin(md: MarkdownIt) {
 
     const env = state.env as TabsEnv
     env.tabs = [...(env.tabs ?? []), ...rawTabs]
-
-    // 用同一套 markdown 配置把每个 tab 渲染成 html（去掉 tabs 字段避免嵌套污染）
-    const childEnv: TabsEnv = { ...env, tabs: undefined, tabsHtml: undefined }
-    env.tabsHtml = [...(env.tabsHtml ?? []), ...rawTabs.map((raw) => md.render(raw, childEnv))]
 
     const token = state.push('html_block', '', 0)
     token.content = ''

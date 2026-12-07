@@ -66,8 +66,6 @@ export interface MarkdownEnv {
   sfcBlocks?: SfcBlocks
   /** `::::tabs` 里各 `:::tab` 的 markdown 原文 */
   tabs?: string[]
-  /** 上述原文渲染后的 html */
-  tabsHtml?: string[]
 }
 
 /** 渲染结果：html + 从 markdown 中提取到的元信息。 */
