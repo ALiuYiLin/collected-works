@@ -6,8 +6,7 @@
     { "text": "全部作品", "link": "/works" }
   ],
   "socialLinks": [
-    { "icon": "github", "link": "https://github.com/ATQQ/vibe-works", "ariaLabel": "GitHub" },
-    { "icon": "x", "link": "https://x.com", "ariaLabel": "X" }
+    { "icon": "github", "link": "https://github.com/ALiuYiLin", "ariaLabel": "GitHub" }
   ],
   "footerNote": "作品展示与介绍。数据来自对象存储上的 markdown。",
   "footerColumns": [
