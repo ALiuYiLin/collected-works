@@ -148,8 +148,9 @@ function configCommand(storage: WorksStorage, positional: string[], flags: Parse
     if (!Object.keys(patch).length) {
       if (!fileArg) throw new Error('works config set 需要至少一个参数，如 --endpoint，或指定配置文件：works config set config.env')
 
-      if (!existsSync(configPath())) initConfig()
-      emit({ ok: true, path: configPath() }, json)
+      const existed = existsSync(configPath())
+      if (!existed) initConfig()
+      emit({ ok: true, path: configPath(), created: !existed }, json)
       return
     }
     const file = saveConfig(patch as never)

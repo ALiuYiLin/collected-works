@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import type { CliConfig } from './types'
@@ -135,6 +135,15 @@ function renderConfigFile(values: Partial<CliConfig>): string {
   return `${lines.join('\n').trimEnd()}\n`
 }
 
+function backup(file: string): void {
+  if (!existsSync(file)) return
+  try {
+    copyFileSync(file, `${file}.bak`)
+  } catch {
+    // 备份失败不阻断写入
+  }
+}
+
 export function initConfig(overwrite = false): string {
   const file = configPath()
 
@@ -142,6 +151,7 @@ export function initConfig(overwrite = false): string {
     throw new Error(`配置已存在：${file}（要覆盖请加 --force）`)
   }
 
+  if (overwrite) backup(file)
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, renderConfigFile({}), 'utf8')
   try {
@@ -157,6 +167,7 @@ export function saveConfig(patch: Partial<CliConfig>): string {
   const file = configPath()
   const next = { ...readConfigFile(), ...patch }
 
+  backup(file)
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, renderConfigFile(next), 'utf8')
   try {
@@ -173,6 +184,7 @@ export function resetConfig(keys: string[]): string {
   const current = { ...readConfigFile() } as Record<string, unknown>
 
   for (const key of keys) delete current[key]
+  backup(file)
   writeFileSync(file, renderConfigFile(current as Partial<CliConfig>), 'utf8')
   return file
 }
