@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { basename, join, relative, sep } from 'node:path'
-import { configPath, maskedConfig, resetConfig, resolveConfig, saveConfig } from './config'
+import { basename, join, relative, resolve, sep } from 'node:path'
+import { configPath, initConfig, maskedConfig, resetConfig, saveConfig } from './config'
 import {
   assertId,
   assertTabs,
@@ -104,6 +104,12 @@ function emit(value: unknown, json: boolean): void {
 
 function configCommand(storage: WorksStorage, positional: string[], flags: ParsedArgs['flags'], json: boolean): void {
   const action = positional[0]
+  const fileArg = positional[1]
+
+  // works config set config.env —— 允许显式指定配置文件
+  if (fileArg && (fileArg.endsWith('.env') || fileArg.includes('/') || fileArg.includes('\\'))) {
+    process.env.WORKS_CONFIG = resolve(fileArg)
+  }
 
   if (!action || action === 'get') {
     emit({ path: configPath(), config: maskedConfig(storage.config) }, json)
@@ -115,8 +121,14 @@ function configCommand(storage: WorksStorage, positional: string[], flags: Parse
     return
   }
 
+  if (action === 'init') {
+    const file = initConfig(flags.force === true)
+    emit({ ok: true, path: file }, json)
+    return
+  }
+
   if (action === 'set') {
-    const patch: Record<string, string | boolean> = {}
+    const patch: Partial<Record<string, string | boolean>> = {}
     const map: Record<string, string> = {
       endpoint: 'endpoint',
       region: 'region',
@@ -140,7 +152,7 @@ function configCommand(storage: WorksStorage, positional: string[], flags: Parse
   }
 
   if (action === 'unset') {
-    const file = resetConfig(positional.slice(1))
+    const file = resetConfig(positional.slice(1).filter((item) => !item.endsWith('.env')))
     emit({ ok: true, path: file }, json)
     return
   }
@@ -332,7 +344,7 @@ export async function run(argv: string[]): Promise<void> {
     default:
       console.log(`作品 CLI（@collected-works/cli）
 
-  works config [set|get|unset|path]
+  works config [init|set|get|unset|path]
   works list [--json]                     # 原样列出 OSS 上的 md key
   works get <key|文件名>
   works add <file.md>                     # 上传到 <prefix>/works/<文件名>

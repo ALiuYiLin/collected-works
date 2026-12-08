@@ -5,6 +5,7 @@
 ## 配置（一次）
 
 ```bash
+works config init                 # 生成 config.env（dotenv 格式，带注释与示例）
 works config set \
   --endpoint https://s3.oss-cn-beijing.aliyuncs.com \
   --region cn-beijing \
@@ -13,12 +14,25 @@ works config set \
   --secret-access-key xxx \
   --prefix collected-works
 
-works config            # 查看当前配置（secret 打码）与配置文件路径
-works config path       # 配置文件位置（默认 ~/.config/works/config.json，Windows 在 %APPDATA%）
-works config unset      # 清空
+works config                      # 查看当前配置（secret 打码）与配置文件路径
+works config path                 # 配置文件位置（默认 ~/.config/works/config.env，Windows 在 %APPDATA%\works\config.env）
+works config init --force         # 覆盖重建
+works config set config.env ...   # 指定配置文件（等价于设置 WORKS_CONFIG）
+works config unset                # 清空配置项
 ```
 
-优先级：环境变量（`WORKS_*`，兼容旧 `NUXT_S3_*`，可从仓库根 `.env` 读取）> 配置文件 > 默认值。配置文件写入后权限 0600。
+配置文件是 dotenv 格式，可直接编辑：
+
+```bash
+WORKS_ENDPOINT=https://s3.oss-cn-beijing.aliyuncs.com
+WORKS_REGION=cn-beijing
+WORKS_BUCKET=my-bucket
+WORKS_ACCESS_KEY_ID=xxx
+WORKS_SECRET_ACCESS_KEY=xxx
+WORKS_PREFIX=collected-works
+```
+
+优先级：环境变量（`WORKS_*`，兼容 `NUXT_S3_*`）> config.env > 默认值。配置文件写入后权限 0600。
 
 ## 存储约定
 

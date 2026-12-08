@@ -1,7 +1,9 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, isAbsolute, join, resolve } from 'node:path'
 import type { CliConfig } from './types'
+
+type ConfigKey = keyof CliConfig
 
 const DEFAULTS: CliConfig = {
   endpoint: 'https://s3.oss-cn-beijing.aliyuncs.com',
@@ -13,10 +15,67 @@ const DEFAULTS: CliConfig = {
   forcePathStyle: false,
 }
 
+const FILE_KEYS: Record<string, ConfigKey> = {
+  WORKS_ENDPOINT: 'endpoint',
+  WORKS_REGION: 'region',
+  WORKS_BUCKET: 'bucket',
+  WORKS_ACCESS_KEY_ID: 'accessKeyId',
+  WORKS_SECRET_ACCESS_KEY: 'secretAccessKey',
+  WORKS_PREFIX: 'prefix',
+  WORKS_FORCE_PATH_STYLE: 'forcePathStyle',
+  // 兼容直接复用 .env
+  NUXT_S3_ENDPOINT: 'endpoint',
+  NUXT_S3_REGION: 'region',
+  NUXT_S3_BUCKET: 'bucket',
+  NUXT_S3_ACCESS_KEY_ID: 'accessKeyId',
+  NUXT_S3_SECRET_ACCESS_KEY: 'secretAccessKey',
+  NUXT_S3_PREFIX: 'prefix',
+  NUXT_S3_FORCE_PATH_STYLE: 'forcePathStyle',
+}
+
+const KEY_LABELS: Record<ConfigKey, string> = {
+  endpoint: 'S3 兼容 Endpoint（阿里云 OSS 用 https://s3.oss-<region>.aliyuncs.com）',
+  region: '区域，例如 cn-beijing',
+  bucket: 'Bucket 名称',
+  accessKeyId: 'AccessKey ID',
+  secretAccessKey: 'AccessKey Secret',
+  prefix: '对象前缀，默认 collected-works',
+  forcePathStyle: '是否 path-style（true/false）',
+}
+
 export function configPath(): string {
-  if (process.env.WORKS_CONFIG) return process.env.WORKS_CONFIG
+  if (process.env.WORKS_CONFIG) {
+    const raw = process.env.WORKS_CONFIG
+    return isAbsolute(raw) ? raw : resolve(raw)
+  }
   const base = process.env.XDG_CONFIG_HOME || process.env.APPDATA || join(homedir(), '.config')
-  return join(base, 'works', 'config.json')
+  return join(base, 'works', 'config.env')
+}
+
+function parseConfigFile(content: string): Partial<CliConfig> {
+  // 兼容旧的 JSON 配置
+  if (content.trimStart().startsWith('{')) {
+    try {
+      return JSON.parse(content) as Partial<CliConfig>
+    } catch {
+      return {}
+    }
+  }
+
+  const config: Record<string, unknown> = {}
+
+  for (const line of content.split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/)
+    if (!match) continue
+    const [, rawKey, rawValue] = match
+    const key = FILE_KEYS[rawKey ?? '']
+    if (!key) continue
+
+    const value = (rawValue ?? '').replace(/^["']|["']$/g, '')
+    config[key] = key === 'forcePathStyle' ? value === 'true' : value
+  }
+
+  return config as Partial<CliConfig>
 }
 
 export function readConfigFile(): Partial<CliConfig> {
@@ -24,22 +83,59 @@ export function readConfigFile(): Partial<CliConfig> {
   if (!existsSync(file)) return {}
 
   try {
-    return JSON.parse(readFileSync(file, 'utf8')) as Partial<CliConfig>
+    return parseConfigFile(readFileSync(file, 'utf8'))
   } catch (error) {
-    throw new Error(`配置文件不是合法 JSON：${file}（${(error as Error).message}）`)
+    throw new Error(`读取配置文件失败：${file}（${(error as Error).message}）`)
   }
+}
+
+function renderConfigFile(values: Partial<CliConfig>): string {
+  const lines = [
+    '# works CLI 配置（dotenv 格式）',
+    '# 生成：works config init',
+    '# 修改：works config set --bucket xxx，或直接编辑本文件',
+    '',
+  ]
+
+  for (const [key, label] of Object.entries(KEY_LABELS)) {
+    const typed = key as ConfigKey
+    const value = values[typed]
+    lines.push(`# ${label}`)
+    lines.push(`${Object.keys(FILE_KEYS).find((fileKey) => FILE_KEYS[fileKey] === typed)}=${value ?? ''}`)
+    lines.push('')
+  }
+
+  return `${lines.join('\n').trimEnd()}\n`
+}
+
+export function initConfig(overwrite = false): string {
+  const file = configPath()
+
+  if (existsSync(file) && !overwrite) {
+    throw new Error(`配置已存在：${file}（要覆盖请加 --force）`)
+  }
+
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, renderConfigFile({}), 'utf8')
+  try {
+    chmodSync(file, 0o600)
+  } catch {
+    // Windows 忽略
+  }
+
+  return file
 }
 
 export function saveConfig(patch: Partial<CliConfig>): string {
   const file = configPath()
   const next = { ...readConfigFile(), ...patch }
-  mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, `${JSON.stringify(next, null, 2)}\n`, 'utf8')
 
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, renderConfigFile(next), 'utf8')
   try {
     chmodSync(file, 0o600)
   } catch {
-    // Windows 上忽略
+    // Windows 忽略
   }
 
   return file
@@ -47,15 +143,10 @@ export function saveConfig(patch: Partial<CliConfig>): string {
 
 export function resetConfig(keys: string[]): string {
   const file = configPath()
-  const current = readConfigFile() as Record<string, unknown>
-
-  if (!keys.length) {
-    writeFileSync(file, '{}\n', 'utf8')
-    return file
-  }
+  const current = { ...readConfigFile() } as Record<string, unknown>
 
   for (const key of keys) delete current[key]
-  writeFileSync(file, `${JSON.stringify(current, null, 2)}\n`, 'utf8')
+  writeFileSync(file, renderConfigFile(current as Partial<CliConfig>), 'utf8')
   return file
 }
 
@@ -106,7 +197,7 @@ export function assertConfig(config: CliConfig): void {
 
   if (missing.length) {
     throw new Error(
-      `缺少 S3 配置：${missing.join(', ')}（先运行 works config set --endpoint ... --bucket ... --access-key-id ... --secret-access-key ...）`,
+      `缺少 S3 配置：${missing.join(', ')}（先运行 works config init，再 works config set --endpoint ... --bucket ... --access-key-id ... --secret-access-key ...）`,
     )
   }
 }
