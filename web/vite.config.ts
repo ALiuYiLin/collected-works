@@ -73,7 +73,8 @@ function dataDevPlugin(remoteBase: string): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '')
+  const repoRoot = fileURLToPath(new URL('..', import.meta.url))
+  const env = loadEnv(mode, repoRoot, '')
   const remoteBase = (env.VITE_WORKS_BASE_URL ?? '').replace(/\/+$/, '')
 
   return {
@@ -83,6 +84,7 @@ export default defineConfig(({ mode }) => {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
     },
+    envDir: repoRoot,
     server: {
       port: 3100,
       fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] },

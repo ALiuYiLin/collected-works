@@ -55,7 +55,7 @@ pnpm typecheck
 VITE_WORKS_BASE_URL=https://works.example.com   # OSS 经 ESA/CDN 的域名；留空=同源
 ```
 
-CLI 用的 `NUXT_S3_*` 也放在同一个 `web/.env`（只有本地/CI 需要，不会进浏览器）。
+CLI 用的 `NUXT_S3_*` 也可以放在仓库根 `.env`（只有本地/CI 需要，不会进浏览器）；更推荐 `works config set`。
 
 ## 备注
 

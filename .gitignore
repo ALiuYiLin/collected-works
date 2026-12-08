@@ -34,3 +34,8 @@ web/public/remote/
 
 # pull 会下载到 works/site.json，源文件在仓库根 site.json
 works/site.json
+
+# 环境变量（.env.example 需要提交）
+.env
+.env.*
+!.env.example

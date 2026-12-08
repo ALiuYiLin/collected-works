@@ -18,7 +18,7 @@ works config path       # 配置文件位置（默认 ~/.config/works/config.jso
 works config unset      # 清空
 ```
 
-优先级：环境变量（`WORKS_*`，兼容旧的 `NUXT_S3_*`）> 配置文件 > 默认值。配置文件写入后权限 0600。
+优先级：环境变量（`WORKS_*`，兼容旧 `NUXT_S3_*`，可从仓库根 `.env` 读取）> 配置文件 > 默认值。配置文件写入后权限 0600。
 
 ## 存储约定
 
