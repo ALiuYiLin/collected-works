@@ -1,5 +1,6 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, isAbsolute, resolve } from 'node:path'
+import { homedir } from 'node:os'
+import { dirname, isAbsolute, join, resolve } from 'node:path'
 import type { CliConfig } from './types'
 
 type ConfigKey = keyof CliConfig
@@ -42,11 +43,38 @@ const KEY_LABELS: Record<ConfigKey, string> = {
   forcePathStyle: '是否 path-style（true/false）',
 }
 
+function pointerFile(): string {
+  const base = process.env.XDG_CONFIG_HOME || process.env.APPDATA || join(homedir(), '.config')
+  return join(base, 'works', 'config-path')
+}
+
+function readPointer(): string | undefined {
+  try {
+    const file = pointerFile()
+    if (!existsSync(file)) return undefined
+    const value = readFileSync(file, 'utf8').trim()
+    return value ? resolve(value) : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** 记住配置文件位置（works config set <file> 用） */
+export function setConfigPath(file: string): string {
+  const absolute = resolve(file)
+  mkdirSync(dirname(pointerFile()), { recursive: true })
+  writeFileSync(pointerFile(), absolute + '\n', 'utf8')
+  return absolute
+}
+
 export function configPath(): string {
   if (process.env.WORKS_CONFIG) {
     const raw = process.env.WORKS_CONFIG
     return isAbsolute(raw) ? raw : resolve(raw)
   }
+  const pointer = readPointer()
+  if (pointer) return pointer
+
   // 默认放在当前工作目录，和项目一起管理
   return resolve('config.env')
 }

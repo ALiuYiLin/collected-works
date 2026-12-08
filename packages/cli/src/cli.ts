@@ -1,6 +1,6 @@
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { basename, join, relative, resolve, sep } from 'node:path'
-import { configPath, initConfig, maskedConfig, resetConfig, saveConfig } from './config'
+import { configPath, initConfig, maskedConfig, resetConfig, saveConfig, setConfigPath } from './config'
 import {
   assertId,
   assertTabs,
@@ -108,7 +108,7 @@ function configCommand(storage: WorksStorage, positional: string[], flags: Parse
 
   // works config set config.env —— 允许显式指定配置文件
   if (fileArg && (fileArg.endsWith('.env') || fileArg.includes('/') || fileArg.includes('\\'))) {
-    process.env.WORKS_CONFIG = resolve(fileArg)
+    process.env.WORKS_CONFIG = setConfigPath(fileArg)
   }
 
   if (!action || action === 'get') {
@@ -145,7 +145,13 @@ function configCommand(storage: WorksStorage, positional: string[], flags: Parse
       patch[key] = flag === 'force-path-style' ? value === true || value === 'true' : String(value)
     }
 
-    if (!Object.keys(patch).length) throw new Error('works config set 需要至少一个参数，如 --endpoint')
+    if (!Object.keys(patch).length) {
+      if (!fileArg) throw new Error('works config set 需要至少一个参数，如 --endpoint，或指定配置文件：works config set config.env')
+
+      if (!existsSync(configPath())) initConfig()
+      emit({ ok: true, path: configPath() }, json)
+      return
+    }
     const file = saveConfig(patch as never)
     emit({ ok: true, path: file }, json)
     return

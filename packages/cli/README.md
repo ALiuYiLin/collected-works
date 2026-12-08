@@ -17,7 +17,8 @@ works config set \
 works config                      # 查看当前配置（secret 打码）与配置文件路径
 works config path                 # 配置文件位置（默认当前目录 ./config.env）
 works config init --force         # 覆盖重建
-works config set config.env ...   # 指定配置文件（等价于设置 WORKS_CONFIG）
+works config set config.env       # 切换/创建配置文件（记住位置）
+works config set config.env --bucket xxx   # 指定文件并写入
 works config unset                # 清空配置项
 ```
 
