@@ -39,3 +39,6 @@ works/site.json
 .env
 .env.*
 !.env.example
+
+# CLI 本地配置（含密钥）
+config.env

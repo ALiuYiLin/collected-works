@@ -15,13 +15,13 @@ works config set \
   --prefix collected-works
 
 works config                      # 查看当前配置（secret 打码）与配置文件路径
-works config path                 # 配置文件位置（默认 ~/.config/works/config.env，Windows 在 %APPDATA%\works\config.env）
+works config path                 # 配置文件位置（默认当前目录 ./config.env）
 works config init --force         # 覆盖重建
 works config set config.env ...   # 指定配置文件（等价于设置 WORKS_CONFIG）
 works config unset                # 清空配置项
 ```
 
-配置文件是 dotenv 格式，可直接编辑：
+配置文件是 dotenv 格式，默认生成在当前目录 `./config.env`（已 gitignore），可直接编辑：
 
 ```bash
 WORKS_ENDPOINT=https://s3.oss-cn-beijing.aliyuncs.com

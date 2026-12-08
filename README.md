@@ -74,7 +74,7 @@ pnpm works site upload site.json # 上传站点配置到 <prefix>/site.json
 
 站点配置 `site.json` 由前端启动时从数据源 `${base}/site.json` 读取（失败回退到构建时内联的本地副本），改完执行 `works site upload` 即可生效。
 
-CLI 在 `packages/cli`（TypeScript + Rollup，bin：`works`）。先 `works config init` 生成 `config.env`，再 `works config set` 填 endpoint/bucket/keys/prefix，之后 `works add xxx.md` 直接上传到 `<prefix>/works/xxx.md` 并更新全局 `works/index.json`；没有项目参数、没有 profile。凭证只在本机配置文件里，不进浏览器。要单独构建：`pnpm works:build`。
+CLI 在 `packages/cli`（TypeScript + Rollup，bin：`works`）。先 `works config init` 在当前目录生成 `config.env`，再 `works config set` 填 endpoint/bucket/keys/prefix，之后 `works add xxx.md` 直接上传到 `<prefix>/works/xxx.md` 并更新全局 `works/index.json`；没有项目参数、没有 profile。凭证只在本机配置文件里，不进浏览器。要单独构建：`pnpm works:build`。
 
 ## 部署
 

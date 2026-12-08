@@ -1,6 +1,5 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
-import { dirname, isAbsolute, join, resolve } from 'node:path'
+import { dirname, isAbsolute, resolve } from 'node:path'
 import type { CliConfig } from './types'
 
 type ConfigKey = keyof CliConfig
@@ -48,8 +47,8 @@ export function configPath(): string {
     const raw = process.env.WORKS_CONFIG
     return isAbsolute(raw) ? raw : resolve(raw)
   }
-  const base = process.env.XDG_CONFIG_HOME || process.env.APPDATA || join(homedir(), '.config')
-  return join(base, 'works', 'config.env')
+  // 默认放在当前工作目录，和项目一起管理
+  return resolve('config.env')
 }
 
 function parseConfigFile(content: string): Partial<CliConfig> {
