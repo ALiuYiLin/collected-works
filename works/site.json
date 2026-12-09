@@ -21,7 +21,7 @@
   ],
   "footerChannelsLabel": "关注我",
   "footerChannels": [
-    { "icon": "wechat", "label": "公众号", "qrContent": "https://example.com/wechat", "qrTitle": "扫码关注" },
+    { "icon": "wechat", "label": "公众号", "qrImage": "https://static.10coding.com/works/assets/wechat-10coding.jpg", "qrTitle": "微信搜「10coding」" },
     { "icon": "bilibili", "label": "Bilibili", "link": "https://space.bilibili.com/284921093" },
     { "icon": "juejin", "label": "掘金", "link": "https://juejin.cn/user/3853119476990520" }
   ],

@@ -51,6 +51,36 @@ export class WorksStorage {
     return this.base ? `${this.base}/site.json` : 'site.json'
   }
 
+  get assetPrefix(): string {
+    return this.base ? `${this.base}/assets/` : 'assets/'
+  }
+
+  assetKey(name: string): string {
+    return `${this.assetPrefix}${name.replace(/^\/+/, '')}`
+  }
+
+  async putObject(key: string, body: Buffer | string, contentType: string): Promise<void> {
+    if (this.dryRun) {
+      console.log(`[dry-run] PUT ${key} (${typeof body === 'string' ? Buffer.byteLength(body) : body.length} bytes)`)
+      return
+    }
+
+    await this.s3().send(
+      new PutObjectCommand({
+        Bucket: this.config.bucket,
+        Key: key,
+        Body: body,
+        ContentType: contentType,
+        CacheControl: 'public, max-age=31536000, immutable',
+      }),
+    )
+    console.log(`PUT ${key}`)
+  }
+
+  async listAssets(): Promise<{ key: string; etag: string }[]> {
+    return this.listObjects(this.assetPrefix)
+  }
+
   keyFor(name: string): string {
     const clean = name.replace(/^\/+/, '')
     return this.base ? `${this.base}/${clean}` : clean
@@ -132,7 +162,10 @@ export class WorksStorage {
   }
 
   async listMarkdown(prefix = `${this.base}/`): Promise<{ key: string; etag: string }[]> {
-    return (await this.listObjects(prefix)).filter((item) => item.key.endsWith('.md'))
+    const assetPrefix = this.assetPrefix
+    return (await this.listObjects(prefix)).filter(
+      (item) => item.key.endsWith('.md') && !item.key.startsWith(assetPrefix),
+    )
   }
 
   async readIndex(): Promise<WorkItem[]> {

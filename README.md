@@ -75,6 +75,7 @@ pnpm works pull                 # 把远端数据拉到 works/
 pnpm works publish              # 把 works/ 全量传回 OSS
 pnpm works check                # 比较本地 works/ 与远程是否一致
 pnpm works site upload site.json # 上传站点配置到 <prefix>/site.json
+pnpm works asset upload logo.png # 上传图片/二维码到 <prefix>/assets/
 ```
 
 站点配置 `site.json` 由前端启动时从数据源 `${base}/site.json` 读取（失败回退到构建时内联的本地副本），改完执行 `works site upload` 即可生效。

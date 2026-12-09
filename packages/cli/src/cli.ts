@@ -1,5 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { basename, join, relative, resolve, sep } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { basename, extname, join, relative, resolve, sep } from 'node:path'
 import { configPath, initConfig, maskedConfig, resetConfig, saveConfig, setConfigPath } from './config'
 import {
   assertId,
@@ -49,6 +49,101 @@ function parseArgs(argv: string[]): ParsedArgs {
 function readInput(path: string): string {
   if (path === '-') return readFileSync(0, 'utf8')
   return readFileSync(path, 'utf8')
+}
+
+const ASSET_MIME: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.pdf': 'application/pdf',
+  '.txt': 'text/plain; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+}
+
+function walkFiles(dir: string): string[] {
+  const out: string[] = []
+
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) out.push(...walkFiles(full))
+    else out.push(full)
+  }
+
+  return out
+}
+
+function assetContentType(file: string): string {
+  return ASSET_MIME[extname(file).toLowerCase()] ?? 'application/octet-stream'
+}
+
+async function assetCommand(storage: WorksStorage, positional: string[], flags: ParsedArgs['flags'], json: boolean): Promise<void> {
+  const action = positional[0]
+
+  if (action === 'list') {
+    const assets = await storage.listAssets()
+    if (json) {
+      console.log(JSON.stringify({ prefix: storage.assetPrefix, assets }, null, 2))
+      return
+    }
+
+    for (const item of assets) console.log(item.key)
+    console.log(`\n共 ${assets.length} 个资源（${storage.assetPrefix}）`)
+    return
+  }
+
+  if (action === 'upload') {
+    const inputs = positional.slice(1)
+    if (!inputs.length) throw new Error('用法：works asset upload <file|dir> [--as name] [--recursive]')
+
+    const entries: { file: string; name: string }[] = []
+
+    for (const input of inputs) {
+      const stat = statSync(input)
+
+      if (stat.isDirectory()) {
+        if (flags.recursive !== true) throw new Error(`目录需要加 --recursive：${input}`)
+        for (const file of walkFiles(input)) {
+          entries.push({ file, name: relative(input, file).split(sep).join('/') })
+        }
+      } else {
+        entries.push({ file: input, name: basename(input) })
+      }
+    }
+
+    if (entries.length === 1 && typeof flags.as === 'string') entries[0]!.name = flags.as
+    if (entries.length > 1 && typeof flags.as === 'string') throw new Error('--as 只能用于单个文件')
+
+    const uploaded: string[] = []
+    for (const entry of entries) {
+      const key = storage.assetKey(entry.name)
+      await storage.putObject(key, readFileSync(entry.file), assetContentType(entry.file))
+      uploaded.push(storage.publicKey(key))
+    }
+
+    emit({ ok: true, uploaded, prefix: storage.assetPrefix }, json)
+    return
+  }
+
+  if (action === 'rm') {
+    const name = positional[1]
+    if (!name) throw new Error('用法：works asset rm <name> --force')
+    if (flags.force !== true) {
+      console.log(`将删除 ${name}。确认请加 --force`)
+      return
+    }
+
+    const key = name.startsWith(storage.assetPrefix) ? name : storage.assetKey(name)
+    await storage.deleteKey(key)
+    emit({ ok: true, key }, json)
+    return
+  }
+
+  throw new Error('用法：works asset upload|list|rm')
 }
 
 function walkMarkdown(dir: string): string[] {
@@ -186,6 +281,8 @@ async function checkCommand(storage: WorksStorage, flags: ParsedArgs['flags'], j
 
   for (const file of localFiles) {
     const rel = relative(fromDir, file).split(sep).join('/')
+    if (rel.startsWith('assets/')) continue
+
     const key = storage.keyFor(rel)
     localKeys.add(key)
 
@@ -334,6 +431,11 @@ export async function run(argv: string[]): Promise<void> {
   }
 
   const storage = new WorksStorage(dryRun)
+
+  if (command === 'asset') {
+    await assetCommand(storage, positional, flags, json)
+    return
+  }
 
   if (command === 'check') {
     await checkCommand(storage, flags, json)
@@ -530,6 +632,9 @@ export async function run(argv: string[]): Promise<void> {
   works sync [--from <dir>] [--prune]     # 只传改动；--prune 删除远端多余 md
   works publish [--from <dir>]            # 全量上传 + 重建 works.json
   works check [--from <dir>] [--json]     # 比较本地 works/ 与远程是否一致
+  works asset upload <file|dir>            # 上传资源到 <prefix>/assets/
+  works asset list                        # 列出 assets/
+  works asset rm <name> --force           # 删除资源
   works site upload [file.json]           # 上传站点配置到 <prefix>/site.json
   works site get [--out file]             # 下载站点配置
 

@@ -41,6 +41,7 @@ WORKS_PREFIX=collected-works
 <prefix>/
 ├─ works.json          # 索引：items[].md 指向同目录 md
 ├─ site.json           # 站点配置
+├─ assets/             # 图片、二维码等静态资源（不参与 check/pull/sync）
 └─ <id>.md             # 作品 md（平铺）
 ```
 
@@ -62,11 +63,32 @@ works check [--json]                # 比较本地 works/ 与远程（不一致�
 works pull [--out <dir>]            # 下载 md + works.json + site.json（默认 ./works）
 works sync [--from <dir>] [--prune] # 对比 ETag，只传改动；--prune 删除远端多余 md
 works publish [--from <dir>]        # 全量上传 + 重建 works.json
+works asset upload <file|dir>       # 上传到 <prefix>/assets/（目录需 --recursive）
+works asset list                    # 列出 assets/
+works asset rm <name> --force       # 删除资源
 works site upload [file.json]       # 上传站点配置到 <prefix>/site.json（默认 ./site.json）
 works site get [--out file]         # 下载站点配置
 ```
 
 通用参数：`--dry-run`、`--json`。
+
+## 资源文件（assets）
+
+```bash
+works asset upload ./wechat-10coding.jpg          # → <prefix>/assets/wechat-10coding.jpg
+works asset upload ./qr.png --as wechat-qr-v2.png
+works asset upload ./images --recursive
+works asset list
+works asset rm wechat-10coding.jpg --force
+```
+
+- 资源以 `Cache-Control: public, max-age=31536000, immutable` 上传，**换图请改文件名**（如 `-v2`），否则 CDN 可能一直用旧缓存。
+- `check` / `pull` / `sync` / `publish` 都会忽略 `assets/`，不会把资源拉到本地，也不会因资源差异阻止 push。
+- 在 `site.json` 里直接引用绝对地址：
+  ```json
+  "logo": "https://static.10coding.com/works/assets/logo.png",
+  "qrImage": "https://static.10coding.com/works/assets/wechat-10coding.jpg"
+  ```
 
 ## git pre-push 检查
 
