@@ -164,6 +164,96 @@ function workCommand(storage: WorksStorage, positional: string[], flags: ParsedA
   emit({ ok: true, id, file: target, next: `编辑后执行 works add ${target}` }, json)
 }
 
+interface WorksDiff {
+  kind: 'local-only' | 'remote-only' | 'changed' | 'works.json' | 'site.json'
+  path: string
+}
+
+async function checkCommand(storage: WorksStorage, flags: ParsedArgs['flags'], json: boolean): Promise<void> {
+  const fromDir = typeof flags.from === 'string' ? flags.from : join(process.cwd(), 'works')
+  if (!existsSync(fromDir)) throw new Error(`目录不存在：${fromDir}`)
+
+  const localFiles = walkMarkdown(fromDir)
+  const remote = new Map(
+    (await storage.listMarkdown(storage.prefixPath ? `${storage.prefixPath}/` : '')).map((item) => [
+      item.key,
+      item.etag,
+    ]),
+  )
+
+  const differences: WorksDiff[] = []
+  const localKeys = new Set<string>()
+
+  for (const file of localFiles) {
+    const rel = relative(fromDir, file).split(sep).join('/')
+    const key = storage.keyFor(rel)
+    localKeys.add(key)
+
+    const etag = remote.get(key)
+    if (!etag) {
+      differences.push({ kind: 'local-only', path: `works/${rel}` })
+      continue
+    }
+
+    const content = readFileSync(file, 'utf8')
+
+    if (etag !== md5(content)) {
+      // ETag 可能是 multipart/被改写，回源内容再确认一次
+      const remoteText = await storage.getText(key)
+      if (remoteText === null || md5(remoteText) !== md5(content)) {
+        differences.push({ kind: 'changed', path: `works/${rel}` })
+      }
+    }
+  }
+
+  for (const key of remote.keys()) {
+    if (!localKeys.has(key)) differences.push({ kind: 'remote-only', path: storage.publicKey(key) })
+  }
+
+  // works.json（忽略 updatedAt，按 items 比较）
+  const localIndexPath = join(fromDir, 'works.json')
+  const localIndex = existsSync(localIndexPath) ? JSON.parse(readFileSync(localIndexPath, 'utf8')) : null
+  const remoteIndexRaw = await storage.getText(storage.indexKey)
+  const remoteIndex = remoteIndexRaw ? JSON.parse(remoteIndexRaw) : null
+
+  const indexItems = (value: { items?: unknown[] } | null) =>
+    JSON.stringify(
+      [...(value?.items ?? [])].sort((a, b) =>
+        String((a as { id?: string }).id).localeCompare(String((b as { id?: string }).id)),
+      ),
+    )
+
+  if (indexItems(localIndex) !== indexItems(remoteIndex)) {
+    differences.push({ kind: 'works.json', path: 'works/works.json' })
+  }
+
+  // site.json
+  const localSitePath = join(fromDir, 'site.json')
+  const localSite = existsSync(localSitePath) ? readFileSync(localSitePath, 'utf8') : null
+  const remoteSite = await storage.getText(storage.siteKey)
+  if (localSite !== remoteSite) {
+    differences.push({ kind: 'site.json', path: 'works/site.json' })
+  }
+
+  const consistent = differences.length === 0
+
+  if (json) {
+    console.log(JSON.stringify({ ok: consistent, consistent, differences }, null, 2))
+  } else if (consistent) {
+    console.log('works/ 与远程一致')
+  } else {
+    console.log('本地 works/ 与远程不一致：')
+    for (const item of differences) {
+      const mark =
+        item.kind === 'local-only' ? '+' : item.kind === 'remote-only' ? '-' : '~'
+      console.log(`  ${mark} ${item.kind.padEnd(11)} ${item.path}`)
+    }
+    console.log('\n本地有改动 → pnpm works publish；远程有新内容 → pnpm works pull')
+  }
+
+  if (!consistent) process.exitCode = 1
+}
+
 function emit(value: unknown, json: boolean): void {
   console.log(json ? JSON.stringify(value, null, 2) : value)
 }
@@ -244,6 +334,11 @@ export async function run(argv: string[]): Promise<void> {
   }
 
   const storage = new WorksStorage(dryRun)
+
+  if (command === 'check') {
+    await checkCommand(storage, flags, json)
+    return
+  }
 
   if (command === 'work') {
     workCommand(storage, positional, flags, json)
@@ -434,6 +529,7 @@ export async function run(argv: string[]): Promise<void> {
   works pull [--out <dir>]                # 下载 md + index.json（默认 ./works）
   works sync [--from <dir>] [--prune]     # 只传改动；--prune 删除远端多余 md
   works publish [--from <dir>]            # 全量上传 + 重建 works.json
+  works check [--from <dir>] [--json]     # 比较本地 works/ 与远程是否一致
   works site upload [file.json]           # 上传站点配置到 <prefix>/site.json
   works site get [--out file]             # 下载站点配置
 

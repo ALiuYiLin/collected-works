@@ -1,0 +1,38 @@
+#!/bin/sh
+# 推送前检查本地 works/ 与远程 OSS 数据是否一致
+set -u
+
+if [ "${WORKS_SKIP_HOOK:-0}" = "1" ]; then
+  exit 0
+fi
+
+if [ ! -d works ]; then
+  exit 0
+fi
+
+echo "[pre-push] 检查 works/ 与远程数据是否一致..."
+
+# 保证 CLI 是当前源码构建的
+pnpm -s works:build >/dev/null 2>&1 || true
+
+output=$(pnpm -s works check 2>&1)
+status=$?
+
+echo "$output"
+
+if [ "$status" -eq 0 ]; then
+  exit 0
+fi
+
+# 本机没配置 S3 时不做拦截，只提示
+if echo "$output" | grep -q "缺少 S3 配置"; then
+  echo "[pre-push] 未配置 S3，跳过 works 一致性检查"
+  exit 0
+fi
+
+echo ""
+echo "[pre-push] 项目 works/ 和远程不一致，已阻止推送。"
+echo "  本地有改动 → pnpm works publish"
+echo "  远程有更新 → pnpm works pull"
+echo "  跳过本次检查 → WORKS_SKIP_HOOK=1 git push"
+exit 1

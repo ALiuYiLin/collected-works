@@ -58,6 +58,7 @@ works add <file.md>                 # 上传 + upsert index（已存在会拒绝
 works set <file.md>                 # 覆盖已存在的 md + upsert index
 works rm <key|文件名> --force        # 删 md + 删 index 条目
 works index                         # 扫描远端所有 md，重建 works.json
+works check [--json]                # 比较本地 works/ 与远程（不一致时退出码 1）
 works pull [--out <dir>]            # 下载 md + works.json + site.json（默认 ./works）
 works sync [--from <dir>] [--prune] # 对比 ETag，只传改动；--prune 删除远端多余 md
 works publish [--from <dir>]        # 全量上传 + 重建 works.json
@@ -66,6 +67,15 @@ works site get [--out file]         # 下载站点配置
 ```
 
 通用参数：`--dry-run`、`--json`。
+
+## git pre-push 检查
+
+仓库内置 `.githooks/pre-push`：推送前执行 `works check`，本地 `works/` 与远程不一致时阻止推送。
+
+```bash
+pnpm hooks:install   # 设置 core.hooksPath=.githooks（每个 clone 执行一次）
+WORKS_SKIP_HOOK=1 git push   # 临时跳过
+```
 
 ## 校验
 

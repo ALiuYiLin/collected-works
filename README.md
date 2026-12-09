@@ -71,6 +71,7 @@ pnpm works rm <文件名> --force
 pnpm works index                # 扫描远端 md 重建 works.json
 pnpm works pull                 # 把远端数据拉到 works/
 pnpm works publish              # 把 works/ 全量传回 OSS
+pnpm works check                # 比较本地 works/ 与远程是否一致
 pnpm works site upload site.json # 上传站点配置到 <prefix>/site.json
 ```
 
@@ -85,6 +86,14 @@ CLI 在 `packages/cli`（TypeScript + Rollup，bin：`works`）。先 `works con
 3. 前端用 `VITE_WORKS_BASE_URL` 指向数据根（如 `https://pro.10coding.com/collected-works`，下面放 `site.json` 与 `works/`），构建时写入。
 
 静态托管的 SPA 需要把未知路径回退到 `index.html`，否则刷新 `/works/<id>` 会 404。
+
+`git push` 前会自动检查 `works/` 与 OSS 是否一致（`.githooks/pre-push`）。首次 clone 后执行：
+
+```bash
+pnpm hooks:install
+```
+
+不一致会阻止推送；临时跳过：`WORKS_SKIP_HOOK=1 git push`。
 
 ## 提示
 
