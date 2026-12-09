@@ -13,8 +13,8 @@
     {
       "title": "目录",
       "links": [
-        { "text": "github", "link": "/" },
-        { "text": "全部作品", "link": "/works" }
+        { "text": "GitHub", "link": "https://github.com/ALiuYiLin" },
+        { "text": "博客", "link": "https://blogs.10coding.com" }
       ]
     },
     { "title": "友链（待你加入~）", "links": [] }
@@ -22,8 +22,8 @@
   "footerChannelsLabel": "关注我",
   "footerChannels": [
     { "icon": "wechat", "label": "公众号", "qrContent": "https://example.com/wechat", "qrTitle": "扫码关注" },
-    { "icon": "bilibili", "label": "Bilibili", "link": "https://space.bilibili.com" },
-    { "icon": "zhihu", "label": "知乎", "link": "https://www.zhihu.com" }
+    { "icon": "bilibili", "label": "Bilibili", "link": "https://space.bilibili.com/284921093" },
+    { "icon": "juejin", "label": "掘金", "link": "https://juejin.cn/user/3853119476990520" }
   ],
   "footerBar": {
     "copyright": { "text": "© 2026 10coding works" }
