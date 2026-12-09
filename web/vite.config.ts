@@ -42,7 +42,9 @@ function dataDevPlugin(remoteBase: string): Plugin {
         if (!isDataPath(pathname)) return next()
 
         if (remoteBase) {
-          fetch(`${remoteBase}${pathname}`)
+          // 防盗链通常校验 Referer；Node 侧 fetch 默认不带，统一补站点来源
+          const referer = process.env.VITE_WORKS_REFERER || 'https://works.10coding.com/'
+          fetch(`${remoteBase}${pathname}`, { headers: { referer } })
             .then(async (upstream) => {
               if (!upstream.ok) {
                 res.statusCode = upstream.status
