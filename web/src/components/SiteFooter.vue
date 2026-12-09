@@ -13,6 +13,10 @@ const logo = computed(() => config.logo?.trim() || '')
 const logoLink = computed(() => config.logoLink?.trim() || '/')
 const logoExternal = computed(() => logoLink.value.startsWith('http'))
 
+function isExternal(link?: string): boolean {
+  return Boolean(link && /^https?:\/\//.test(link))
+}
+
 function asTextLink(value: string | FooterTextLink | undefined): FooterTextLink | null {
   if (!value) return null
   if (typeof value === 'string') {
@@ -52,13 +56,18 @@ const showContact = computed(() => Boolean(contactQr.value))
     <div class="vw-container vw-footer-main">
       <div class="vw-footer-grid" :class="{ 'has-contact': showContact }">
         <div>
-          <RouterLink
+          <a
+            v-if="logoExternal"
             class="vw-brand"
-            :to="logoLink"
+            :href="logoLink"
             :aria-label="brand"
-            :target="logoExternal ? '_blank' : undefined"
-            :rel="logoExternal ? 'noopener noreferrer' : undefined"
+            target="_blank"
+            rel="noopener noreferrer"
           >
+            <BrandMark :src="logo || undefined" :alt="brand" />
+            <span>{{ brand }}</span>
+          </a>
+          <RouterLink v-else class="vw-brand" :to="logoLink" :aria-label="brand">
             <BrandMark :src="logo || undefined" :alt="brand" />
             <span>{{ brand }}</span>
           </RouterLink>
@@ -69,7 +78,8 @@ const showContact = computed(() => Boolean(contactQr.value))
           <h3>{{ column.title }}</h3>
           <ul>
             <li v-for="link in column.links" :key="link.link">
-              <RouterLink :to="link.link">{{ link.text }}</RouterLink>
+              <a v-if="isExternal(link.link)" :href="link.link" target="_blank" rel="noopener noreferrer">{{ link.text }}</a>
+              <RouterLink v-else :to="link.link">{{ link.text }}</RouterLink>
             </li>
           </ul>
         </div>
@@ -95,7 +105,10 @@ const showContact = computed(() => Boolean(contactQr.value))
         </div>
         <div class="vw-footer-bar-end">
           <nav v-if="barLinks.length" class="vw-footer-bar-links" aria-label="页脚链接">
-            <RouterLink v-for="link in barLinks" :key="link.link" :to="link.link">{{ link.text }}</RouterLink>
+            <template v-for="link in barLinks" :key="link.link">
+              <a v-if="isExternal(link.link)" :href="link.link" target="_blank" rel="noopener noreferrer">{{ link.text }}</a>
+              <RouterLink v-else :to="link.link">{{ link.text }}</RouterLink>
+            </template>
           </nav>
         </div>
       </div>

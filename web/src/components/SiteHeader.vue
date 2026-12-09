@@ -14,6 +14,10 @@ const open = ref(false)
 
 
 const config = useSiteConfig()
+
+function isExternal(link?: string): boolean {
+  return Boolean(link && /^https?:\/\//.test(link))
+}
 const brand = computed(() => config.brand)
 const logo = computed(() => config.logo?.trim() || '')
 const logoLink = computed(() => config.logoLink?.trim() || '/')
@@ -72,24 +76,41 @@ onBeforeUnmount(() => {
 <template>
   <header class="vw-header">
     <div class="vw-container vw-header-inner">
-      <RouterLink
+      <a
+        v-if="isExternal(logoLink)"
         class="vw-brand"
-        :to="logoLink"
+        :href="logoLink"
         :aria-label="brand"
+        target="_blank"
+        rel="noopener noreferrer"
       >
+        <BrandMark :src="logo || undefined" :alt="brand" />
+        <span>{{ brand }}</span>
+      </a>
+      <RouterLink v-else class="vw-brand" :to="logoLink" :aria-label="brand">
         <BrandMark :src="logo || undefined" :alt="brand" />
         <span>{{ brand }}</span>
       </RouterLink>
       <nav class="vw-nav" aria-label="主导航">
-        <RouterLink
-          v-for="item in nav"
-          :key="item.link"
-          :to="item.link"
-          :aria-current="active(item.link) ? 'page' : undefined"
-          :class="{ 'is-active': active(item.link) }"
-        >
-          {{ item.text }}
-        </RouterLink>
+        <template v-for="item in nav" :key="item.link">
+          <a
+            v-if="isExternal(item.link)"
+            :href="item.link"
+            target="_blank"
+            rel="noopener noreferrer"
+            :class="{ 'is-active': active(item.link) }"
+          >
+            {{ item.text }}
+          </a>
+          <RouterLink
+            v-else
+            :to="item.link"
+            :aria-current="active(item.link) ? 'page' : undefined"
+            :class="{ 'is-active': active(item.link) }"
+          >
+            {{ item.text }}
+          </RouterLink>
+        </template>
       </nav>
       <div class="vw-header-actions">
         <a
@@ -150,15 +171,26 @@ onBeforeUnmount(() => {
     <div v-if="open" class="vw-nav-screen" role="dialog" aria-modal="true" aria-label="菜单">
       <div class="vw-container vw-nav-screen-inner">
         <nav class="vw-nav-screen-links" aria-label="移动端导航">
-          <RouterLink
-            v-for="item in nav"
-            :key="item.link"
-            :to="item.link"
-            :class="{ 'is-active': active(item.link) }"
-            @click="closeMenu"
-          >
-            {{ item.text }}
-          </RouterLink>
+          <template v-for="item in nav" :key="item.link">
+            <a
+              v-if="isExternal(item.link)"
+              :href="item.link"
+              target="_blank"
+              rel="noopener noreferrer"
+              :class="{ 'is-active': active(item.link) }"
+              @click="closeMenu"
+            >
+              {{ item.text }}
+            </a>
+            <RouterLink
+              v-else
+              :to="item.link"
+              :class="{ 'is-active': active(item.link) }"
+              @click="closeMenu"
+            >
+              {{ item.text }}
+            </RouterLink>
+          </template>
         </nav>
 
         <div class="vw-nav-screen-appearance">
