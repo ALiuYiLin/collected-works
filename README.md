@@ -58,7 +58,9 @@ tabs: [概览, 使用, 场景]
 ```bash
 pnpm install
 
-pnpm dev            # Vite 开发服务器（本地直接读仓库根 works/）
+pnpm dev            # Vite 开发服务器（按 .env 的 VITE_WORKS_BASE_URL 决定本地/远程）
+pnpm dev:local      # 只用本地 works/（不请求 OSS）
+pnpm dev:remote     # 强制走 .env 里的远程数据
 pnpm build          # 构建静态站点 → web/dist
 pnpm preview        # 预览构建产物
 

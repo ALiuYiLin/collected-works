@@ -48,6 +48,7 @@ function dataDevPlugin(remoteBase: string): Plugin {
                 res.end(`upstream ${upstream.status}`)
                 return
               }
+              res.setHeader('x-works-source', 'remote')
               res.setHeader('content-type', types[extname(pathname)] ?? 'text/plain; charset=utf-8')
               res.setHeader('cache-control', 'no-store')
               res.end(Buffer.from(await upstream.arrayBuffer()))
@@ -62,6 +63,7 @@ function dataDevPlugin(remoteBase: string): Plugin {
 
         readFile(file)
           .then((body) => {
+            res.setHeader('x-works-source', 'local')
             res.setHeader('content-type', types[extname(file)] ?? 'text/plain; charset=utf-8')
             res.setHeader('cache-control', 'no-store')
             res.end(body)
@@ -75,7 +77,8 @@ function dataDevPlugin(remoteBase: string): Plugin {
 export default defineConfig(({ mode }) => {
   const repoRoot = fileURLToPath(new URL('..', import.meta.url))
   const env = loadEnv(mode, repoRoot, '')
-  const remoteBase = (env.VITE_WORKS_BASE_URL ?? '').replace(/\/+$/, '')
+  const useLocal = mode === 'dev-local'
+  const remoteBase = useLocal ? '' : (env.VITE_WORKS_BASE_URL ?? '').replace(/\/+$/, '')
 
   return {
     plugins: [vue(), importmapPlugin(), dataDevPlugin(remoteBase)],

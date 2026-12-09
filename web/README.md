@@ -39,7 +39,9 @@ GET <VITE_WORKS_BASE_URL>/<items[].md>          → 详情（按 works.json 里�
 ## 开发
 
 ```bash
-pnpm dev        # http://localhost:3100
+pnpm dev        # http://localhost:3100（按 .env 的 VITE_WORKS_BASE_URL）
+pnpm dev:local  # 强制本地 works/
+pnpm dev:remote # 强制远程数据
 pnpm build      # → dist/
 pnpm preview
 pnpm lint
