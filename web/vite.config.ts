@@ -26,22 +26,33 @@ function dataDevPlugin(remoteBase: string): Plugin {
   const types: Record<string, string> = {
     '.json': 'application/json; charset=utf-8',
     '.md': 'text/markdown; charset=utf-8',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.png': 'image/png',
+    '.gif': 'image/gif',
+    '.webp': 'image/webp',
+    '.svg': 'image/svg+xml',
+    '.ico': 'image/x-icon',
   }
 
   const isDataPath = (pathname: string) =>
     pathname === '/site.json' || pathname === '/works.json' || pathname.endsWith('.md')
+
+  const isAssetProxy = (pathname: string) => pathname.startsWith('/__works_proxy/')
 
   return {
     name: 'works-data-dev',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const pathname = decodeURIComponent((req.url ?? '/').split('?')[0] ?? '/')
-        if (!isDataPath(pathname)) return next()
+        const assetPath = isAssetProxy(pathname) ? pathname.slice('/__works_proxy'.length) : pathname
+
+        if (!isDataPath(pathname) && !isAssetProxy(pathname)) return next()
 
         if (remoteBase) {
           // 防盗链通常校验 Referer；Node 侧 fetch 默认不带，统一补站点来源
           const referer = process.env.VITE_WORKS_REFERER || 'https://works.10coding.com/'
-          fetch(`${remoteBase}${pathname}`, { headers: { referer } })
+          fetch(`${remoteBase}${assetPath}`, { headers: { referer } })
             .then(async (upstream) => {
               if (!upstream.ok) {
                 res.statusCode = upstream.status
@@ -49,7 +60,7 @@ function dataDevPlugin(remoteBase: string): Plugin {
                 return
               }
               res.setHeader('x-works-source', 'remote')
-              res.setHeader('content-type', types[extname(pathname)] ?? 'text/plain; charset=utf-8')
+              res.setHeader('content-type', types[extname(assetPath)] ?? 'text/plain; charset=utf-8')
               res.setHeader('cache-control', 'no-store')
               res.end(Buffer.from(await upstream.arrayBuffer()))
             })
@@ -57,7 +68,7 @@ function dataDevPlugin(remoteBase: string): Plugin {
           return
         }
 
-        const name = pathname.replace(/^\/+/, '')
+        const name = assetPath.replace(/^\/+/, '')
         const file = normalize(join(worksRoot, name))
         if (!file.startsWith(worksRoot)) return next()
 
