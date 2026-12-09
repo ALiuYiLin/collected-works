@@ -1,6 +1,6 @@
 import type { InjectionKey } from 'vue'
 import { inject } from 'vue'
-import fallback from '../../../site.json'
+import fallback from '../../../works/site.json'
 import type { FooterChannel } from './channels'
 
 export interface LinkItem {

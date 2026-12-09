@@ -39,19 +39,26 @@ export class WorksStorage {
     return this.client
   }
 
+  get prefixPath(): string {
+    return this.base
+  }
+
   get indexKey(): string {
-    return `${this.base}/index.json`
+    return this.base ? `${this.base}/works.json` : 'works.json'
+  }
+
+  get siteKey(): string {
+    return this.base ? `${this.base}/site.json` : 'site.json'
   }
 
   keyFor(name: string): string {
-    return `${this.base}/${name.replace(/^\/+/, '')}`
+    const clean = name.replace(/^\/+/, '')
+    return this.base ? `${this.base}/${clean}` : clean
   }
 
-  /** OSS key → index.json 里的 md 相对路径（去掉配置的 prefix） */
+  /** OSS key → works.json / 前端使用的相对路径（相对数据根） */
   publicKey(key: string): string {
-    return this.config.prefix && key.startsWith(`${this.config.prefix}/`)
-      ? key.slice(this.config.prefix.length + 1)
-      : key
+    return this.base && key.startsWith(`${this.base}/`) ? key.slice(this.base.length + 1) : key
   }
 
   async getText(key: string): Promise<string | null> {

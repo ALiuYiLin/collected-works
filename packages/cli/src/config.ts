@@ -241,8 +241,9 @@ export function assertConfig(config: CliConfig): void {
   }
 }
 
+/** 数据根：prefix 本身（md、works.json、site.json 都在它下面） */
 export function worksPrefix(config: CliConfig): string {
-  return config.prefix ? `${config.prefix}/works` : 'works'
+  return config.prefix.replace(/^\/+|\/+$/g, '')
 }
 
 export function maskedConfig(config: CliConfig): Record<string, string> {

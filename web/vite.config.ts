@@ -17,22 +17,19 @@ function importmapPlugin(): Plugin {
 
 /**
  * 开发时的数据层：
- * - 配了 VITE_WORKS_BASE_URL（绝对地址）→ 代理 /site.json、/works/index.json、/works/*.md 到远端
- * - 没配 → 直接读仓库根的 site.json 与 works/
+ * - 配了 VITE_WORKS_BASE_URL（绝对地址）→ 代理 /site.json、/works.json、/*.md 到远端
+ * - 没配 → 直接读仓库根的 works/
  * 只处理数据路径，不会拦截 /works/:id 这类前端路由。
  */
 function dataDevPlugin(remoteBase: string): Plugin {
   const worksRoot = fileURLToPath(new URL('../works', import.meta.url))
-  const siteFile = fileURLToPath(new URL('../site.json', import.meta.url))
   const types: Record<string, string> = {
     '.json': 'application/json; charset=utf-8',
     '.md': 'text/markdown; charset=utf-8',
   }
 
   const isDataPath = (pathname: string) =>
-    pathname === '/site.json' ||
-    pathname === '/works/index.json' ||
-    (pathname.startsWith('/works/') && pathname.endsWith('.md'))
+    pathname === '/site.json' || pathname === '/works.json' || pathname.endsWith('.md')
 
   return {
     name: 'works-data-dev',
@@ -59,8 +56,9 @@ function dataDevPlugin(remoteBase: string): Plugin {
           return
         }
 
-        const file = pathname === '/site.json' ? siteFile : normalize(join(worksRoot, pathname.replace(/^\/works\/?/, '')))
-        if (!file.startsWith(pathname === '/site.json' ? siteFile : worksRoot)) return next()
+        const name = pathname.replace(/^\/+/, '')
+        const file = normalize(join(worksRoot, name))
+        if (!file.startsWith(worksRoot)) return next()
 
         readFile(file)
           .then((body) => {

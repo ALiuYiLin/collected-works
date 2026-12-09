@@ -8,8 +8,9 @@
 collected-works/
 ├─ site.json                 # 站点配置（品牌/nav/首页文案/页脚），CLI 上传
 ├─ works/                    # 内容（md 的本地副本，git 管理）
-│  ├─ index.json             # 全局索引（列表字段 + 每个 md 的路径）
-│  └─ items/<id>.md          # 作品 md：frontmatter + 概览 + ::::tabs（平铺或子目录都行）
+│  ├─ works.json             # 索引（列表字段 + 每个 md 的路径）
+│  ├─ site.json              # 站点配置
+│  └─ <id>.md                # 作品 md：frontmatter + 概览 + ::::tabs（平铺）
 ├─ web/                      # Vue 3 + Vite SPA
 │  ├─ index.html
 │  ├─ vite.config.ts
@@ -50,7 +51,7 @@ tabs: [概览, 使用, 场景]
 
 - frontmatter → 作品信息（列表/详情字段）
 - `::::tabs` 内的每个 `:::tab` → 一个 tab 的 markdown 原文
-- `works/index.json` 由 md 汇总生成，列表页只读它
+- `works/works.json` 由 md 汇总生成，列表页只读它
 
 ## 命令
 
@@ -66,7 +67,7 @@ pnpm works get <id>             # 打印 md
 pnpm works add --file draft.md  # 新增
 pnpm works set <id> --file draft.md
 pnpm works rm <文件名> --force
-pnpm works index                # 扫描远端 md 重建 index.json
+pnpm works index                # 扫描远端 md 重建 works.json
 pnpm works pull                 # 把远端数据拉到 works/
 pnpm works publish              # 把 works/ 全量传回 OSS
 pnpm works site upload site.json # 上传站点配置到 <prefix>/site.json
@@ -74,7 +75,7 @@ pnpm works site upload site.json # 上传站点配置到 <prefix>/site.json
 
 站点配置 `site.json` 由前端启动时从数据源 `${base}/site.json` 读取（失败回退到构建时内联的本地副本），改完执行 `works site upload` 即可生效。
 
-CLI 在 `packages/cli`（TypeScript + Rollup，bin：`works`）。先 `works config init` 在当前目录生成 `config.env`，再 `works config set` 填 endpoint/bucket/keys/prefix，之后 `works add xxx.md` 直接上传到 `<prefix>/works/xxx.md` 并更新全局 `works/index.json`；没有项目参数、没有 profile。凭证只在本机配置文件里，不进浏览器。要单独构建：`pnpm works:build`。
+CLI 在 `packages/cli`（TypeScript + Rollup，bin：`works`）。先 `works config init` 在当前目录生成 `config.env`，再 `works config set` 填 endpoint/bucket/keys/prefix，之后 `works add xxx.md` 直接上传到 `<prefix>/xxx.md` 并更新 `<prefix>/works.json`；没有项目参数、没有 profile。凭证只在本机配置文件里，不进浏览器。要单独构建：`pnpm works:build`。
 
 ## 部署
 

@@ -1,6 +1,6 @@
 # @collected-works/web
 
-Vue 3 + TypeScript + Vite 的**纯前端 SPA**：浏览器直接拉取 OSS（经 ESA/CDN）上的 `works/index.json` 与 `works/items/*.md`，用 `@collected-works/mdit-render/browser` 渲染。没有 API、没有登录、没有管理后台。
+Vue 3 + TypeScript + Vite 的**纯前端 SPA**：浏览器直接拉取 OSS（经 ESA/CDN）上的 `works/works.json` 与 `works/*.md`，用 `@collected-works/mdit-render/browser` 渲染。没有 API、没有登录、没有管理后台。
 
 ## 目录
 
@@ -18,8 +18,9 @@ Vue 3 + TypeScript + Vite 的**纯前端 SPA**：浏览器直接拉取 OSS（经
 ## 数据
 
 ```
-works/index.json       # 全局索引：items[].md 指向具体 md（相对数据根）
-works/xxx.md           # 作品 md（平铺或子目录）
+works/works.json       # 索引：items[].md 指向同目录 md（相对数据根）
+works/site.json        # 站点配置
+works/<id>.md          # 作品 md（平铺）
 ```
 
 md 的 `frontmatter` 存作品信息；正文里 `::::tabs` 包多个 `:::tab`，每个 tab 的原文会被 tabs 插件放进 `env.tabs`，标题取 `frontmatter.tabs` 对应下标。
@@ -27,8 +28,8 @@ md 的 `frontmatter` 存作品信息；正文里 `::::tabs` 包多个 `:::tab`�
 读取流程：
 
 ```
-GET <VITE_WORKS_BASE_URL>/works/index.json      → 列表
-GET <VITE_WORKS_BASE_URL>/<items[].md>          → 详情（按 index 里的 md 路径）
+GET <VITE_WORKS_BASE_URL>/works.json            → 列表
+GET <VITE_WORKS_BASE_URL>/<items[].md>          → 详情（按 works.json 里的 md 路径）
   renderMarkdown(md) → env.frontmatter + env.tabs + html（概览）
   每个 tab 原文再 renderMarkdown() → tab html
 ```
@@ -45,7 +46,7 @@ pnpm lint
 pnpm typecheck
 ```
 
-开发服务器内置数据中间件：配了绝对 `VITE_WORKS_BASE_URL` 时会把 `/site.json`、`/works/index.json`、`/works/*.md` 转发到远端（避免本地跨域）；不配则直接读仓库根的 `site.json` 与 `works/`。前端路由（如 `/works/:id`）不会被拦截。
+开发服务器内置数据中间件：配了绝对 `VITE_WORKS_BASE_URL` 时会把 `/site.json`、`/works.json`、`/*.md` 转发到远端（避免本地跨域）；不配则直接读仓库根的 `works/`。前端路由（如 `/works/:id`）不会被拦截。
 
 ## 环境变量
 

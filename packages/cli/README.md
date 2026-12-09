@@ -1,6 +1,6 @@
 # @collected-works/cli
 
-作品 CLI：把 md 上传到 OSS，并维护一份全局 `works/index.json`（列表数据）。**没有项目概念、没有 profile、没有按命令的项目参数**。
+作品 CLI：把 md 上传到 OSS，并维护一份全局 `works/works.json`（列表数据）。**没有项目概念、没有 profile、没有按命令的项目参数**。
 
 ## 配置（一次）
 
@@ -38,15 +38,15 @@ WORKS_PREFIX=collected-works
 ## 存储约定
 
 ```
-<prefix>/works/
-├─ index.json          # 唯一索引：items[].md 指向下面的 md
-├─ xxx.md              # 平铺，或任意子目录
-└─ sub/zzz.md
+<prefix>/
+├─ works.json          # 索引：items[].md 指向同目录 md
+├─ site.json           # 站点配置
+└─ <id>.md             # 作品 md（平铺）
 ```
 
-- md 上传到 `<prefix>/works/<文件名>`。
-- `works/index.json` 里每条记录 `md`（相对数据根，如 `works/xxx.md`）和列表字段，由 CLI 生成/更新。
-- 没有每个项目自己的 index.json。
+- md 上传到 `<prefix>/<文件名>`。
+- `works.json` 里每条记录 `md`（相对数据根，如 `xxx.md`）和列表字段，由 CLI 生成/更新。
+- 没有每个项目自己的索引文件。
 
 ## 命令
 
@@ -56,10 +56,10 @@ works get <key|文件名>               # 打印 md
 works add <file.md>                 # 上传 + upsert index（已存在会拒绝）
 works set <file.md>                 # 覆盖已存在的 md + upsert index
 works rm <key|文件名> --force        # 删 md + 删 index 条目
-works index                         # 扫描远端所有 md，重建 index.json
-works pull [--out <dir>]            # 下载 md + index.json + site.json（默认 ./works）
+works index                         # 扫描远端所有 md，重建 works.json
+works pull [--out <dir>]            # 下载 md + works.json + site.json（默认 ./works）
 works sync [--from <dir>] [--prune] # 对比 ETag，只传改动；--prune 删除远端多余 md
-works publish [--from <dir>]        # 全量上传 + 重建 index
+works publish [--from <dir>]        # 全量上传 + 重建 works.json
 works site upload [file.json]       # 上传站点配置到 <prefix>/site.json（默认 ./site.json）
 works site get [--out file]         # 下载站点配置
 ```

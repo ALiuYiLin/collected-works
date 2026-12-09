@@ -77,7 +77,7 @@ function resolveKey(storage: WorksStorage, arg: string): string {
 async function rebuildIndex(storage: WorksStorage): Promise<WorkItem[]> {
   const items: WorkItem[] = []
 
-  for (const entry of await storage.listMarkdown()) {
+  for (const entry of await storage.listMarkdown(storage.prefixPath ? `${storage.prefixPath}/` : '')) {
     const markdown = await storage.getText(entry.key)
     if (markdown === null) continue
 
@@ -181,7 +181,7 @@ export async function run(argv: string[]): Promise<void> {
 
   switch (command) {
     case 'list': {
-      const objects = await storage.listMarkdown()
+      const objects = await storage.listMarkdown(storage.prefixPath ? `${storage.prefixPath}/` : '')
 
       if (json) {
         console.log(JSON.stringify({ base: storage.base, objects }, null, 2))
@@ -265,9 +265,9 @@ export async function run(argv: string[]): Promise<void> {
       }
 
       const rawIndex = await storage.getText(storage.indexKey)
-      if (rawIndex !== null) writeFileSync(join(outDir, 'index.json'), rawIndex)
+      if (rawIndex !== null) writeFileSync(join(outDir, 'works.json'), rawIndex)
 
-      const siteKey = storage.config.prefix ? `${storage.config.prefix}/site.json` : 'site.json'
+      const siteKey = storage.siteKey
       const rawSite = await storage.getText(siteKey)
       if (rawSite !== null) writeFileSync(join(outDir, 'site.json'), rawSite)
 
@@ -279,14 +279,14 @@ export async function run(argv: string[]): Promise<void> {
     case 'publish': {
       const fromDir = typeof flags.from === 'string' ? flags.from : join(process.cwd(), 'works')
       const localFiles = walkMarkdown(fromDir)
-      const remote = new Map((await storage.listMarkdown()).map((item) => [item.key, item.etag]))
+      const remote = new Map((await storage.listMarkdown(storage.prefixPath ? `${storage.prefixPath}/` : '')).map((item) => [item.key, item.etag]))
       let uploaded = 0
       let skipped = 0
       let removed = 0
 
       for (const file of localFiles) {
         const rel = relative(fromDir, file).split(sep).join('/')
-        const key = `${storage.base}/${rel}`
+        const key = storage.base ? `${storage.base}/${rel}` : rel
         const markdown = readFileSync(file, 'utf8')
         const etag = remote.get(key)
 
@@ -331,7 +331,8 @@ export async function run(argv: string[]): Promise<void> {
       }
 
       if (action === 'upload' || action === 'set') {
-        const file = positional[1] ?? (typeof flags.file === 'string' ? flags.file : 'site.json')
+        const defaultSite = join(process.cwd(), 'works', 'site.json')
+        const file = positional[1] ?? (typeof flags.file === 'string' ? flags.file : defaultSite)
         const content = readInput(file)
 
         try {
@@ -357,10 +358,10 @@ export async function run(argv: string[]): Promise<void> {
   works add <file.md>                     # 上传到 <prefix>/works/<文件名>
   works set <file.md>
   works rm <key|文件名> --force
-  works index                             # 扫描远端 md，重建 index.json
+  works index                             # 扫描远端 md，重建 works.json
   works pull [--out <dir>]                # 下载 md + index.json（默认 ./works）
   works sync [--from <dir>] [--prune]     # 只传改动；--prune 删除远端多余 md
-  works publish [--from <dir>]            # 全量上传 + 重建 index
+  works publish [--from <dir>]            # 全量上传 + 重建 works.json
   works site upload [file.json]           # 上传站点配置到 <prefix>/site.json
   works site get [--out file]             # 下载站点配置
 

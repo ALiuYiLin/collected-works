@@ -25,7 +25,7 @@ export interface WorkStats {
 }
 
 export interface Work {
-  /** index.json 里记录的 md 相对路径（相对数据根） */
+  /** works.json 里记录的 md 相对路径（相对数据根） */
   md?: string
   /** URL 片段，同时用于 /api/works/:id */
   id: string
