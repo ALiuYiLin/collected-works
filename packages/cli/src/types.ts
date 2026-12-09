@@ -25,5 +25,7 @@ export interface CliConfig {
   accessKeyId: string
   secretAccessKey: string
   prefix: string
+  /** 数据根的公开地址（图片等资源的 URL 前缀），如 https://static.10coding.com/works */
+  publicBase: string
   forcePathStyle: boolean
 }

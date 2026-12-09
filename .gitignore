@@ -42,3 +42,4 @@ works/site.json
 
 # CLI 本地配置（含密钥）
 config.env
+config.env.bak

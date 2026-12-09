@@ -12,7 +12,8 @@ works config set \
   --bucket my-bucket \
   --access-key-id xxx \
   --secret-access-key xxx \
-  --prefix collected-works
+  --prefix collected-works \
+  --public-base https://static.10coding.com/works
 
 works config                      # 查看当前配置（secret 打码）与配置文件路径
 works config path                 # 配置文件位置（默认当前目录 ./config.env）
@@ -31,6 +32,7 @@ WORKS_BUCKET=my-bucket
 WORKS_ACCESS_KEY_ID=xxx
 WORKS_SECRET_ACCESS_KEY=xxx
 WORKS_PREFIX=collected-works
+WORKS_PUBLIC_BASE=https://static.10coding.com/works
 ```
 
 优先级：环境变量（`WORKS_*`，兼容 `NUXT_S3_*`）> config.env > 默认值。配置文件写入后权限 0600。
@@ -63,6 +65,7 @@ works check [--json]                # 比较本地 works/ 与远程（不一致�
 works pull [--out <dir>]            # 下载 md + works.json + site.json（默认 ./works）
 works sync [--from <dir>] [--prune] # 对比 ETag，只传改动；--prune 删除远端多余 md
 works publish [--from <dir>]        # 全量上传 + 重建 works.json
+works image upload <file.md...>     # 把 md 里的本地图片转存到 <prefix>/assets/<hash>
 works asset upload <file|dir>       # 上传到 <prefix>/assets/（目录需 --recursive）
 works asset list                    # 列出 assets/
 works asset rm <name> --force       # 删除资源
@@ -71,6 +74,19 @@ works site get [--out file]         # 下载站点配置
 ```
 
 通用参数：`--dry-run`、`--json`。
+
+## md 图片转存（图床）
+
+```bash
+works image upload ./works/lantern-type.md
+works image upload ./a.md ./b.md --dry-run
+```
+
+- 扫描 `![](...)` 与 `<img src="...">` 里的**本地相对路径**（跳过 http(s)、data、站内绝对路径）
+- 按文件内容 sha256 前 16 位命名，上传到 `<prefix>/assets/<hash>.<ext>`
+- 把 md 里的路径替换成 `<WORKS_PUBLIC_BASE>/assets/<hash>.<ext>`
+- 已上传过的 hash 会跳过（幂等）
+- `WORKS_PUBLIC_BASE` 没配时可用 `--base https://static.10coding.com/works`
 
 ## 资源文件（assets）
 

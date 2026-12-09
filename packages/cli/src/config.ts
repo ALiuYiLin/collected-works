@@ -12,6 +12,7 @@ const DEFAULTS: CliConfig = {
   accessKeyId: '',
   secretAccessKey: '',
   prefix: 'collected-works',
+  publicBase: '',
   forcePathStyle: false,
 }
 
@@ -22,6 +23,7 @@ const FILE_KEYS: Record<string, ConfigKey> = {
   WORKS_ACCESS_KEY_ID: 'accessKeyId',
   WORKS_SECRET_ACCESS_KEY: 'secretAccessKey',
   WORKS_PREFIX: 'prefix',
+  WORKS_PUBLIC_BASE: 'publicBase',
   WORKS_FORCE_PATH_STYLE: 'forcePathStyle',
   // 兼容直接复用 .env
   NUXT_S3_ENDPOINT: 'endpoint',
@@ -30,6 +32,7 @@ const FILE_KEYS: Record<string, ConfigKey> = {
   NUXT_S3_ACCESS_KEY_ID: 'accessKeyId',
   NUXT_S3_SECRET_ACCESS_KEY: 'secretAccessKey',
   NUXT_S3_PREFIX: 'prefix',
+  NUXT_PUBLIC_WORKS_BASE_URL: 'publicBase',
   NUXT_S3_FORCE_PATH_STYLE: 'forcePathStyle',
 }
 
@@ -40,6 +43,7 @@ const KEY_LABELS: Record<ConfigKey, string> = {
   accessKeyId: 'AccessKey ID',
   secretAccessKey: 'AccessKey Secret',
   prefix: '对象前缀，默认 collected-works',
+  publicBase: '数据根的公开地址，例如 https://static.10coding.com/works（md 图片转存用）',
   forcePathStyle: '是否 path-style（true/false）',
 }
 
@@ -218,6 +222,7 @@ export function resolveConfig(): CliConfig {
       /^\/+|\/+$/g,
       '',
     ),
+    publicBase: (envValue('WORKS_PUBLIC_BASE', 'NUXT_PUBLIC_WORKS_BASE_URL') ?? file.publicBase ?? DEFAULTS.publicBase).replace(/\/+$/, ''),
     forcePathStyle:
       (envValue('WORKS_FORCE_PATH_STYLE', 'NUXT_S3_FORCE_PATH_STYLE') ??
         String(file.forcePathStyle ?? DEFAULTS.forcePathStyle)) === 'true',
@@ -254,6 +259,7 @@ export function maskedConfig(config: CliConfig): Record<string, string> {
     accessKeyId: config.accessKeyId ? `${config.accessKeyId.slice(0, 4)}***` : '',
     secretAccessKey: config.secretAccessKey ? '***' : '',
     prefix: config.prefix,
+    publicBase: config.publicBase,
     forcePathStyle: String(config.forcePathStyle),
   }
 }
