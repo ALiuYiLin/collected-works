@@ -53,7 +53,7 @@ WORKS_PREFIX=collected-works
 ```bash
 works list [--json]                 # 原样列出 OSS 上 <prefix>/works/ 下的 md key
 works get <key|文件名>               # 打印 md
-works work init [name]             # 生成作品 md 模板（默认 ./works/<name>.md）
+works work init [name]             # 生成作品 md 模板（默认当前目录 ./<name>.md）
 works add <file.md>                 # 上传 + upsert index（已存在会拒绝）
 works set <file.md>                 # 覆盖已存在的 md + upsert index
 works rm <key|文件名> --force        # 删 md + 删 index 条目

@@ -64,8 +64,8 @@ pnpm preview        # 预览构建产物
 
 pnpm works list                 # 列作品
 pnpm works get <id>             # 打印 md
-pnpm works work init my-work    # 生成 md 模板
-pnpm works add works/my-work.md # 新增
+pnpm works work init my-work    # 生成 my-work.md 模板
+pnpm works add my-work.md       # 新增
 pnpm works set <id> --file draft.md
 pnpm works rm <文件名> --force
 pnpm works index                # 扫描远端 md 重建 works.json

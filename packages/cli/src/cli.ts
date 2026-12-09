@@ -153,7 +153,7 @@ function workCommand(storage: WorksStorage, positional: string[], flags: ParsedA
 
   const target = typeof flags.out === 'string'
     ? resolve(flags.out)
-    : join(process.cwd(), 'works', `${id}.md`)
+    : join(process.cwd(), `${id}.md`)
 
   if (existsSync(target) && flags.force !== true) {
     throw new Error(`文件已存在：${target}（覆盖请加 --force）`)
@@ -426,7 +426,7 @@ export async function run(argv: string[]): Promise<void> {
   works config [init|set|get|unset|path]
   works list [--json]                     # 原样列出 OSS 上的 md key
   works get <key|文件名>
-  works work init [name]                  # 在当前目录 works/<name>.md 生成模板
+  works work init [name]                  # 在当前目录 <name>.md 生成模板
   works add <file.md>                     # 上传到 <prefix>/<文件名>
   works set <file.md>
   works rm <key|文件名> --force
