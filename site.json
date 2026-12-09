@@ -1,5 +1,5 @@
 {
-  "brand": "Collected Works",
+  "brand": "10coding works",
   "logoLink": "/",
   "nav": [
     { "text": "首页", "link": "/" },
@@ -26,10 +26,10 @@
     { "icon": "zhihu", "label": "知乎", "link": "https://www.zhihu.com" }
   ],
   "footerBar": {
-    "copyright": { "text": "© 2026 Collected Works" }
+    "copyright": { "text": "© 2026 10coding works" }
   },
   "home": {
-    "eyebrow": "Collected Works · 作品目录",
+    "eyebrow": "10coding works · 作品目录",
     "title": "把做过的事，收进一个能慢慢翻的目录",
     "lede": "产品、设计、写作与实验都在这里。内容以 markdown 维护，前端直接读取对象存储。",
     "primary": { "text": "全部作品", "link": "/works" },

@@ -5,7 +5,6 @@ import SiteHeader from '@/components/SiteHeader.vue'
 
 <template>
   <div class="vw-app">
-    <a class="vw-skip" href="#main">跳到内容</a>
     <SiteHeader />
     <main id="main">
       <RouterView />
