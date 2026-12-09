@@ -98,6 +98,72 @@ async function upsertIndex(storage: WorksStorage, item: WorkItem): Promise<void>
   await storage.writeIndex([...index.filter((entry) => entry.md !== item.md), item])
 }
 
+function workTemplate(id: string): string {
+  return `---
+id: ${id}
+title: 新作品
+summary: 一句话介绍这个作品。
+category: 设计
+catalog: work
+order: 100
+accent: mint
+platforms:
+  - Web
+tags:
+  - 标签
+featured: 1
+tabs:
+  - 概览
+  - 使用
+---
+
+概览正文（tabs 之外的内容，可留空）
+
+::::tabs
+:::tab
+## 概览
+
+这里写作品的整体介绍。
+:::
+:::tab
+## 使用
+
+这里写使用方式、细节或截图说明。
+:::
+::::
+`
+}
+
+function workCommand(storage: WorksStorage, positional: string[], flags: ParsedArgs['flags'], json: boolean): void {
+  const action = positional[0]
+
+  if (action !== 'init') {
+    throw new Error('用法：works work init [name] [--out file] [--stdout] [--force]')
+  }
+
+  const fallbackId = 'new-work'
+  const raw = positional[1] ?? fallbackId
+  const id = assertId(raw.replace(/\.md$/i, ''))
+  const markdown = workTemplate(id)
+
+  if (flags.stdout === true) {
+    process.stdout.write(markdown)
+    return
+  }
+
+  const target = typeof flags.out === 'string'
+    ? resolve(flags.out)
+    : join(process.cwd(), 'works', `${id}.md`)
+
+  if (existsSync(target) && flags.force !== true) {
+    throw new Error(`文件已存在：${target}（覆盖请加 --force）`)
+  }
+
+  mkdirSync(join(target, '..'), { recursive: true })
+  writeFileSync(target, markdown, 'utf8')
+  emit({ ok: true, id, file: target, next: `编辑后执行 works add ${target}` }, json)
+}
+
 function emit(value: unknown, json: boolean): void {
   console.log(json ? JSON.stringify(value, null, 2) : value)
 }
@@ -178,6 +244,11 @@ export async function run(argv: string[]): Promise<void> {
   }
 
   const storage = new WorksStorage(dryRun)
+
+  if (command === 'work') {
+    workCommand(storage, positional, flags, json)
+    return
+  }
 
   switch (command) {
     case 'list': {
@@ -355,7 +426,8 @@ export async function run(argv: string[]): Promise<void> {
   works config [init|set|get|unset|path]
   works list [--json]                     # 原样列出 OSS 上的 md key
   works get <key|文件名>
-  works add <file.md>                     # 上传到 <prefix>/works/<文件名>
+  works work init [name]                  # 在当前目录 works/<name>.md 生成模板
+  works add <file.md>                     # 上传到 <prefix>/<文件名>
   works set <file.md>
   works rm <key|文件名> --force
   works index                             # 扫描远端 md，重建 works.json
