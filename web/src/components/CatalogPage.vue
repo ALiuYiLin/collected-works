@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import { computed, ref, watch } from 'vue'
-import type { Work } from '@/types/work'
+import { useWorksStore } from '@/stores/works'
 import ProductCard from './ProductCard.vue'
 
-const props = withDefaults(defineProps<{ items?: Work[] }>(), { items: () => [] })
+const store = useWorksStore()
+const items = computed(() => store.items)
 
 const query = ref('')
 const category = ref('所有作品')
@@ -12,11 +13,11 @@ const tag = ref('全部标签')
 
 const categories = computed(() => [
   '所有作品',
-  ...Array.from(new Set(props.items.map((item) => item.category).filter(Boolean))),
+  ...Array.from(new Set(items.value.map((item) => item.category).filter(Boolean))),
 ])
 
 const inCategory = computed(() =>
-  props.items.filter((item) => category.value === '所有作品' || item.category === category.value),
+  items.value.filter((item) => category.value === '所有作品' || item.category === category.value),
 )
 
 const tags = computed(() => {

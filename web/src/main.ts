@@ -1,3 +1,4 @@
+import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
@@ -10,6 +11,7 @@ themeBoot()
 loadSiteConfig().then((site) => {
   const app = createApp(App)
   app.provide(siteConfigKey, site)
+  app.use(createPinia())
   app.use(router)
   app.mount('#app')
 })

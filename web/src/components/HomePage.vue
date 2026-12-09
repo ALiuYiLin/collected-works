@@ -1,22 +1,14 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { computed } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useSiteConfig } from '@/utils/site'
-import type { Work } from '@/types/work'
+import { useWorksStore } from '@/stores/works'
 import HeroMarquee from './HeroMarquee.vue'
 import ProductCard from './ProductCard.vue'
 
-const props = withDefaults(defineProps<{ works?: Work[] }>(), { works: () => [] })
-
-
+const store = useWorksStore()
+const { stage, featured } = storeToRefs(store)
 const home = useSiteConfig().home
-
-const stage = computed(() => props.works.filter((item) => item.catalog === 'work'))
-const featured = computed(() =>
-  [...props.works]
-    .filter((item) => item.featured != null)
-    .sort((a, b) => (a.featured ?? 0) - (b.featured ?? 0)),
-)
 
 const perkIcons: Record<string, string> = {
   filter:

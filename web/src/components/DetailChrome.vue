@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { WorkDetailPayload } from '@/types/work'
 import { socialSvgs } from '@/utils/social-icons'
+import { useWorksStore } from '@/stores/works'
 import PlatformBadges from './PlatformBadges.vue'
 import VWTabs from './VWTabs.vue'
 
-const props = defineProps<{ work: WorkDetailPayload }>()
-
-const item = computed(() => props.work)
+const store = useWorksStore()
+const item = computed(() => store.current!)
 
 const iconIsUrl = computed(
   () => Boolean(item.value.icon) && (/^https?:\/\//.test(item.value.icon!) || item.value.icon!.startsWith('/')),

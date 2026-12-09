@@ -10,7 +10,7 @@ Vue 3 + TypeScript + Vite 的**纯前端 SPA**：浏览器直接拉取 OSS（经
 - `src/views/` — `HomeView`、`WorksView`、`WorkDetailView`、`MdDemoView`。
 - `src/components/` — `HomePage`、`CatalogPage`、`DetailChrome`、`NotFound`、`SiteHeader`、`SiteFooter`、`FooterChannels`、`HeroMarquee`、`CoverArt`、`ProductCard`、`BrandMark`、`PlatformBadges`、`VWTabs`、`QuotePanel`、`VWTab`、`md/*`；组件级样式写在各 `.vue` 的 `<style>` 里，通用主题在 `src/assets/css/vibework.css`。
 - `src/utils/works-client.ts` — 拉取与解析：`fetchWorksIndex`、`fetchWorkDetail`、`fetchWorkMarkdown`、`fetchWorkSource`。
-- `src/composables/useWorks.ts` — `useWorksList()` / `useWorkDetail(id)`。
+- `src/stores/works.ts` — Pinia store：列表、当前作品、加载/错误状态（视图与组件直接取，不再层层传 props）。
 - `src/utils/head.ts` — 轻量 `useHead`（title + description）。
 - `src/utils/site.ts` — 站点配置：启动时 fetch `${base}/site.json`，注入 `useSiteConfig()`；失败回退到构建时内联的 `../site.json`。
 - `src/utils/md-compiler/` — 浏览器端 md → Vue 组件编译（Worker + compiler-sfc + Rollup）。

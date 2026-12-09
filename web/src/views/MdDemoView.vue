@@ -4,7 +4,7 @@ import MdContent from '@/components/md/MdContent.vue'
 import { useHead } from '@/utils/head'
 import { fetchWorkSource } from '@/utils/works-client'
 
-useHead({ title: 'Markdown 浏览器编译验证 · Collected Works' })
+useHead({ title: 'Markdown 浏览器编译验证 · 10coding works' })
 
 const fence = String.fromCharCode(96).repeat(3)
 
