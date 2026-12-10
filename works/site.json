@@ -1,6 +1,7 @@
 {
   "brand": "10coding works",
   "logoLink": "/",
+  "logo":"https://static.10coding.com/works/assets/10coding-logo.svg",
   "nav": [
     { "text": "首页", "link": "/" },
     { "text": "全部作品", "link": "/works" }
