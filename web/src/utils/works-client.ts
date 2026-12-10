@@ -1,4 +1,5 @@
 import { renderMarkdown } from '@collected-works/mdit-render/browser'
+import { devAssetProxy, devAssetProxyHtml } from '@/utils/dev-assets'
 import type { Work, WorkDetailPayload, WorksResponse, WorkTab } from '@/types/work'
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/i
@@ -36,7 +37,12 @@ export function fetchWorksIndex(): Promise<WorksResponse> {
 async function loadIndex(): Promise<WorksResponse> {
   const data = await getJson<WorksResponse>('/works.json')
   const items = Array.isArray(data?.items) ? data.items : []
-  return { total: items.length, items }
+  const mapped = items.map((item) => ({
+    ...item,
+    cover: devAssetProxy(item.cover),
+    icon: devAssetProxy(item.icon),
+  }))
+  return { total: mapped.length, items: mapped }
 }
 
 /** 按 id 在总表里找条目（md 路径来自 works.json） */
@@ -90,7 +96,7 @@ export function parseWorkMarkdown(id: string, markdown: string): WorkDetailPaylo
 
   const tabs: WorkTab[] = (result.env.tabs ?? []).map((content, index) => ({
     title: titles[index] ?? `Tab ${index + 1}`,
-    html: renderMarkdown(content).html,
+    html: devAssetProxyHtml(renderMarkdown(content).html),
   }))
 
   return {
