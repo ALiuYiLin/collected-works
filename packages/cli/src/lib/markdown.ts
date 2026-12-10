@@ -1,5 +1,5 @@
 import { parse as parseYaml } from 'yaml'
-import type { WorkItem } from './types'
+import type { WorkItem } from '../types'
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/i
 

@@ -7,7 +7,7 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3'
 import { assertConfig, resolveConfig, worksPrefix } from './config'
-import type { CliConfig, WorkItem } from './types'
+import type { CliConfig, WorkItem } from '../types'
 
 export function md5(body: string | Buffer): string {
   return createHash('md5').update(body).digest('hex')

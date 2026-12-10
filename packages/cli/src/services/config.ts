@@ -1,7 +1,7 @@
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
-import type { CliConfig } from './types'
+import type { CliConfig } from '../types'
 
 type ConfigKey = keyof CliConfig
 
