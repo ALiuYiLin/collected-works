@@ -1,44 +1,65 @@
 # 10coding-works
 
-作品集 CLI：把 markdown、站点配置与静态资源上传到 OSS，并维护 works.json 索引。
+把 markdown 作品、站点配置和图片上传到对象存储（S3 兼容，含阿里云 OSS）的命令行工具，并自动维护一份 `works.json` 列表索引。
+
+适合「作品集 / 博客 / 目录站」这类纯静态站点：内容放对象存储，前端只读 JSON 和 markdown，改内容不用重新构建。
+
+- Node.js >= 20
+- 支持任意 S3 兼容存储（OSS、MinIO、R2 等）
+- 没有项目概念、没有 profile，配置只有一份
 
 ## 安装
 
 ```bash
 npm i -g 10coding-works
+10coding-works --help
+```
+
+不安装也可以直接运行：
+
+```bash
+npx 10coding-works --help
+```
+
+## 快速开始
+
+```bash
+# 1. 生成配置文件
 10coding-works config init
-```
 
-也可以不安装直接用：
-
-```bash
-npx 10coding-works config init
-```
-
-作品 CLI：把 md 上传到 OSS，并维护一份全局 `works/works.json`（列表数据）。**没有项目概念、没有 profile、没有按命令的项目参数**。
-
-## 配置（一次）
-
-```bash
-10coding-works config init                 # 生成 config.env（dotenv 格式，带注释与示例）
+# 2. 填写存储信息
 10coding-works config set \
   --endpoint https://s3.oss-cn-beijing.aliyuncs.com \
   --region cn-beijing \
   --bucket my-bucket \
   --access-key-id xxx \
   --secret-access-key xxx \
-  --prefix collected-works \
-  --public-base https://static.10coding.com/works
+  --prefix my-works \
+  --public-base https://cdn.example.com/my-works
 
-10coding-works config                      # 查看当前配置（secret 打码）与配置文件路径
-10coding-works config path                 # 配置文件位置（默认当前目录 ./config.env）
-10coding-works config init --force         # 覆盖重建
-10coding-works config set config.env       # 切换/创建配置文件（记住位置）
-10coding-works config set config.env --bucket xxx   # 指定文件并写入
-10coding-works config unset                # 清空配置项
+# 3. 生成一个作品模板
+10coding-works work init my-work
+
+# 4. 编辑 my-work.md 后上传
+10coding-works add my-work.md
+
+# 5. 需要时重建列表索引
+10coding-works index
 ```
 
-配置文件是 dotenv 格式，默认生成在当前目录 `./config.env`（已 gitignore），可直接编辑：
+`--public-base` 是数据根的公开访问地址，用于把 md 里的本地图片替换成可访问的 URL。
+
+## 配置
+
+```bash
+10coding-works config                 # 查看当前配置（secret 打码）
+10coding-works config path            # 配置文件位置（默认 ./config.env）
+10coding-works config init --force    # 重新生成模板
+10coding-works config set --bucket other-bucket
+10coding-works config unset           # 清空
+```
+
+配置文件是 dotenv 格式，可以直接编辑：
 
 ```bash
 WORKS_ENDPOINT=https://s3.oss-cn-beijing.aliyuncs.com
@@ -46,104 +67,165 @@ WORKS_REGION=cn-beijing
 WORKS_BUCKET=my-bucket
 WORKS_ACCESS_KEY_ID=xxx
 WORKS_SECRET_ACCESS_KEY=xxx
-WORKS_PREFIX=collected-works
-WORKS_PUBLIC_BASE=https://static.10coding.com/works
+WORKS_PREFIX=my-works
+WORKS_PUBLIC_BASE=https://cdn.example.com/my-works
 ```
 
-优先级：环境变量（`WORKS_*`，兼容 `NUXT_S3_*`）> config.env > 默认值。配置文件写入后权限 0600。
+优先级：环境变量 > `config.env` > 默认值。配置文件写入后会尽量设置为 `0600`。
 
-## 存储约定
+也可以用 `WORKS_CONFIG=/path/to/config.env` 指定配置文件，或：
+
+```bash
+10coding-works config set ./team.env --bucket my-bucket
+```
+
+## 存储结构
 
 ```
 <prefix>/
-├─ works.json          # 索引：items[].md 指向同目录 md
-├─ site.json           # 站点配置
-├─ assets/             # 图片、二维码等静态资源（不参与 check/pull/sync）
-└─ <id>.md             # 作品 md（平铺）
+├─ works.json      # 列表索引（由 CLI 生成/维护）
+├─ site.json       # 站点配置（可选）
+├─ assets/         # 图片、二维码等资源
+└─ <id>.md         # 作品 markdown（平铺）
 ```
 
-- md 上传到 `<prefix>/<文件名>`。
-- `works.json` 里每条记录 `md`（相对数据根，如 `xxx.md`）和列表字段，由 CLI 生成/更新。
-- 没有每个项目自己的索引文件。
+- `works.json` 的 `items[]` 记录列表字段和 `md` 相对路径（如 `my-work.md`）。
+- md 默认上传到 `<prefix>/<文件名>`。
+- `assets/` 不参与列表索引，也不会被 `pull` / `sync` 下载。
+
+## 作品 markdown
+
+```md
+---
+id: my-work
+title: 我的作品
+summary: 一句话介绍。
+category: 设计
+catalog: work
+order: 1
+accent: mint
+platforms:
+  - Web
+tags:
+  - 标签
+tabs:
+  - 概览
+  - 使用
+---
+
+概览正文（可留空）
+
+::::tabs
+:::tab
+## 概览
+
+正文。
+:::
+:::tab
+## 使用
+
+更多内容。
+:::
+::::
+```
+
+- `frontmatter` 是作品信息，会被写进 `works.json`。
+- `frontmatter.tabs` 的标题数量必须和正文 `:::tab` 数量一致。
+- `add` / `set` / `publish` / `sync` 会做基础校验；`index` 会跳过没有 frontmatter 的 md。
 
 ## 命令
 
+| 命令 | 说明 |
+|---|---|
+| `list [--json]` | 列出 `<prefix>/` 下的 md |
+| `get <key\|文件名>` | 输出 md 原文 |
+| `work init [name]` | 生成作品 md 模板（默认当前目录 `<name>.md`） |
+| `add <file.md>` | 上传新 md，并写入索引（已存在会拒绝） |
+| `set <file.md>` | 覆盖已有 md，并更新索引 |
+| `rm <key\|文件名> --force` | 删除 md 和索引条目 |
+| `index` | 扫描远端 md，重建 `works.json` |
+| `check [--json]` | 比较本地目录与远端是否一致（不一致退出码 1） |
+| `pull [--out <dir>]` | 下载 md + `works.json` + `site.json` |
+| `sync [--from <dir>] [--prune]` | 只上传有变化的 md；`--prune` 删除远端多余 md |
+| `publish [--from <dir>]` | 全量上传 md + `site.json`，并重建 `works.json` |
+| `site upload [file.json]` | 上传站点配置 |
+| `site get [--out file]` | 下载站点配置 |
+| `image upload <file.md...>` | 把 md 里的本地图片转存到 `assets/` 并替换链接 |
+| `asset upload <file\|dir>` | 上传图片/二维码等资源 |
+| `asset list` | 列出 `assets/` |
+| `asset rm <name> --force` | 删除资源 |
+
+通用参数：`--dry-run`（只打印不写入）、`--json`（机器可读输出）。
+
+## 图片处理
+
+### md 图片转存（图床）
+
 ```bash
-10coding-works list [--json]                 # 原样列出 <prefix>/ 下的 md key
-10coding-works get <key|文件名>               # 打印 md
-10coding-works work init [name]             # 生成作品 md 模板（默认当前目录 ./<name>.md）
-10coding-works add <file.md>                 # 上传 + upsert index（已存在会拒绝）
-10coding-works set <file.md>                 # 覆盖已存在的 md + upsert index
-10coding-works rm <key|文件名> --force        # 删 md + 删 index 条目
-10coding-works index                         # 扫描远端所有 md，重建 works.json
-10coding-works check [--json]                # 比较本地 works/ 与远程（不一致时退出码 1）
-10coding-works pull [--out <dir>]            # 下载 md + works.json + site.json（默认 ./works）
-10coding-works sync [--from <dir>] [--prune] # 对比 ETag，只传改动；--prune 删除远端多余 md
-10coding-works publish [--from <dir>]        # 全量上传 md + site.json + 重建 works.json
-10coding-works image upload <file.md...>     # 把 md 里的本地图片转存到 <prefix>/assets/<hash>
-10coding-works asset upload <file|dir>       # 上传到 <prefix>/assets/（目录需 --recursive）
-10coding-works asset list                    # 列出 assets/
-10coding-works asset rm <name> --force       # 删除资源
-10coding-works site upload [file.json]       # 上传站点配置到 <prefix>/site.json（默认 ./site.json）
-10coding-works site get [--out file]         # 下载站点配置
-```
-
-通用参数：`--dry-run`、`--json`。
-
-## md 图片转存（图床）
-
-```bash
-10coding-works image upload ./works/lantern-type.md
+10coding-works image upload ./my-work.md
 10coding-works image upload ./a.md ./b.md --dry-run
 ```
 
-- 扫描 `![](...)` 与 `<img src="...">` 里的**本地相对路径**（跳过 http(s)、data、站内绝对路径）
-- 按文件内容 sha256 前 16 位命名，上传到 `<prefix>/assets/<hash>.<ext>`
-- 把 md 里的路径替换成 `<WORKS_PUBLIC_BASE>/assets/<hash>.<ext>`
-- 已上传过的 hash 会跳过（幂等）
-- `WORKS_PUBLIC_BASE` 没配时可用 `--base https://static.10coding.com/works`
+- 只处理 `![](...)` 和 `<img src="...">` 里的**本地相对路径**，跳过 http(s)、`data:`、站内绝对路径。
+- 按文件内容 sha256 前 16 位命名，上传到 `<prefix>/assets/<hash>.<ext>`。
+- 替换为 `<WORKS_PUBLIC_BASE>/assets/<hash>.<ext>`。
+- 同内容只上传一次，可重复执行。
 
-## 资源文件（assets）
+### 单独上传资源
 
 ```bash
-10coding-works asset upload ./wechat-10coding.jpg          # → <prefix>/assets/wechat-10coding.jpg
+10coding-works asset upload ./logo.png
 10coding-works asset upload ./qr.png --as wechat-qr-v2.png
 10coding-works asset upload ./images --recursive
 10coding-works asset list
-10coding-works asset rm wechat-10coding.jpg --force
+10coding-works asset rm logo.png --force
 ```
 
-- 资源以 `Cache-Control: public, max-age=31536000, immutable` 上传，**换图请改文件名**（如 `-v2`），否则 CDN 可能一直用旧缓存。
-- `check` / `pull` / `sync` / `publish` 都会忽略 `assets/`，不会把资源拉到本地，也不会因资源差异阻止 push。
-- 在 `site.json` 里直接引用绝对地址：
-  ```json
-  "logo": "https://static.10coding.com/works/assets/logo.png",
-  "qrImage": "https://static.10coding.com/works/assets/wechat-10coding.jpg"
-  ```
+资源会以长缓存（`immutable`）上传，**换图请换文件名**（例如 `logo-v2.png`），避免 CDN 返回旧图。
 
-## git pre-push 检查
+在 `site.json` 里直接引用完整地址：
 
-仓库内置 `.githooks/pre-push`：推送前执行 `10coding-works check`，本地 `works/` 与远程不一致时阻止推送。
+```json
+{
+  "logo": "https://cdn.example.com/my-works/assets/logo.png",
+  "footerChannels": [
+    {
+      "icon": "wechat",
+      "label": "公众号",
+      "qrImage": "https://cdn.example.com/my-works/assets/wechat-qr.png"
+    }
+  ]
+}
+```
+
+`site.json` 与 `assets/` 都不会触发前端重新构建，改完上传即可生效（必要时刷新 CDN 缓存）。
+
+## 与本地目录同步
 
 ```bash
-pnpm hooks:install   # 设置 core.hooksPath=.githooks（每个 clone 执行一次）
-WORKS_SKIP_HOOK=1 git push   # 临时跳过
+10coding-works pull --out ./content      # 拉取远端内容
+10coding-works check --from ./content    # 检查本地与远端是否一致
+10coding-works sync --from ./content     # 只传变化的 md
+10coding-works publish --from ./content  # 全量上传
 ```
 
-## 校验
-
-`add/set/publish/sync` 会检查：
-
-- `frontmatter.title / summary / category` 必填
-- `frontmatter.tabs` 数量与正文 `:::tab` 数量一致
-
-缺 frontmatter 的 md 在 `index` 时会被跳过并打印 `[skip]`。
-
-## 开发
+`check` 适合放在提交前或 CI 中，确保本地内容已经发布：
 
 ```bash
-pnpm -C packages/cli build       # Rollup → dist/index.js（bin: 10coding-works）
-pnpm -C packages/cli typecheck
+10coding-works check || echo "内容还没同步到远端"
 ```
 
-在仓库根用 `pnpm works ...`（会先构建再运行）。
+## 常见问题
+
+**Q: `site.json` 上传了但页面没变？**
+CDN 可能缓存了旧文件。刷新 `/site.json` 的缓存，或把该路径设成短缓存/不缓存。
+
+**Q: 图片直链 403？**
+如果对象存储开了防盗链，直接打开资源 URL 会没有 Referer 而被拒绝；站点内引用通常正常。按需允许空 Referer 或把站点域名加入白名单。
+
+**Q: `assets/` 会被 `pull` 下来吗？**
+不会。`pull` / `sync` / `check` 只处理 md、`works.json`、`site.json`。
+
+## License
+
+MIT
