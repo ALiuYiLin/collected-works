@@ -92,6 +92,8 @@ export function parseWorkMarkdown(id: string, markdown: string): WorkDetailPaylo
   const result = renderMarkdown(markdown)
   const frontmatter = (result.env.frontmatter ?? {}) as Record<string, unknown>
   const item = toWorkItem(frontmatter, id)
+  const cover = devAssetProxy(item.cover)
+  const icon = devAssetProxy(item.icon)
   const titles = Array.isArray(frontmatter.tabs) ? frontmatter.tabs.map(String) : []
 
   const tabs: WorkTab[] = (result.env.tabs ?? []).map((content, index) => ({
@@ -101,6 +103,8 @@ export function parseWorkMarkdown(id: string, markdown: string): WorkDetailPaylo
 
   return {
     ...item,
+    cover,
+    icon,
     version: typeof frontmatter.version === 'string' ? frontmatter.version : undefined,
     updated: typeof frontmatter.updated === 'string' ? frontmatter.updated : undefined,
     size: typeof frontmatter.size === 'string' ? frontmatter.size : undefined,

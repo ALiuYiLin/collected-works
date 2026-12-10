@@ -8,7 +8,7 @@ order: 1
 featured: 1
 recommend: true
 accent: mint
-icon: 作
+icon: https://static.10coding.com/works/assets/10coding-logo.svg
 cover: https://static.10coding.com/works/assets/cover-10coding-works.jpg
 platforms:
   - Web

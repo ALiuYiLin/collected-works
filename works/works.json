@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-10T08:57:39.675Z",
+  "updatedAt": "2026-12-10T09:08:07.526Z",
   "items": [
     {
-      "md": "md/43532e7ddd5f9d48.md",
+      "md": "md/90f35f01ebd814ae.md",
       "id": "10coding-works",
       "url": "/works/10coding-works",
       "title": "10coding works",
@@ -15,7 +15,7 @@
         "Web"
       ],
       "accent": "mint",
-      "icon": "作",
+      "icon": "https://static.10coding.com/works/assets/10coding-logo.svg",
       "cover": "https://static.10coding.com/works/assets/cover-10coding-works.jpg",
       "tags": [
         "作品集",
