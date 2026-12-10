@@ -51,9 +51,8 @@ function dataDevPlugin(remoteBase: string): Plugin {
         if (!isDataPath(pathname) && !isAssetProxy(pathname)) return next()
 
         if (remoteBase) {
-          // 防盗链通常校验 Referer；Node 侧 fetch 默认不带，统一补站点来源
-          const referer = process.env.VITE_WORKS_REFERER || 'https://works.10coding.com/'
-          fetch(`${remoteBase}${assetPath}`, { headers: { referer } })
+          // 防盗链允许空 Referer，Node 侧 fetch 不带 Referer 即可
+          fetch(`${remoteBase}${assetPath}`)
             .then(async (upstream) => {
               if (!upstream.ok) {
                 res.statusCode = upstream.status
