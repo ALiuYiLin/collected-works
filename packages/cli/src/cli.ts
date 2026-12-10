@@ -278,10 +278,46 @@ function resolveKey(storage: WorksStorage, arg: string): string {
   return storage.keyFor(normalized)
 }
 
+interface LocalWork {
+  file: string
+  id: string
+  hash: string
+  markdown: string
+  key: string
+  md: string
+  item: WorkItem
+}
+
+function sha16(value: string | Buffer): string {
+  return createHash('sha256').update(value).digest('hex').slice(0, 16)
+}
+
+function readLocalWork(storage: WorksStorage, file: string): LocalWork {
+  const markdown = readFileSync(file, 'utf8')
+  const { frontmatter, body } = splitFrontmatter(markdown)
+  const id = assertId(String(frontmatter.id ?? idFromKey(basename(file))))
+
+  assertTabs(frontmatter, body)
+
+  const hash = sha16(markdown)
+  const key = storage.mdKey(hash)
+  const md = storage.publicKey(key)
+
+  return {
+    file,
+    id,
+    hash,
+    markdown,
+    key,
+    md,
+    item: toItem({ ...frontmatter, id }, md),
+  }
+}
+
 async function rebuildIndex(storage: WorksStorage): Promise<WorkItem[]> {
   const items: WorkItem[] = []
 
-  for (const entry of await storage.listMarkdown(storage.prefixPath ? `${storage.prefixPath}/` : '')) {
+  for (const entry of await storage.listMarkdown()) {
     const markdown = await storage.getText(entry.key)
     if (markdown === null) continue
 
@@ -377,69 +413,54 @@ async function checkCommand(storage: WorksStorage, flags: ParsedArgs['flags'], j
   const fromDir = typeof flags.from === 'string' ? flags.from : join(process.cwd(), 'works')
   if (!existsSync(fromDir)) throw new Error(`目录不存在：${fromDir}`)
 
-  const localFiles = walkMarkdown(fromDir)
-  const remote = new Map(
-    (await storage.listMarkdown(storage.prefixPath ? `${storage.prefixPath}/` : '')).map((item) => [
-      item.key,
-      item.etag,
-    ]),
-  )
-
   const differences: WorksDiff[] = []
-  const localKeys = new Set<string>()
+  const localWorks: LocalWork[] = []
 
-  for (const file of localFiles) {
+  for (const file of walkMarkdown(fromDir)) {
     const rel = relative(fromDir, file).split(sep).join('/')
     if (rel.startsWith('assets/')) continue
 
-    const key = storage.keyFor(rel)
-    localKeys.add(key)
+    try {
+      localWorks.push(readLocalWork(storage, file))
+    } catch (error) {
+      console.warn(`[skip] ${rel}: ${(error as Error).message}`)
+    }
+  }
 
-    const etag = remote.get(key)
-    if (!etag) {
-      differences.push({ kind: 'local-only', path: `works/${rel}` })
+  const remoteItems = await storage.readIndex()
+  const localById = new Map(localWorks.map((work) => [work.id, work]))
+  const remoteById = new Map(remoteItems.map((item) => [item.id, item]))
+  let indexChanged = false
+
+  for (const work of localWorks) {
+    const remote = remoteById.get(work.id)
+
+    if (!remote) {
+      differences.push({ kind: 'local-only', path: `works/${work.id}.md` })
       continue
     }
 
-    const content = readFileSync(file, 'utf8')
+    if (remote.md !== work.md) {
+      differences.push({ kind: 'changed', path: `works/${work.id}.md` })
+    }
 
-    if (etag !== md5(content)) {
-      // ETag 可能是 multipart/被改写，回源内容再确认一次
-      const remoteText = await storage.getText(key)
-      if (remoteText === null || md5(remoteText) !== md5(content)) {
-        differences.push({ kind: 'changed', path: `works/${rel}` })
-      }
+    if (JSON.stringify(remote) !== JSON.stringify(work.item)) {
+      indexChanged = true
     }
   }
 
-  for (const key of remote.keys()) {
-    if (!localKeys.has(key)) differences.push({ kind: 'remote-only', path: storage.publicKey(key) })
+  for (const remote of remoteItems) {
+    if (!localById.has(remote.id)) {
+      differences.push({ kind: 'remote-only', path: remote.md })
+    }
   }
 
-  // works.json（忽略 updatedAt，按 items 比较）
-  const localIndexPath = join(fromDir, 'works.json')
-  const localIndex = existsSync(localIndexPath) ? JSON.parse(readFileSync(localIndexPath, 'utf8')) : null
-  const remoteIndexRaw = await storage.getText(storage.indexKey)
-  const remoteIndex = remoteIndexRaw ? JSON.parse(remoteIndexRaw) : null
+  if (indexChanged) differences.push({ kind: 'works.json', path: 'works/works.json' })
 
-  const indexItems = (value: { items?: unknown[] } | null) =>
-    JSON.stringify(
-      [...(value?.items ?? [])].sort((a, b) =>
-        String((a as { id?: string }).id).localeCompare(String((b as { id?: string }).id)),
-      ),
-    )
-
-  if (indexItems(localIndex) !== indexItems(remoteIndex)) {
-    differences.push({ kind: 'works.json', path: 'works/works.json' })
-  }
-
-  // site.json
   const localSitePath = join(fromDir, 'site.json')
   const localSite = existsSync(localSitePath) ? readFileSync(localSitePath, 'utf8') : null
   const remoteSite = await storage.getText(storage.siteKey)
-  if (localSite !== remoteSite) {
-    differences.push({ kind: 'site.json', path: 'works/site.json' })
-  }
+  if (localSite !== remoteSite) differences.push({ kind: 'site.json', path: 'works/site.json' })
 
   const consistent = differences.length === 0
 
@@ -450,11 +471,10 @@ async function checkCommand(storage: WorksStorage, flags: ParsedArgs['flags'], j
   } else {
     console.log('本地 works/ 与远程不一致：')
     for (const item of differences) {
-      const mark =
-        item.kind === 'local-only' ? '+' : item.kind === 'remote-only' ? '-' : '~'
+      const mark = item.kind === 'local-only' ? '+' : item.kind === 'remote-only' ? '-' : '~'
       console.log(`  ${mark} ${item.kind.padEnd(11)} ${item.path}`)
     }
-    console.log('\n本地有改动 → pnpm works publish；远程有新内容 → pnpm works pull')
+    console.log('\n本地有改动 → 10coding-works publish；远程有新内容 → 10coding-works pull')
   }
 
   if (!consistent) process.exitCode = 1
@@ -564,7 +584,7 @@ export async function run(argv: string[]): Promise<void> {
 
   switch (command) {
     case 'list': {
-      const objects = await storage.listMarkdown(storage.prefixPath ? `${storage.prefixPath}/` : '')
+      const objects = await storage.listMarkdown()
 
       if (json) {
         console.log(JSON.stringify({ base: storage.base, objects }, null, 2))
@@ -572,15 +592,23 @@ export async function run(argv: string[]): Promise<void> {
       }
 
       for (const item of objects) console.log(item.key)
-      console.log(`\n共 ${objects.length} 个 md（${storage.base}/）`)
+      console.log(`\n共 ${objects.length} 个 md（${storage.mdPrefix}）`)
       return
     }
 
     case 'get': {
       const arg = positional[0]
-      if (!arg) throw new Error('用法：10coding-works get <key|文件名>')
+      if (!arg) throw new Error('用法：10coding-works get <id|key>')
 
-      const markdown = await storage.getText(resolveKey(storage, arg))
+      const index = await storage.readIndex()
+      const item = index.find((entry) => entry.id === arg) ?? index.find((entry) => entry.md === arg)
+      const key = item
+        ? storage.base
+          ? `${storage.base}/${item.md}`
+          : item.md
+        : resolveKey(storage, arg)
+
+      const markdown = await storage.getText(key)
       if (markdown === null) throw new Error(`不存在：${arg}`)
       process.stdout.write(markdown)
       return
@@ -591,36 +619,50 @@ export async function run(argv: string[]): Promise<void> {
       const file = positional[0] ?? (typeof flags.file === 'string' ? flags.file : undefined)
       if (!file) throw new Error('用法：10coding-works add <file.md>')
 
-      const markdown = readInput(file)
-      const { frontmatter, body } = splitFrontmatter(markdown)
-      const id = assertId(String(frontmatter.id ?? idFromKey(file)))
-      const key = storage.keyFor(basename(file))
-      const exists = (await storage.getText(key)) !== null
+      const local = readLocalWork(storage, file)
+      const index = await storage.readIndex()
+      const exists = index.some((entry) => entry.id === local.id)
 
-      if (command === 'add' && exists) throw new Error(`已存在：${key}（用 works set）`)
-      if (command === 'set' && !exists) throw new Error(`不存在：${key}（用 works add）`)
+      if (command === 'add' && exists) throw new Error(`已存在：${local.id}（用 10coding-works set）`)
+      if (command === 'set' && !exists) throw new Error(`不存在：${local.id}（用 10coding-works add）`)
 
-      assertTabs(frontmatter, body)
-      await storage.putText(key, ensureTrailingNewline(markdown))
-      await upsertIndex(storage, toItem({ ...frontmatter, id }, storage.publicKey(key)))
-      emit({ ok: true, id, md: key, action: command }, json)
+      if ((await storage.getText(local.key)) === null) {
+        await storage.putText(local.key, local.markdown)
+      }
+
+      await storage.writeIndex(
+        command === 'add'
+          ? [...index, local.item]
+          : index.map((entry) => (entry.id === local.id ? local.item : entry)),
+      )
+      emit({ ok: true, id: local.id, md: local.md, action: command }, json)
       return
     }
 
     case 'rm': {
       const arg = positional[0]
-      if (!arg) throw new Error('用法：10coding-works rm <key|文件名> --force')
+      if (!arg) throw new Error('用法：10coding-works rm <id> --force')
 
-      const key = resolveKey(storage, arg)
+      const index = await storage.readIndex()
+      const item =
+        index.find((entry) => entry.id === arg) ??
+        index.find((entry) => entry.md === arg) ??
+        index.find((entry) => entry.md === storage.publicKey(arg))
+
+      if (!item) throw new Error(`作品不存在：${arg}`)
+
       if (flags.force !== true) {
-        console.log(`将删除 ${key}。确认请加 --force`)
+        console.log(`将删除 ${item.id}（${item.md}）。确认请加 --force`)
         return
       }
 
-      const index = await storage.readIndex()
-      await storage.writeIndex(index.filter((item) => item.md !== storage.publicKey(key)))
-      await storage.deleteKey(key)
-      emit({ ok: true, md: key, action: 'rm' }, json)
+      const next = index.filter((entry) => entry !== item)
+      if (!next.some((entry) => entry.md === item.md)) {
+        await storage.deleteKey(storage.base ? `${storage.base}/${item.md}` : item.md)
+      }
+
+      await storage.writeIndex(next)
+      emit({ ok: true, id: item.id, md: item.md, action: 'rm' }, json)
       return
     }
 
@@ -632,26 +674,24 @@ export async function run(argv: string[]): Promise<void> {
 
     case 'pull': {
       const outDir = typeof flags.out === 'string' ? flags.out : join(process.cwd(), 'works')
-      const objects = await storage.listMarkdown()
+      const index = await storage.readIndex()
 
       mkdirSync(outDir, { recursive: true })
       let files = 0
 
-      for (const entry of objects) {
-        const markdown = await storage.getText(entry.key)
+      for (const item of index) {
+        const key = storage.base ? `${storage.base}/${item.md}` : item.md
+        const markdown = await storage.getText(key)
         if (markdown === null) continue
-        const rel = entry.key.slice(storage.base.length + 1)
-        const target = join(outDir, rel)
-        mkdirSync(join(target, '..'), { recursive: true })
-        writeFileSync(target, markdown)
+
+        writeFileSync(join(outDir, `${item.id}.md`), markdown)
         files += 1
       }
 
       const rawIndex = await storage.getText(storage.indexKey)
       if (rawIndex !== null) writeFileSync(join(outDir, 'works.json'), rawIndex)
 
-      const siteKey = storage.siteKey
-      const rawSite = await storage.getText(siteKey)
+      const rawSite = await storage.getText(storage.siteKey)
       if (rawSite !== null) writeFileSync(join(outDir, 'site.json'), rawSite)
 
       emit({ ok: true, dir: outDir, files }, json)
@@ -662,35 +702,29 @@ export async function run(argv: string[]): Promise<void> {
     case 'publish': {
       const fromDir = typeof flags.from === 'string' ? flags.from : join(process.cwd(), 'works')
       const localFiles = walkMarkdown(fromDir)
-      const remote = new Map((await storage.listMarkdown(storage.prefixPath ? `${storage.prefixPath}/` : '')).map((item) => [item.key, item.etag]))
+      const existing = new Set((await storage.listMarkdown()).map((item) => item.key))
+      const works: LocalWork[] = []
       let uploaded = 0
       let skipped = 0
       let removed = 0
 
       for (const file of localFiles) {
         const rel = relative(fromDir, file).split(sep).join('/')
-        const key = storage.base ? `${storage.base}/${rel}` : rel
-        const markdown = readFileSync(file, 'utf8')
-        const etag = remote.get(key)
+        if (rel.startsWith('assets/')) continue
 
-        if (command === 'sync' && etag && etag === md5(markdown)) {
+        const work = readLocalWork(storage, file)
+        works.push(work)
+
+        if (existing.has(work.key)) {
           skipped += 1
           continue
         }
 
-        await storage.putText(key, markdown)
-        remote.delete(key)
+        await storage.putText(work.key, work.markdown)
+        existing.add(work.key)
         uploaded += 1
       }
 
-      if (command === 'sync' && flags.prune === true) {
-        for (const key of remote.keys()) {
-          await storage.deleteKey(key)
-          removed += 1
-        }
-      }
-
-      // publish 同时同步站点配置；assets 仍由 asset/image 命令单独处理
       if (command === 'publish') {
         const sitePath = join(fromDir, 'site.json')
         if (existsSync(sitePath)) {
@@ -698,8 +732,18 @@ export async function run(argv: string[]): Promise<void> {
         }
       }
 
-      const items = await rebuildIndex(storage)
-      emit({ ok: true, uploaded, skipped, removed, total: items.length }, json)
+      await storage.writeIndex(works.map((work) => work.item))
+
+      if (flags.prune === true) {
+        const referenced = new Set(works.map((work) => work.key))
+        for (const entry of await storage.listAllMarkdown()) {
+          if (referenced.has(entry.key)) continue
+          await storage.deleteKey(entry.key)
+          removed += 1
+        }
+      }
+
+      emit({ ok: true, uploaded, skipped, removed, total: works.length }, json)
       return
     }
 

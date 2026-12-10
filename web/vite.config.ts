@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
@@ -69,7 +70,21 @@ function dataDevPlugin(remoteBase: string): Plugin {
         }
 
         const name = assetPath.replace(/^\/+/, '')
-        const file = normalize(join(worksRoot, name))
+        let file = normalize(join(worksRoot, name))
+
+        // 本地按 <id>.md 存，远端是 md/<hash>.md，用 works.json 做映射
+        if (!existsSync(file) && name.startsWith('md/')) {
+          try {
+            const index = JSON.parse(readFileSync(join(worksRoot, 'works.json'), 'utf8')) as {
+              items?: { id?: string; md?: string }[]
+            }
+            const item = index.items?.find((entry) => entry.md === name)
+            if (item?.id) file = normalize(join(worksRoot, `${item.id}.md`))
+          } catch {
+            // 忽略，走 404
+          }
+        }
+
         if (!file.startsWith(worksRoot)) return next()
 
         readFile(file)

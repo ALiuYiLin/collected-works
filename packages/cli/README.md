@@ -85,12 +85,13 @@ WORKS_PUBLIC_BASE=https://cdn.example.com/my-works
 <prefix>/
 ├─ works.json      # 列表索引（由 CLI 生成/维护）
 ├─ site.json       # 站点配置（可选）
-├─ assets/         # 图片、二维码等资源
-└─ <id>.md         # 作品 markdown（平铺）
+├─ md/<hash>.md    # 作品 markdown，按内容 hash 命名
+└─ assets/         # 图片、二维码等资源
 ```
 
-- `works.json` 的 `items[]` 记录列表字段和 `md` 相对路径（如 `my-work.md`）。
-- md 默认上传到 `<prefix>/<文件名>`。
+- `works.json` 的 `items[]` 记录 `id`、列表字段和 `md` 相对路径（如 `md/7c62d7c902596209.md`）。
+- 本地保留可读文件名（`my-work.md`）；上传时按内容 hash 命名，内容变则 URL 变，适合长缓存。
+- `pull` 会按 `id` 还原成 `<id>.md`。
 - `assets/` 不参与列表索引，也不会被 `pull` / `sync` 下载。
 
 ## 作品 markdown
@@ -137,14 +138,14 @@ tabs:
 
 | 命令 | 说明 |
 |---|---|
-| `list [--json]` | 列出 `<prefix>/` 下的 md |
-| `get <key\|文件名>` | 输出 md 原文 |
+| `list [--json]` | 列出 `<prefix>/md/` 下的 md |
+| `get <id\|key>` | 输出 md 原文 |
 | `work init [name]` | 生成作品 md 模板（默认当前目录 `<name>.md`） |
 | `add <file.md>` | 上传新 md，并写入索引（已存在会拒绝） |
 | `set <file.md>` | 覆盖已有 md，并更新索引 |
-| `rm <key\|文件名> --force` | 删除 md 和索引条目 |
-| `index` | 扫描远端 md，重建 `works.json` |
-| `check [--json]` | 比较本地目录与远端是否一致（不一致退出码 1） |
+| `rm <id\|key> --force` | 删除 md 和索引条目 |
+| `index` | 扫描远端 `md/`，重建 `works.json` |
+| `check [--json]` | 比较本地 md 与远端索引/内容是否一致（不一致退出码 1） |
 | `pull [--out <dir>]` | 下载 md + `works.json` + `site.json` |
 | `sync [--from <dir>] [--prune]` | 只上传有变化的 md；`--prune` 删除远端多余 md |
 | `publish [--from <dir>]` | 全量上传 md + `site.json`，并重建 `works.json` |

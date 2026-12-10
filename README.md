@@ -8,9 +8,10 @@
 collected-works/
 ├─ site.json                 # 站点配置（品牌/nav/首页文案/页脚），CLI 上传
 ├─ works/                    # 内容（md 的本地副本，git 管理）
-│  ├─ works.json             # 索引（列表字段 + 每个 md 的路径）
+│  ├─ works.json             # 索引（列表字段 + 每个 md 的 hash 路径）
 │  ├─ site.json              # 站点配置
-│  └─ <id>.md                # 作品 md：frontmatter + 概览 + ::::tabs（平铺）
+│  ├─ md/<hash>.md           # 作品 md（上传时按内容 hash 命名）
+│  └─ assets/                # 图片等资源
 ├─ web/                      # Vue 3 + Vite SPA
 │  ├─ index.html
 │  ├─ vite.config.ts

@@ -18,9 +18,10 @@ Vue 3 + TypeScript + Vite 的**纯前端 SPA**：浏览器直接拉取 OSS（经
 ## 数据
 
 ```
-works/works.json       # 索引：items[].md 指向同目录 md（相对数据根）
+works/works.json       # 索引：items[].md 指向 md/<hash>.md
 works/site.json        # 站点配置
-works/<id>.md          # 作品 md（平铺）
+works/md/<hash>.md     # 作品 md（内容寻址）
+works/assets/*         # 图片等资源
 ```
 
 md 的 `frontmatter` 存作品信息；正文里 `::::tabs` 包多个 `:::tab`，每个 tab 的原文会被 tabs 插件放进 `env.tabs`，标题取 `frontmatter.tabs` 对应下标。

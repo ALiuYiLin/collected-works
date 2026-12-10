@@ -55,6 +55,14 @@ export class WorksStorage {
     return this.base ? `${this.base}/assets/` : 'assets/'
   }
 
+  get mdPrefix(): string {
+    return this.base ? `${this.base}/md/` : 'md/'
+  }
+
+  mdKey(hash: string): string {
+    return `${this.mdPrefix}${hash}.md`
+  }
+
   assetKey(name: string): string {
     return `${this.assetPrefix}${name.replace(/^\/+/, '')}`
   }
@@ -161,9 +169,14 @@ export class WorksStorage {
     return items
   }
 
-  async listMarkdown(prefix = `${this.base}/`): Promise<{ key: string; etag: string }[]> {
+  async listMarkdown(prefix = this.mdPrefix): Promise<{ key: string; etag: string }[]> {
+    return (await this.listObjects(prefix)).filter((item) => item.key.endsWith('.md'))
+  }
+
+  /** 数据根下所有 md（排除 assets），用于 prune/迁移 */
+  async listAllMarkdown(): Promise<{ key: string; etag: string }[]> {
     const assetPrefix = this.assetPrefix
-    return (await this.listObjects(prefix)).filter(
+    return (await this.listObjects(this.base ? `${this.base}/` : '')).filter(
       (item) => item.key.endsWith('.md') && !item.key.startsWith(assetPrefix),
     )
   }
