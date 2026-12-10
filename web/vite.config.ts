@@ -101,15 +101,15 @@ function dataDevPlugin(remoteBase: string, worksDir?: string): Plugin {
   }
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const repoRoot = fileURLToPath(new URL('..', import.meta.url))
   const env = loadEnv(mode, repoRoot, '')
   const worksDirValue = process.env.WORKS_DIR
   const useLocal = mode === 'dev-local'
   const remoteBase = useLocal ? '' : (env.VITE_WORKS_BASE_URL ?? '').replace(/\/+$/, '')
 
-  // 不设默认目录：本地模式必须显式指定 --worksDir
-  if (!remoteBase && !worksDirValue) {
+  // 只有本地 dev 需要数据目录；build 用内联的 works/site.json 兜底
+  if (command === 'serve' && !remoteBase && !worksDirValue) {
     throw new Error('未指定本地数据目录：pnpm dev:local --worksDir <dir>')
   }
 
