@@ -12,8 +12,8 @@
     "pretypecheck": "pnpm -C ../packages/mdit-remote build",
     "lint": "eslint .",
     "typecheck": "vue-tsc --noEmit",
-    "dev:local": "vite --mode dev-local",
-    "dev:remote": "vite --mode dev-remote"
+    "dev:local": "node scripts/dev.mjs dev-local",
+    "dev:remote": "node scripts/dev.mjs dev-remote"
   },
   "dependencies": {
     "@collected-works/mdit-remote": "workspace:*",

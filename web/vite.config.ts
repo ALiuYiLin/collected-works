@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { extname, join, normalize } from 'node:path'
+import { extname, join, normalize, resolve } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
@@ -22,8 +22,8 @@ function importmapPlugin(): Plugin {
  * - 没配 → 直接读仓库根的 works/
  * 只处理数据路径，不会拦截 /works/:id 这类前端路由。
  */
-function dataDevPlugin(remoteBase: string): Plugin {
-  const worksRoot = fileURLToPath(new URL('../works', import.meta.url))
+function dataDevPlugin(remoteBase: string, worksDir?: string): Plugin {
+  const worksRoot = worksDir ? resolve(worksDir) : fileURLToPath(new URL('../works', import.meta.url))
   const types: Record<string, string> = {
     '.json': 'application/json; charset=utf-8',
     '.md': 'text/markdown; charset=utf-8',
@@ -102,11 +102,12 @@ function dataDevPlugin(remoteBase: string): Plugin {
 export default defineConfig(({ mode }) => {
   const repoRoot = fileURLToPath(new URL('..', import.meta.url))
   const env = loadEnv(mode, repoRoot, '')
+  const worksDirValue = process.env.WORKS_DIR
   const useLocal = mode === 'dev-local'
   const remoteBase = useLocal ? '' : (env.VITE_WORKS_BASE_URL ?? '').replace(/\/+$/, '')
 
   return {
-    plugins: [vue(), importmapPlugin(), dataDevPlugin(remoteBase)],
+    plugins: [vue(), importmapPlugin(), dataDevPlugin(remoteBase, worksDirValue)],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
