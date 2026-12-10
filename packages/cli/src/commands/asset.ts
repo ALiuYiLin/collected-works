@@ -1,15 +1,15 @@
 import { readFileSync, statSync } from 'node:fs'
 import { basename, relative, sep } from 'node:path'
-import type { ParsedArgs } from '../lib/args'
 import { walkFiles } from '../lib/walk'
 import { assetContentType } from '../lib/mime'
 import type { WorksStorage } from '../services/storage'
+import type { CliFlags } from '../types'
 import { emit } from '../output/logger'
 
 export async function assetCommand(
   storage: WorksStorage,
   positional: string[],
-  flags: ParsedArgs['flags'],
+  flags: CliFlags,
   json: boolean,
 ): Promise<void> {
   const action = positional[0]

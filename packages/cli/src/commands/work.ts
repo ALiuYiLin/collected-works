@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { assertId } from '../lib/markdown'
+import type { CliFlags } from '../types'
 import { emit } from '../output/logger'
-import type { ParsedArgs } from '../lib/args'
 
 function workTemplate(id: string): string {
   return `---
@@ -40,7 +40,7 @@ tabs:
 `
 }
 
-export function workCommand(positional: string[], flags: ParsedArgs['flags'], json: boolean): void {
+export function workCommand(positional: string[], flags: CliFlags, json: boolean): void {
   const action = positional[0]
 
   if (action !== 'init') {

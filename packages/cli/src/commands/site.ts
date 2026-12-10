@@ -1,14 +1,14 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { ParsedArgs } from '../lib/args'
 import { readInput } from '../lib/io'
 import type { WorksStorage } from '../services/storage'
+import type { CliFlags } from '../types'
 import { emit } from '../output/logger'
 
 export async function siteCommand(
   storage: WorksStorage,
   positional: string[],
-  flags: ParsedArgs['flags'],
+  flags: CliFlags,
   json: boolean,
 ): Promise<void> {
   const action = positional[0] ?? 'upload'

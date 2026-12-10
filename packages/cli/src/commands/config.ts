@@ -2,13 +2,13 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { configPath, initConfig, maskedConfig, resetConfig, saveConfig, setConfigPath } from '../services/config'
 import type { WorksStorage } from '../services/storage'
+import type { CliFlags } from '../types'
 import { emit } from '../output/logger'
-import type { ParsedArgs } from '../lib/args'
 
 export function configCommand(
   storage: WorksStorage,
   positional: string[],
-  flags: ParsedArgs['flags'],
+  flags: CliFlags,
   json: boolean,
 ): void {
   const action = positional[0]

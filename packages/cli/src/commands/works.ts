@@ -1,4 +1,3 @@
-import type { ParsedArgs } from '../lib/args'
 import { readLocalWork, rebuildIndex } from '../services/works'
 import type { WorksStorage } from '../services/storage'
 import { emit } from '../output/logger'
@@ -97,6 +96,3 @@ export function resolveKey(storage: WorksStorage, arg: string): string {
   return storage.keyFor(normalized)
 }
 
-export function addFileArg(positional: string[], flags: ParsedArgs['flags']): string | undefined {
-  return positional[0] ?? (typeof flags.file === 'string' ? flags.file : undefined)
-}

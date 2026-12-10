@@ -1,9 +1,9 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import type { ParsedArgs } from '../lib/args'
 import { sha16 } from '../lib/hash'
 import { assetContentType, imageExt, isRemoteImage } from '../lib/mime'
 import type { WorksStorage } from '../services/storage'
+import type { CliFlags } from '../types'
 
 const MD_IMAGE = /!\[([^\]]*)\]\((\S+?)(\s+"[^"]*")?\)/g
 const HTML_IMAGE = /(<img\b[^>]*?\bsrc=)(["'])(.*?)\2/gi
@@ -11,7 +11,7 @@ const HTML_IMAGE = /(<img\b[^>]*?\bsrc=)(["'])(.*?)\2/gi
 export async function imageCommand(
   storage: WorksStorage,
   positional: string[],
-  flags: ParsedArgs['flags'],
+  flags: CliFlags,
   json: boolean,
   dryRun: boolean,
 ): Promise<void> {

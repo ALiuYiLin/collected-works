@@ -29,3 +29,5 @@ export interface CliConfig {
   publicBase: string
   forcePathStyle: boolean
 }
+
+export type CliFlags = Record<string, string | true>

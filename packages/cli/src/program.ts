@@ -1,118 +1,156 @@
-import { parseArgs } from './lib/args'
+import { cac } from 'cac'
 import { WorksStorage } from './services/storage'
+import type { CliFlags } from './types'
 import { configCommand } from './commands/config'
 import { workCommand } from './commands/work'
-import { addOrSetCommand, addFileArg, getCommand, indexCommand, listCommand, rmCommand } from './commands/works'
+import { addOrSetCommand, getCommand, indexCommand, listCommand, rmCommand } from './commands/works'
 import { checkCommand, pullCommand, syncOrPublishCommand } from './commands/sync'
 import { assetCommand } from './commands/asset'
 import { imageCommand } from './commands/image'
 import { siteCommand } from './commands/site'
 
-function help(): string {
-  return `作品 CLI（10coding-works）
+function toFlags(options: Record<string, unknown>): CliFlags {
+  const flags: CliFlags = {}
 
-  10coding-works config [init|set|get|unset|path]
-  10coding-works list [--json]                     # 原样列出 <prefix>/md/ 下的 md key
-  10coding-works get <id|key>
-  10coding-works work init [name]                  # 在当前目录 <name>.md 生成模板
-  10coding-works add <file.md>                     # 上传到 <prefix>/md/<hash>.md
-  10coding-works set <file.md>
-  10coding-works rm <id|key> --force
-  10coding-works index                             # 扫描远端 md，重建 works.json
-  10coding-works check [--from <dir>] [--json]     # 比较本地 works/ 与远端是否一致
-  10coding-works pull [--out <dir>]                # 下载 md + works.json + site.json（默认 ./works）
-  10coding-works sync [--from <dir>] [--prune]     # 只传改动；--prune 删除远端多余 md
-  10coding-works publish [--from <dir>]            # 全量上传 + 重建 works.json
-  10coding-works image upload <file.md...>         # 把 md 里的本地图片转存到 <prefix>/assets/<hash>
-  10coding-works asset upload <file|dir>           # 上传资源到 <prefix>/assets/
-  10coding-works asset list                        # 列出 assets/
-  10coding-works asset rm <name> --force           # 删除资源
-  10coding-works site upload [file.json]           # 上传站点配置到 <prefix>/site.json
-  10coding-works site get [--out file]             # 下载站点配置
+  for (const [key, value] of Object.entries(options)) {
+    if (value === undefined || value === false) continue
+    const dashed = key.replace(/[A-Z]/g, (match) => `-${match.toLowerCase()}`)
+    flags[dashed] = value === true ? true : String(value)
+  }
 
-通用：--dry-run  --json
-`
+  return flags
+}
+
+function storageFor(options: Record<string, unknown>): WorksStorage {
+  return new WorksStorage(Boolean(options.dryRun))
 }
 
 export async function run(argv: string[]): Promise<void> {
-  const { command, positional, flags } = parseArgs(argv)
-  const json = flags.json === true
-  const dryRun = flags['dry-run'] === true
+  const cli = cac('10coding-works')
 
-  if (command === 'config') {
-    configCommand(new WorksStorage(dryRun), positional, flags, json)
+  const output = (cmd: ReturnType<typeof cli.command>) => cmd.option('--json', 'JSON 输出').option('--dry-run', '只打印不写入')
+
+  cli
+    .command('config [action] [...args]', '配置：init/set/get/unset/path')
+    .option('--endpoint <value>', 'S3 endpoint')
+    .option('--region <value>', '区域')
+    .option('--bucket <value>', 'Bucket')
+    .option('--access-key-id <value>', 'AccessKey ID')
+    .option('--secret-access-key <value>', 'AccessKey Secret')
+    .option('--prefix <value>', '对象前缀')
+    .option('--public-base <value>', '数据根公开地址')
+    .option('--force-path-style [value]', 'path-style')
+    .option('--force', '覆盖已有配置')
+    .option('--json', 'JSON 输出')
+    .action((action: string | undefined, args: string[], options: Record<string, unknown>) => {
+      const flags = toFlags(options)
+      const positional = [action, ...args].filter((value): value is string => Boolean(value))
+      configCommand(storageFor(options), positional, flags, options.json === true)
+    })
+
+  output(cli.command('list', '列出 md')).action(async (options: Record<string, unknown>) => {
+    await listCommand(storageFor(options), options.json === true)
+  })
+
+  output(cli.command('get <id>', '输出 md 原文')).action(
+    async (id: string, options: Record<string, unknown>) => {
+      await getCommand(storageFor(options), id)
+    },
+  )
+
+  cli
+    .command('work <action> [name]', '作品模板：init')
+    .option('--out <file>', '输出文件')
+    .option('--stdout', '只打印')
+    .option('--force', '覆盖')
+    .option('--json', 'JSON 输出')
+    .action((action: string, name: string | undefined, options: Record<string, unknown>) => {
+      const flags = toFlags(options)
+      const positional = [action, name].filter((value): value is string => Boolean(value))
+      workCommand(positional, flags, options.json === true)
+    })
+
+  output(cli.command('add <file>', '上传新作品')).option('--file <file>', '文件').action(
+    async (file: string, options: Record<string, unknown>) => {
+      await addOrSetCommand(storageFor(options), 'add', file, options.json === true)
+    },
+  )
+
+  output(cli.command('set <file>', '覆盖已有作品')).option('--file <file>', '文件').action(
+    async (file: string, options: Record<string, unknown>) => {
+      await addOrSetCommand(storageFor(options), 'set', file, options.json === true)
+    },
+  )
+
+  output(cli.command('rm <id>', '删除作品')).option('--force', '确认删除').action(
+    async (id: string, options: Record<string, unknown>) => {
+      await rmCommand(storageFor(options), id, Boolean(options.force), options.json === true)
+    },
+  )
+
+  output(cli.command('index', '重建 works.json')).action(async (options: Record<string, unknown>) => {
+    await indexCommand(storageFor(options), options.json === true)
+  })
+
+  output(cli.command('check', '比较本地与远端')).option('--from <dir>', '本地目录').action(
+    async (options: Record<string, unknown>) => {
+      await checkCommand(storageFor(options), asString(options.from), options.json === true)
+    },
+  )
+
+  output(cli.command('pull', '下载远端内容')).option('--out <dir>', '输出目录').action(
+    async (options: Record<string, unknown>) => {
+      await pullCommand(storageFor(options), asString(options.out), options.json === true)
+    },
+  )
+
+  output(cli.command('sync', '只传改动')).option('--from <dir>', '本地目录').option('--prune', '删除远端多余 md').action(
+    async (options: Record<string, unknown>) => {
+      await syncOrPublishCommand(storageFor(options), 'sync', asString(options.from), Boolean(options.prune), options.json === true)
+    },
+  )
+
+  output(cli.command('publish', '全量上传')).option('--from <dir>', '本地目录').option('--prune', '删除远端多余 md').action(
+    async (options: Record<string, unknown>) => {
+      await syncOrPublishCommand(storageFor(options), 'publish', asString(options.from), Boolean(options.prune), options.json === true)
+    },
+  )
+
+  output(cli.command('asset <action> [...inputs]', '资源：upload/list/rm'))
+    .option('--as <name>', '重命名')
+    .option('--recursive', '递归目录')
+    .option('--force', '确认删除')
+    .action(async (action: string, inputs: string[], options: Record<string, unknown>) => {
+      await assetCommand(storageFor(options), [action, ...inputs], toFlags(options), options.json === true)
+    })
+
+  output(cli.command('image <action> [...files]', 'md 图片转存'))
+    .option('--base <url>', '公开地址')
+    .action(async (action: string, files: string[], options: Record<string, unknown>) => {
+      await imageCommand(storageFor(options), [action, ...files], toFlags(options), options.json === true, Boolean(options.dryRun))
+    })
+
+  output(cli.command('site <action> [file]', '站点配置：upload/get'))
+    .option('--out <file>', '输出文件')
+    .option('--file <file>', '输入文件')
+    .action(async (action: string, file: string | undefined, options: Record<string, unknown>) => {
+      const positional = [action, file].filter((value): value is string => Boolean(value))
+      await siteCommand(storageFor(options), positional, toFlags(options), options.json === true)
+    })
+
+  cli.help()
+
+  if (!argv.length) {
+    cli.outputHelp()
     return
   }
 
-  const storage = new WorksStorage(dryRun)
-
-  switch (command) {
-    case 'list':
-      await listCommand(storage, json)
-      return
-
-    case 'get': {
-      const arg = positional[0]
-      if (!arg) throw new Error('用法：10coding-works get <id|key>')
-      await getCommand(storage, arg)
-      return
-    }
-
-    case 'add':
-    case 'set': {
-      const file = addFileArg(positional, flags)
-      if (!file) throw new Error('用法：10coding-works add <file.md>')
-      await addOrSetCommand(storage, command, file, json)
-      return
-    }
-
-    case 'rm': {
-      const arg = positional[0]
-      if (!arg) throw new Error('用法：10coding-works rm <id> --force')
-      await rmCommand(storage, arg, flags.force === true, json)
-      return
-    }
-
-    case 'index':
-      await indexCommand(storage, json)
-      return
-
-    case 'check':
-      await checkCommand(storage, typeof flags.from === 'string' ? flags.from : undefined, json)
-      return
-
-    case 'pull':
-      await pullCommand(storage, typeof flags.out === 'string' ? flags.out : undefined, json)
-      return
-
-    case 'sync':
-    case 'publish':
-      await syncOrPublishCommand(
-        storage,
-        command,
-        typeof flags.from === 'string' ? flags.from : undefined,
-        flags.prune === true,
-        json,
-      )
-      return
-
-    case 'site':
-      await siteCommand(storage, positional, flags, json)
-      return
-
-    case 'asset':
-      await assetCommand(storage, positional, flags, json)
-      return
-
-    case 'image':
-      await imageCommand(storage, positional, flags, json, dryRun)
-      return
-
-    case 'work':
-      workCommand(positional, flags, json)
-      return
-
-    default:
-      console.log(help())
-  }
+  cli.parse(['node', '10coding-works', ...argv], { run: false })
+  await cli.runMatchedCommand()
 }
+
+function asString(value: unknown): string | undefined {
+  return typeof value === 'string' ? value : undefined
+}
+
+export type { CliFlags }
