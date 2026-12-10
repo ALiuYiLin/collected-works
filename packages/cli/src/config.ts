@@ -63,7 +63,7 @@ function readPointer(): string | undefined {
   }
 }
 
-/** 记住配置文件位置（works config set <file> 用） */
+/** 记住配置文件位置（10coding-works config set <file> 用） */
 export function setConfigPath(file: string): string {
   const absolute = resolve(file)
   mkdirSync(dirname(pointerFile()), { recursive: true })
@@ -123,8 +123,8 @@ export function readConfigFile(): Partial<CliConfig> {
 function renderConfigFile(values: Partial<CliConfig>): string {
   const lines = [
     '# works CLI 配置（dotenv 格式）',
-    '# 生成：works config init',
-    '# 修改：works config set --bucket xxx，或直接编辑本文件',
+    '# 生成：10coding-works config init',
+    '# 修改：10coding-works config set --bucket xxx，或直接编辑本文件',
     '',
   ]
 
@@ -241,7 +241,7 @@ export function assertConfig(config: CliConfig): void {
 
   if (missing.length) {
     throw new Error(
-      `缺少 S3 配置：${missing.join(', ')}（先运行 works config init，再 works config set --endpoint ... --bucket ... --access-key-id ... --secret-access-key ...）`,
+      `缺少 S3 配置：${missing.join(', ')}（先运行 10coding-works config init，再 10coding-works config set --endpoint ... --bucket ... --access-key-id ... --secret-access-key ...）`,
     )
   }
 }

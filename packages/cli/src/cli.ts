@@ -98,11 +98,11 @@ async function imageCommand(storage: WorksStorage, positional: string[], flags: 
   const action = positional[0]
 
   if (action !== 'upload') {
-    throw new Error('用法：works image upload <file.md...> [--base <url>] [--dry-run] [--json]')
+    throw new Error('用法：10coding-works image upload <file.md...> [--base <url>] [--dry-run] [--json]')
   }
 
   const files = positional.slice(1)
-  if (!files.length) throw new Error('用法：works image upload <file.md...>')
+  if (!files.length) throw new Error('用法：10coding-works image upload <file.md...>')
 
   const publicBase = (typeof flags.base === 'string' ? flags.base : storage.config.publicBase).replace(/\/+$/, '')
   if (!publicBase) {
@@ -207,7 +207,7 @@ async function assetCommand(storage: WorksStorage, positional: string[], flags: 
 
   if (action === 'upload') {
     const inputs = positional.slice(1)
-    if (!inputs.length) throw new Error('用法：works asset upload <file|dir> [--as name] [--recursive]')
+    if (!inputs.length) throw new Error('用法：10coding-works asset upload <file|dir> [--as name] [--recursive]')
 
     const entries: { file: string; name: string }[] = []
 
@@ -240,7 +240,7 @@ async function assetCommand(storage: WorksStorage, positional: string[], flags: 
 
   if (action === 'rm') {
     const name = positional[1]
-    if (!name) throw new Error('用法：works asset rm <name> --force')
+    if (!name) throw new Error('用法：10coding-works asset rm <name> --force')
     if (flags.force !== true) {
       console.log(`将删除 ${name}。确认请加 --force`)
       return
@@ -252,7 +252,7 @@ async function assetCommand(storage: WorksStorage, positional: string[], flags: 
     return
   }
 
-  throw new Error('用法：works asset upload|list|rm')
+  throw new Error('用法：10coding-works asset upload|list|rm')
 }
 
 function walkMarkdown(dir: string): string[] {
@@ -342,7 +342,7 @@ function workCommand(storage: WorksStorage, positional: string[], flags: ParsedA
   const action = positional[0]
 
   if (action !== 'init') {
-    throw new Error('用法：works work init [name] [--out file] [--stdout] [--force]')
+    throw new Error('用法：10coding-works work init [name] [--out file] [--stdout] [--force]')
   }
 
   const fallbackId = 'new-work'
@@ -578,7 +578,7 @@ export async function run(argv: string[]): Promise<void> {
 
     case 'get': {
       const arg = positional[0]
-      if (!arg) throw new Error('用法：works get <key|文件名>')
+      if (!arg) throw new Error('用法：10coding-works get <key|文件名>')
 
       const markdown = await storage.getText(resolveKey(storage, arg))
       if (markdown === null) throw new Error(`不存在：${arg}`)
@@ -589,7 +589,7 @@ export async function run(argv: string[]): Promise<void> {
     case 'add':
     case 'set': {
       const file = positional[0] ?? (typeof flags.file === 'string' ? flags.file : undefined)
-      if (!file) throw new Error('用法：works add <file.md>')
+      if (!file) throw new Error('用法：10coding-works add <file.md>')
 
       const markdown = readInput(file)
       const { frontmatter, body } = splitFrontmatter(markdown)
@@ -609,7 +609,7 @@ export async function run(argv: string[]): Promise<void> {
 
     case 'rm': {
       const arg = positional[0]
-      if (!arg) throw new Error('用法：works rm <key|文件名> --force')
+      if (!arg) throw new Error('用法：10coding-works rm <key|文件名> --force')
 
       const key = resolveKey(storage, arg)
       if (flags.force !== true) {
@@ -737,30 +737,30 @@ export async function run(argv: string[]): Promise<void> {
         return
       }
 
-      throw new Error('用法：works site upload [file.json] | works site get [--out file]')
+      throw new Error('用法：10coding-works site upload [file.json] | works site get [--out file]')
     }
 
     default:
-      console.log(`作品 CLI（@collected-works/cli）
+      console.log(`作品 CLI（10coding-works）
 
-  works config [init|set|get|unset|path]
-  works list [--json]                     # 原样列出 OSS 上的 md key
-  works get <key|文件名>
-  works work init [name]                  # 在当前目录 <name>.md 生成模板
-  works add <file.md>                     # 上传到 <prefix>/<文件名>
-  works set <file.md>
-  works rm <key|文件名> --force
-  works index                             # 扫描远端 md，重建 works.json
-  works pull [--out <dir>]                # 下载 md + index.json（默认 ./works）
-  works sync [--from <dir>] [--prune]     # 只传改动；--prune 删除远端多余 md
-  works publish [--from <dir>]            # 全量上传 + 重建 works.json
-  works check [--from <dir>] [--json]     # 比较本地 works/ 与远程是否一致
-  works image upload <file.md...>         # 把 md 里的本地图片转存到 <prefix>/assets/<hash>
-  works asset upload <file|dir>            # 上传资源到 <prefix>/assets/
-  works asset list                        # 列出 assets/
-  works asset rm <name> --force           # 删除资源
-  works site upload [file.json]           # 上传站点配置到 <prefix>/site.json
-  works site get [--out file]             # 下载站点配置
+  10coding-works config [init|set|get|unset|path]
+  10coding-works list [--json]                     # 原样列出 OSS 上的 md key
+  10coding-works get <key|文件名>
+  10coding-works work init [name]                  # 在当前目录 <name>.md 生成模板
+  10coding-works add <file.md>                     # 上传到 <prefix>/<文件名>
+  10coding-works set <file.md>
+  10coding-works rm <key|文件名> --force
+  10coding-works index                             # 扫描远端 md，重建 works.json
+  10coding-works pull [--out <dir>]                # 下载 md + index.json（默认 ./works）
+  10coding-works sync [--from <dir>] [--prune]     # 只传改动；--prune 删除远端多余 md
+  10coding-works publish [--from <dir>]            # 全量上传 + 重建 works.json
+  10coding-works check [--from <dir>] [--json]     # 比较本地 works/ 与远程是否一致
+  10coding-works image upload <file.md...>         # 把 md 里的本地图片转存到 <prefix>/assets/<hash>
+  10coding-works asset upload <file|dir>            # 上传资源到 <prefix>/assets/
+  10coding-works asset list                        # 列出 assets/
+  10coding-works asset rm <name> --force           # 删除资源
+  10coding-works site upload [file.json]           # 上传站点配置到 <prefix>/site.json
+  10coding-works site get [--out file]             # 下载站点配置
 
 通用：--dry-run  --json
 `)
