@@ -21,6 +21,11 @@ for (let index = 1; index < args.length; index += 1) {
   }
 }
 
+if (mode === 'dev-local' && !worksDir) {
+  console.error('[dev] 本地模式需要指定数据目录：pnpm dev:local --worksDir ../works')
+  process.exit(1)
+}
+
 const env = { ...process.env }
 if (worksDir) env.WORKS_DIR = resolve(worksDir)
 

@@ -23,7 +23,7 @@ function importmapPlugin(): Plugin {
  * 只处理数据路径，不会拦截 /works/:id 这类前端路由。
  */
 function dataDevPlugin(remoteBase: string, worksDir?: string): Plugin {
-  const worksRoot = worksDir ? resolve(worksDir) : fileURLToPath(new URL('../works', import.meta.url))
+  const worksRoot = worksDir ? resolve(worksDir) : ''
   const types: Record<string, string> = {
     '.json': 'application/json; charset=utf-8',
     '.md': 'text/markdown; charset=utf-8',
@@ -68,6 +68,8 @@ function dataDevPlugin(remoteBase: string, worksDir?: string): Plugin {
           return
         }
 
+        if (!worksRoot) return next()
+
         const name = assetPath.replace(/^\/+/, '')
         let file = normalize(join(worksRoot, name))
 
@@ -105,6 +107,11 @@ export default defineConfig(({ mode }) => {
   const worksDirValue = process.env.WORKS_DIR
   const useLocal = mode === 'dev-local'
   const remoteBase = useLocal ? '' : (env.VITE_WORKS_BASE_URL ?? '').replace(/\/+$/, '')
+
+  // 不设默认目录：本地模式必须显式指定 --worksDir
+  if (!remoteBase && !worksDirValue) {
+    throw new Error('未指定本地数据目录：pnpm dev:local --worksDir <dir>')
+  }
 
   return {
     plugins: [vue(), importmapPlugin(), dataDevPlugin(remoteBase, worksDirValue)],
