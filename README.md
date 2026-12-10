@@ -72,7 +72,7 @@ pnpm works set <id> --file draft.md
 pnpm works rm <文件名> --force
 pnpm works index                # 扫描远端 md 重建 works.json
 pnpm works pull                 # 把远端数据拉到 works/
-pnpm works publish              # 把 works/ 全量传回 OSS
+pnpm works publish              # 把 md + site.json 全量传回 OSS
 pnpm works check                # 比较本地 works/ 与远程是否一致
 pnpm works site upload site.json # 上传站点配置到 <prefix>/site.json
 pnpm works asset upload logo.png # 上传图片/二维码到 <prefix>/assets/

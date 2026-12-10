@@ -690,6 +690,14 @@ export async function run(argv: string[]): Promise<void> {
         }
       }
 
+      // publish 同时同步站点配置；assets 仍由 asset/image 命令单独处理
+      if (command === 'publish') {
+        const sitePath = join(fromDir, 'site.json')
+        if (existsSync(sitePath)) {
+          await storage.putText(storage.siteKey, readFileSync(sitePath, 'utf8'), 'application/json; charset=utf-8')
+        }
+      }
+
       const items = await rebuildIndex(storage)
       emit({ ok: true, uploaded, skipped, removed, total: items.length }, json)
       return

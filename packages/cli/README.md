@@ -64,7 +64,7 @@ works index                         # 扫描远端所有 md，重建 works.json
 works check [--json]                # 比较本地 works/ 与远程（不一致时退出码 1）
 works pull [--out <dir>]            # 下载 md + works.json + site.json（默认 ./works）
 works sync [--from <dir>] [--prune] # 对比 ETag，只传改动；--prune 删除远端多余 md
-works publish [--from <dir>]        # 全量上传 + 重建 works.json
+works publish [--from <dir>]        # 全量上传 md + site.json + 重建 works.json
 works image upload <file.md...>     # 把 md 里的本地图片转存到 <prefix>/assets/<hash>
 works asset upload <file|dir>       # 上传到 <prefix>/assets/（目录需 --recursive）
 works asset list                    # 列出 assets/
