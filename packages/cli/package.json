@@ -36,5 +36,17 @@
     "rollup": "^4.70.0",
     "tslib": "^2.9.1",
     "typescript": "^5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ALiuYiLin/collected-works.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/ALiuYiLin/collected-works/tree/master/packages/cli",
+  "bugs": {
+    "url": "https://github.com/ALiuYiLin/collected-works/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

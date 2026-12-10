@@ -13,7 +13,13 @@
     "works:build": "pnpm -C packages/cli build",
     "hooks:install": "git config core.hooksPath .githooks",
     "dev:local": "pnpm -C web dev:local --base ..",
-    "dev:remote": "pnpm -C web dev:remote"
+    "dev:remote": "pnpm -C web dev:remote",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "changeset publish"
   },
-  "packageManager": "pnpm@11.22.0"
+  "packageManager": "pnpm@11.22.0",
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0"
+  }
 }
