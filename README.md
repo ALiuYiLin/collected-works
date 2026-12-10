@@ -60,7 +60,7 @@ tabs: [概览, 使用, 场景]
 pnpm install
 
 pnpm dev            # Vite 开发服务器（按 .env 的 VITE_WORKS_BASE_URL 决定本地/远程）
-pnpm dev:local --worksDir ../works  # 只用本地目录（必须显式指定，不设默认）
+pnpm dev:local --worksDir ./works  # 只用本地目录（必须显式指定，不设默认）
 pnpm dev:remote     # 强制走 .env 里的远程数据
 pnpm build          # 构建静态站点 → web/dist
 pnpm preview        # 预览构建产物

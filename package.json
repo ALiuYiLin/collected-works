@@ -12,7 +12,7 @@
     "works": "node packages/cli/dist/index.js",
     "works:build": "pnpm -C packages/cli build",
     "hooks:install": "git config core.hooksPath .githooks",
-    "dev:local": "pnpm -C web dev:local",
+    "dev:local": "pnpm -C web dev:local --base ..",
     "dev:remote": "pnpm -C web dev:remote"
   },
   "packageManager": "pnpm@11.22.0"
