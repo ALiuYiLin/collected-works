@@ -8,7 +8,7 @@
   "socialLinks": [
     { "icon": "github", "link": "https://github.com/ALiuYiLin", "ariaLabel": "GitHub" }
   ],
-  "footerNote": "作品展示与介绍。数据来自对象存储上的 markdown。",
+  "footerNote": "展示做过的作品，并链到独立站点与开源仓库。",
   "footerColumns": [
     {
       "title": "目录",
@@ -29,19 +29,18 @@
     "copyright": { "text": "© 2026 10coding works" }
   },
   "home": {
-    "eyebrow": "10coding works · 作品目录",
+    "eyebrow": "作品集",
     "title": "把做过的事，收进一个能慢慢翻的目录",
-    "lede": "产品、设计、写作与实验都在这里。内容以 markdown 维护，前端直接读取对象存储。",
+    "lede": "APP、CLI、网站、都有。部分 GitHub 开源。",
     "primary": { "text": "全部作品", "link": "/works" },
-    "checks": ["静态站点", "Markdown 驱动", "深浅色主题"],
     "perks": [
-      { "title": "按分类与标签找", "text": "目录页支持关键词搜索、分类与标签三重过滤。", "icon": "filter" },
-      { "title": "每件作品都有详情", "text": "详情页按 index.json 里的 md 路径取原文，包含平台、标签与正文。", "icon": "doc" },
-      { "title": "一个索引驱动列表", "text": "列表只读一份 index.json，md 只负责详情内容。", "icon": "play" },
-      { "title": "换数据源不动页面", "text": "CLI 决定数据放哪，前端只认 base URL 与 md 路径。", "icon": "shield" }
+      { "title": "啥都有", "text": "App、CLI、Web应用都有。", "icon": "filter" },
+      { "title": "直接体验", "text": "多数有线上地址，点进去就能上手玩。", "icon": "doc" },
+      { "title": "大部分开源", "text": "欢迎 Star、Fork、PR。", "icon": "play" },
+      { "title": "联系我", "text": "底部有微信二维码。", "icon": "shield" }
     ],
     "featuredTitle": "精选作品",
-    "featuredLede": "按 featured 权重排序，数字越小越靠前。",
+    "featuredLede": "瞧一瞧，看一看。",
     "closingTitle": "想一起做点什么？",
     "closingLede": "把想法写成一句话，剩下的交给时间。",
     "closingLink": { "text": "浏览全部作品", "link": "/works" }

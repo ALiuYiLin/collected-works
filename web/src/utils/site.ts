@@ -27,7 +27,6 @@ export interface HomeCopy {
   lede?: string
   primary?: LinkItem
   secondary?: LinkItem
-  checks?: string[]
   perks?: HomePerk[]
   featuredTitle?: string
   featuredLede?: string

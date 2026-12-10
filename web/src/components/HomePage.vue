@@ -47,7 +47,7 @@ function perkIcon(icon: string | undefined, index: number) {
               {{ home.primary.text }} →
             </RouterLink>
           </div>
-          <ul v-if="home.checks?.length" class="vw-trust">
+          <!-- <ul v-if="home.checks?.length" class="vw-trust">
             <li v-for="item in home.checks" :key="item">
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
                 <path
@@ -61,7 +61,7 @@ function perkIcon(icon: string | undefined, index: number) {
               </svg>
               {{ item }}
             </li>
-          </ul>
+          </ul> -->
         </div>
         <HeroMarquee :items="stage" />
       </div>

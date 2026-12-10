@@ -56,7 +56,7 @@ const filtered = computed(() => {
         <span> / 目录</span>
       </p>
       <h1>全部作品</h1>
-      <p class="vw-lede">共 {{ items.length }} 件，数据来自 GET /api/works。</p>
+      <p class="vw-lede">搜索、分类与标签只在这台浏览器里过滤，没有账号。</p>
     </header>
     <div class="vw-filters">
       <input v-model="query" class="vw-input" type="search" placeholder="搜索名称、标签" >
