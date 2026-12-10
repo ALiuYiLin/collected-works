@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import CatalogPage from '@/components/CatalogPage.vue'
-import { useHead } from '@/utils/head'
+import { useHead } from '@/composables/useHead'
 import { useWorksStore } from '@/stores/works'
 
 const store = useWorksStore()

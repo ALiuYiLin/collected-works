@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import MdContent from '@/components/md/MdContent.vue'
-import { useHead } from '@/utils/head'
-import { fetchWorkSource } from '@/utils/works-client'
+import { useHead } from '@/composables/useHead'
+import { fetchWorkSource } from '@/api/works'
 
 useHead({ title: 'Markdown 浏览器编译验证 · 10coding works' })
 

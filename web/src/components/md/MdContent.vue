@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { compileMarkdown, createIsland, type IslandApp } from '@/utils/md-compiler/compile'
+import { compileMarkdown, createIsland, type IslandApp } from '@/features/md-compiler/compile'
 
 const props = defineProps<{ source: string }>()
 

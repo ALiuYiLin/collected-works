@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import { useSiteConfig } from '@/utils/site'
+import { useSiteConfig } from '@/composables/useSiteConfig'
 import { useWorksStore } from '@/stores/works'
 import HeroMarquee from './HeroMarquee.vue'
 import ProductCard from './ProductCard.vue'

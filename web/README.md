@@ -5,15 +5,17 @@ Vue 3 + TypeScript + Vite 的**纯前端 SPA**：浏览器直接拉取 OSS（经
 ## 目录
 
 - `index.html` — 入口，import map 由 `vite.config.ts` 注入到 `<!--works-importmap-->`。
-- `src/main.ts` — 创建应用、主题恢复、挂载路由。
-- `src/router.ts` — 路由：`/`、`/works`、`/works/:id`、`/md-demo`、404。
+- `src/main.ts` — 创建应用、Pinia、主题恢复、加载站点配置后挂载。
+- `src/router/` — `index.ts` 创建 router，`routes.ts` 定义 `/`、`/works`、`/works/:id`、`/md-demo`、404。
+- `src/api/` — 数据访问：`http.ts`（fetch 封装）、`works.ts`（works.json / md 拉取与解析）、`site.ts`（site.json 拉取与合并）。
+- `src/stores/` — Pinia：`works.ts`（列表/当前作品）、`site.ts`（站点配置）。
+- `src/composables/` — `useHead`、`useThemeMode`、`useSiteConfig`。
+- `src/types/` — `work.ts`、`site.ts`。
+- `src/constants/` — `remote.ts`（远程模块清单 / import map）。
+- `src/features/md-compiler/` — 浏览器端 md → Vue 组件编译（Worker + compiler-sfc + Rollup）。
 - `src/views/` — `HomeView`、`WorksView`、`WorkDetailView`、`MdDemoView`。
-- `src/components/` — `HomePage`、`CatalogPage`、`DetailChrome`、`NotFound`、`SiteHeader`、`SiteFooter`、`FooterChannels`、`HeroMarquee`、`CoverArt`、`ProductCard`、`BrandMark`、`PlatformBadges`、`VWTabs`、`QuotePanel`、`VWTab`、`md/*`；组件级样式写在各 `.vue` 的 `<style>` 里，通用主题在 `src/assets/css/vibework.css`。
-- `src/utils/works-client.ts` — 拉取与解析：`fetchWorksIndex`、`fetchWorkDetail`、`fetchWorkMarkdown`、`fetchWorkSource`。
-- `src/stores/works.ts` — Pinia store：列表、当前作品、加载/错误状态（视图与组件直接取，不再层层传 props）。
-- `src/utils/head.ts` — 轻量 `useHead`（title + description）。
-- `src/utils/site.ts` — 站点配置：启动时 fetch `${base}/site.json`，注入 `useSiteConfig()`；失败回退到构建时内联的 `../site.json`。
-- `src/utils/md-compiler/` — 浏览器端 md → Vue 组件编译（Worker + compiler-sfc + Rollup）。
+- `src/components/` — 站点与内容组件；组件级样式写在各 `.vue` 的 `<style>` 里，通用主题在 `src/assets/css/vibework.css`。
+- `src/utils/` — 纯函数：`channels`、`platforms`、`social-icons`、`marquee-order`、`dev-assets`。
 
 ## 数据
 

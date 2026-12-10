@@ -1,4 +1,4 @@
-import { remoteManifest } from '@/utils/remote-manifest'
+import { remoteManifest } from '@/constants/remote'
 
 const VIRTUAL_ENTRY = 'virtual:md-component'
 

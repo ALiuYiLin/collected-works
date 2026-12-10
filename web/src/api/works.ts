@@ -1,29 +1,14 @@
 import { renderMarkdown } from '@collected-works/mdit-render/browser'
 import { devAssetProxy, devAssetProxyHtml } from '@/utils/dev-assets'
 import type { Work, WorkDetailPayload, WorksResponse, WorkTab } from '@/types/work'
+import { fetchJson, fetchText } from './http'
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/i
 const ACCENTS = ['mint', 'amber', 'sea', 'lilac', 'clay', 'ink'] as const
 
-const baseUrl = import.meta.env.DEV
-  ? ''
-  : (import.meta.env.VITE_WORKS_BASE_URL ?? '').replace(/\/+$/, '')
-
 function ensureId(id: string): string {
   if (!ID_RE.test(id)) throw new Error(`非法作品 id：${id}`)
   return id
-}
-
-async function getText(path: string): Promise<string> {
-  const response = await fetch(`${baseUrl}${path}`, { cache: 'no-store' })
-  if (!response.ok) throw new Error(`HTTP ${response.status}：${path}`)
-  return response.text()
-}
-
-async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(`${baseUrl}${path}`, { cache: 'no-store' })
-  if (!response.ok) throw new Error(`HTTP ${response.status}：${path}`)
-  return (await response.json()) as T
 }
 
 let indexPromise: Promise<WorksResponse> | null = null
@@ -35,7 +20,7 @@ export function fetchWorksIndex(): Promise<WorksResponse> {
 }
 
 async function loadIndex(): Promise<WorksResponse> {
-  const data = await getJson<WorksResponse>('/works.json')
+  const data = await fetchJson<WorksResponse>('/works.json')
   const items = Array.isArray(data?.items) ? data.items : []
   const mapped = items.map((item) => ({
     ...item,
@@ -56,7 +41,7 @@ export async function fetchWorkMarkdown(id: string): Promise<string> {
   ensureId(id)
   const item = await findWorkItem(id)
   if (!item?.md) throw new Error(`作品不存在：${id}`)
-  return getText(`/${item.md}`)
+  return fetchText(`/${item.md}`)
 }
 
 function asString(value: unknown, field: string): string {

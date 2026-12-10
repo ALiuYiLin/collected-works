@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import BrandMark from '@/components/BrandMark.vue'
 import FooterChannels from '@/components/FooterChannels.vue'
-import { useSiteConfig } from '@/utils/site'
+import { useSiteConfig } from '@/composables/useSiteConfig'
 import { computed } from 'vue'
-import type { FooterTextLink, LinkItem } from '@/utils/site'
+import type { FooterTextLink, LinkItem } from '@/types/site'
 
 const config = useSiteConfig()
 

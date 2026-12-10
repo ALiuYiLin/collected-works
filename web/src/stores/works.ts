@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import type { Work, WorkDetailPayload } from '@/types/work'
-import { fetchWorkDetail, fetchWorksIndex } from '@/utils/works-client'
+import { fetchWorkDetail, fetchWorksIndex } from '@/api/works'
 
 export const useWorksStore = defineStore('works', () => {
   const items = ref<Work[]>([])

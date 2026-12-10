@@ -3,7 +3,7 @@ import DetailChrome from '@/components/DetailChrome.vue'
 import NotFound from '@/components/NotFound.vue'
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useHead } from '@/utils/head'
+import { useHead } from '@/composables/useHead'
 import { useWorksStore } from '@/stores/works'
 
 const route = useRoute()

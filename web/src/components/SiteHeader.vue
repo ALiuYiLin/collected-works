@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import BrandMark from '@/components/BrandMark.vue'
 import { resolveSocialIcon } from '@/utils/social-icons'
-import { useSiteConfig } from '@/utils/site'
-import { useThemeMode } from '@/utils/theme-mode'
+import { useSiteConfig } from '@/composables/useSiteConfig'
+import { useThemeMode } from '@/composables/useThemeMode'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import type { SocialLink } from '@/utils/site'
+import type { SocialLink } from '@/types/site'
 
 const route = useRoute()
 const { isDark, toggle } = useThemeMode()

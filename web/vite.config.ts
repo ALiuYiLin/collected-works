@@ -4,7 +4,7 @@ import { extname, join, normalize, resolve } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
-import { importMapJson } from './src/utils/remote-manifest'
+import { importMapJson } from './src/constants/remote'
 
 /** 把远程模块的 import map 注入 index.html（md 岛屿用） */
 function importmapPlugin(): Plugin {
