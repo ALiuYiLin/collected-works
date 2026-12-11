@@ -1487,6 +1487,10 @@ html.dark .vw-prose .shiki span { color: var(--shiki-dark); }
 .vw-prose div[class*='language-']:hover > span.lang,
 .vw-prose div[class*='language-']:has(> button.copy.copied) > span.lang { opacity: 0; }
 
+@media (hover: none) {
+  .vw-prose div[class*='language-'] > button.copy { opacity: 1; }
+}
+
 .vw-plain { padding: 36px 0 64px; }
 .vw-plain .vw-prose h1 { font-size: clamp(32px, 4vw, 44px); letter-spacing: -0.03em; }
 
