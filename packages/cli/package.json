@@ -1,6 +1,6 @@
 {
   "name": "10coding-works",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "作品集 CLI：把 markdown 与静态资源上传到 OSS，并维护 works.json 索引",
   "type": "module",
   "bin": {
