@@ -1,6 +1,6 @@
 import { createMarkdownRenderer } from '../core'
 import type { MarkdownRenderer, RenderOptions, RenderResult } from '../core'
-import { createShikiHighlighter } from './highlight'
+import { createShikiHighlighter } from '../core/highlight'
 
 export type {
   HighlightCode,
@@ -12,7 +12,7 @@ export type {
   RenderOptions,
   RenderResult,
 } from '../core'
-export type { ShikiHighlighterOptions } from './highlight'
+export type { ShikiHighlighterOptions } from '../core/highlight'
 
 export { createMarkdownRenderer, createShikiHighlighter }
 
