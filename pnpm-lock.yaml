@@ -20,6 +20,9 @@ importers:
       '@aws-sdk/client-s3':
         specifier: ^3.1185.0
         version: 3.1185.0
+      cac:
+        specifier: ^7.1.1
+        version: 7.1.1
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
@@ -30,9 +33,6 @@ importers:
       '@types/node':
         specifier: ^24.19.4
         version: 24.19.4
-      cac:
-        specifier: ^7.1.1
-        version: 7.1.1
       rollup:
         specifier: ^4.70.0
         version: 4.70.0
