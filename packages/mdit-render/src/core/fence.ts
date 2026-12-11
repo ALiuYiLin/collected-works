@@ -39,6 +39,19 @@ function trimTrailingNewline(content: string): string {
  * 1. 把 lang 与 meta 拆开交给 `highlight(code, lang, meta)`；
  * 2. 高亮失败/无语言时，产出 `<pre><code class="language-xx">`（不会把 `{1}` 带进 class）。
  */
+function wrapFence(html: string, lang: string, escape: (value: string) => string): string {
+  const label = lang || 'text'
+  const safeLang = lang.replace(/[^a-z0-9_-]/gi, '') || 'text'
+
+  return (
+    `<div class="language-${safeLang}">` +
+    '<button type="button" class="copy" title="复制代码" aria-label="复制代码"></button>' +
+    `<span class="lang">${escape(label)}</span>` +
+    html +
+    '</div>\n'
+  )
+}
+
 export function installFenceRenderer(md: MarkdownIt) {
   md.renderer.rules.fence = (tokens, idx, options) => {
     const token = tokens[idx] as unknown as FenceToken
@@ -48,10 +61,12 @@ export function installFenceRenderer(md: MarkdownIt) {
 
     if (options.highlight) {
       const highlighted = options.highlight(code, lang, meta)
-      if (typeof highlighted === 'string' && highlighted.trim()) return `${highlighted}\n`
+      if (typeof highlighted === 'string' && highlighted.trim()) {
+        return wrapFence(`${highlighted}\n`, lang, escape)
+      }
     }
 
     const className = lang ? ` class="language-${escape(lang)}"` : ''
-    return `<pre><code${className}>${escape(code)}</code></pre>\n`
+    return wrapFence(`<pre><code${className}>${escape(code)}</code></pre>\n`, lang, escape)
   }
 }

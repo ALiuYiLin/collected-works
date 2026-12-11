@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import SiteFooter from '@/components/SiteFooter.vue'
+import { useCodeCopy } from '@/composables/useCodeCopy'
 import SiteHeader from '@/components/SiteHeader.vue'
+
+useCodeCopy()
 </script>
 
 <template>
