@@ -65,6 +65,6 @@ CLI 用的 `NUXT_S3_*` 也可以放在仓库根 `.env`（只有本地/CI 需要�
 
 ## 备注
 
-- SPA 部署到静态托管时，需要把未匹配路径回退到 `index.html`，否则刷新 `/works/<id>` 会 404。
+- 路由使用 hash 模式（`/#/works/<id>`），静态托管无需配置 SPA 回退，刷新不会 404。
 - `/md-demo` 是浏览器端 markdown → Vue 组件的验证页，依赖 import map 与 `public/remote/` 下的远程模块产物（`predev`/`prebuild` 自动生成）。
 - 旧的 Nuxt / SSR / API / GitHub OAuth / 管理页已移除，历史在 git 记录里。
