@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-10T09:08:07.526Z",
+  "updatedAt": "2026-12-14T12:26:27.669Z",
   "items": [
     {
       "md": "md/90f35f01ebd814ae.md",
@@ -26,6 +26,144 @@
       "featured": 1,
       "date": "2026-12-10",
       "order": 1
+    },
+    {
+      "md": "md/964c7479001d5872.md",
+      "id": "vitepress-react",
+      "url": "/works/vitepress-react",
+      "title": "VitePress React",
+      "summary": "把 VitePress 的文档工作流搬到 React：用 Markdown 写内容，用 React 写交互与主题，产物是纯静态站点。",
+      "catalog": "work",
+      "category": "框架",
+      "recommend": true,
+      "platforms": [
+        "Web",
+        "CLI"
+      ],
+      "accent": "sea",
+      "icon": "https://static.10coding.com/works/assets/icon-vitepress-react.svg",
+      "cover": "https://static.10coding.com/works/assets/cover-vitepress-react.jpg",
+      "tags": [
+        "静态站点生成器",
+        "React",
+        "Vite",
+        "Markdown",
+        "开源"
+      ],
+      "featured": 1,
+      "date": "2026-12-11",
+      "order": 2
+    },
+    {
+      "md": "md/d91c0b5831a6f486.md",
+      "id": "jsx-scoped",
+      "url": "/works/jsx-scoped",
+      "title": "jsx-scoped",
+      "summary": "让 JSX/TSX 也有 Vue scoped 的样式隔离：类名照旧写，各组件互不干扰。",
+      "catalog": "work",
+      "category": "工具",
+      "recommend": true,
+      "platforms": [
+        "Web"
+      ],
+      "accent": "lilac",
+      "cover": "https://static.10coding.com/works/assets/cover-jsx-scoped-v2.png",
+      "tags": [
+        "Vite",
+        "React",
+        "Solid",
+        "Vue",
+        "样式隔离"
+      ],
+      "featured": 2,
+      "date": "2026-12-11",
+      "order": 2
+    },
+    {
+      "md": "md/eddd367b405767db.md",
+      "id": "actview",
+      "url": "/works/actview",
+      "title": "ActView",
+      "summary": "一个轻量级、响应式驱动的 JSX 前端框架：JSX 负责表达界面，Vue 式响应式负责管理状态，自带路由、SSR、内置组件与文档站。",
+      "catalog": "work",
+      "category": "框架",
+      "recommend": true,
+      "platforms": [
+        "Web",
+        "CLI"
+      ],
+      "accent": "mint",
+      "icon": "https://static.10coding.com/works/assets/icon-actview-v2.svg",
+      "cover": "https://static.10coding.com/works/assets/cover-actview.jpg",
+      "tags": [
+        "前端框架",
+        "JSX",
+        "响应式",
+        "TypeScript",
+        "SSR",
+        "开源"
+      ],
+      "featured": 1,
+      "date": "2026-12-11",
+      "order": 3
+    },
+    {
+      "md": "md/9b3fb1921b31f50a.md",
+      "id": "kata-helper",
+      "url": "/works/kata-helper",
+      "title": "卡特助手",
+      "summary": "英雄联盟对局助手：战绩查询、对局详情、设置快照与恢复、选人助手与悬浮小窗，数据来自真实客户端。",
+      "catalog": "work",
+      "category": "桌面应用",
+      "recommend": true,
+      "platforms": [
+        "Windows",
+        "桌面"
+      ],
+      "accent": "clay",
+      "icon": "https://static.10coding.com/works/assets/icon-kata-helper.png",
+      "cover": "https://static.10coding.com/works/assets/cover-kata-helper-v2.jpg",
+      "tags": [
+        "Electron",
+        "Vue 3",
+        "TypeScript",
+        "英雄联盟",
+        "LCU",
+        "数据可视化"
+      ],
+      "featured": 1,
+      "date": "2026-12-14",
+      "order": 4
+    },
+    {
+      "md": "md/a08023775e129fe6.md",
+      "id": "chat-markdown-it",
+      "url": "/works/chat-markdown-it",
+      "title": "Chat Markdown It",
+      "summary": "让 DSH 聊天窗口里的助手回复拥有接近文档站的阅读体验：代码高亮、表格、公式、流程图、思维导图与可交互组件，长回答也保持流畅。",
+      "catalog": "work",
+      "category": "插件",
+      "recommend": true,
+      "platforms": [
+        "Web",
+        "桌面"
+      ],
+      "accent": "ink",
+      "icon": "https://static.10coding.com/works/assets/icon-chat-markdown-it.svg",
+      "cover": "https://static.10coding.com/works/assets/cover-chat-markdown-it.png",
+      "tags": [
+        "Markdown",
+        "DeepSeek Harness",
+        "排版增强",
+        "代码高亮",
+        "公式",
+        "Mermaid",
+        "Markmap",
+        "交互组件"
+      ],
+      "featured": 1,
+      "date": "2026-12-14",
+      "order": 5
     }
   ]
 }
